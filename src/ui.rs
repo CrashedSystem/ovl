@@ -870,7 +870,7 @@ pub fn card(
 
     let scroll = ui.input(|i| i.smooth_scroll_delta.y);
     if volume_row.response.contains_pointer() && scroll.abs() > 0.0 {
-        let next = (data.volume + scroll * 0.0025).clamp(0.0, 1.0);
+        let next = (data.volume + scroll * 0.0004).clamp(0.0, 1.0);
         if (next - data.volume).abs() > 0.0005 {
             actions.push(Action::SetVolume(next));
         }
