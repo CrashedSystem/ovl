@@ -20,6 +20,7 @@ pub struct Overlay {
     mode: Mode,
     _hotkeys: GlobalHotKeyManager,
     toggle: HotKey,
+    hotkey_label: String,
     opened_at: Instant,
     devices: Vec<Device>,
     capture: Vec<Device>,
@@ -49,10 +50,7 @@ impl Overlay {
         install_style(&cc.egui_ctx);
 
         let manager = GlobalHotKeyManager::new().expect("전역 단축키 관리자 생성 실패");
-        let toggle = HotKey::new(Some(Modifiers::SUPER), Code::KeyG);
-        manager
-            .register(toggle)
-            .expect("Win+G 등록 실패: Game Bar가 아직 설치되어 있는지 확인하세요");
+        let (toggle, hotkey_label) = register_toggle(&manager);
 
         let config = Config::load();
         let elevated = crate::elevation::is_elevated();
@@ -76,6 +74,7 @@ impl Overlay {
             mode: Mode::Hud,
             _hotkeys: manager,
             toggle,
+            hotkey_label,
             opened_at: Instant::now(),
             devices: audio::list_devices(Flow::Render),
             capture: audio::list_devices(Flow::Capture),
@@ -332,6 +331,7 @@ impl Overlay {
             edit_mode: self.edit_mode,
             only_in_game: self.config.only_in_game,
             in_game: self.in_game,
+            hotkey: &self.hotkey_label,
         };
 
         ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
@@ -365,6 +365,22 @@ impl eframe::App for Overlay {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         self.draw(ui);
     }
+}
+
+fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
+    let candidates: [(Modifiers, Code, &str); 4] = [
+        (Modifiers::SUPER, Code::KeyG, "Win+G"),
+        (Modifiers::SUPER | Modifiers::ALT, Code::KeyG, "Win+Alt+G"),
+        (Modifiers::ALT, Code::KeyG, "Alt+G"),
+        (Modifiers::CONTROL | Modifiers::ALT, Code::KeyG, "Ctrl+Alt+G"),
+    ];
+    for (modifiers, code, label) in candidates {
+        let hotkey = HotKey::new(Some(modifiers), code);
+        if manager.register(hotkey).is_ok() {
+            return (hotkey, label.to_string());
+        }
+    }
+    panic!("전역 단축키를 하나도 등록하지 못했습니다");
 }
 
 fn install_fonts(ctx: &egui::Context) {

@@ -119,6 +119,7 @@ pub struct CardData<'a> {
     pub edit_mode: bool,
     pub only_in_game: bool,
     pub in_game: bool,
+    pub hotkey: &'a str,
 }
 
 fn short(value: &str, limit: usize) -> String {
@@ -221,6 +222,11 @@ pub fn card(
         if data.elevated {
             ui.label(RichText::new("관리자").size(9.5).color(accent()));
         }
+        ui.label(
+            RichText::new(data.hotkey)
+                .size(9.5)
+                .color(Color32::from_rgb(112, 120, 132)),
+        );
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if ui
                 .add(

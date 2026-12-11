@@ -1,4 +1,6 @@
 /target
 /dist
+/shot.png
+/*.ps1
 **/*.rs.bk
 *.pdb
