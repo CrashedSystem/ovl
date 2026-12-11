@@ -76,6 +76,91 @@ pub fn icon_glyph(key: &str) -> Option<&'static str> {
         .map(|(_, glyph, _)| *glyph)
 }
 
+pub fn resolve_icon(value: &str) -> Option<&str> {
+    if value.chars().count() == 1 {
+        return Some(value);
+    }
+    ICON_CHOICES
+        .iter()
+        .find(|(name, _, _)| *name == value)
+        .map(|(_, glyph, _)| *glyph)
+}
+
+static CATALOG: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
+
+fn catalog() -> &'static Vec<(String, String)> {
+    CATALOG.get_or_init(|| {
+        let raw = include_str!("../assets/fluent.json");
+        let map: std::collections::BTreeMap<String, u32> =
+            serde_json::from_str(raw).unwrap_or_default();
+        map.into_iter()
+            .filter_map(|(name, code)| char::from_u32(code).map(|c| (name, c.to_string())))
+            .collect()
+    })
+}
+
+fn display_name(raw: &str) -> String {
+    raw.trim_start_matches("ic_fluent_")
+        .trim_end_matches("_regular")
+        .replace('_', " ")
+}
+
+fn icon_picker(ui: &mut egui::Ui, current: &mut String, query: &mut String) {
+    ui.add_sized(
+        [ui.available_width(), 22.0],
+        egui::TextEdit::singleline(query).hint_text("아이콘 검색 (영문)"),
+    );
+
+    let needle = query.trim().to_lowercase();
+    let items: Vec<&(String, String)> = if needle.is_empty() {
+        catalog().iter().take(96).collect()
+    } else {
+        catalog()
+            .iter()
+            .filter(|(name, _)| name.contains(&needle))
+            .take(96)
+            .collect()
+    };
+    let total = if needle.is_empty() {
+        catalog().len()
+    } else {
+        catalog()
+            .iter()
+            .filter(|(name, _)| name.contains(&needle))
+            .count()
+    };
+
+    egui::ScrollArea::vertical()
+        .max_height(112.0)
+        .auto_shrink([false, true])
+        .show(ui, |ui| {
+            ui.spacing_mut().item_spacing = Vec2::new(4.0, 4.0);
+            ui.horizontal_wrapped(|ui| {
+                for (name, glyph) in items {
+                    let selected = current == glyph;
+                    let mut button =
+                        egui::Button::new(icon(glyph, 15.0, if selected { accent() } else { dim() }))
+                            .min_size(Vec2::splat(26.0))
+                            .frame(selected)
+                            .corner_radius(CornerRadius::same(6));
+                    if selected {
+                        button = button.fill(selected_bg());
+                    }
+                    if ui.add(button).on_hover_text(display_name(name)).clicked() {
+                        *current = glyph.clone();
+                    }
+                }
+            });
+        });
+    if total > 96 {
+        ui.label(
+            RichText::new(format!("{total}개 중 96개 표시 — 검색어를 입력하세요"))
+                .size(8.5)
+                .color(faint()),
+        );
+    }
+}
+
 pub fn icon(text: &str, size: f32, color: Color32) -> RichText {
     RichText::new(text)
         .font(FontId::new(size, FontFamily::Name("icons".into())))
@@ -115,6 +200,7 @@ pub struct Draft {
     pub index: Option<usize>,
     pub label: String,
     pub icon: String,
+    pub icon_query: String,
     pub target: String,
     pub args: String,
     pub workdir: String,
@@ -124,6 +210,8 @@ pub struct Draft {
 pub struct PresetDraft {
     pub index: Option<usize>,
     pub name: String,
+    pub icon: String,
+    pub icon_query: String,
     pub render: Option<String>,
     pub capture: Option<String>,
 }
@@ -133,6 +221,8 @@ impl PresetDraft {
         Self {
             index: None,
             name: String::new(),
+            icon: "\u{F287}".into(),
+            icon_query: String::new(),
             render: None,
             capture: None,
         }
@@ -142,6 +232,12 @@ impl PresetDraft {
         Self {
             index: Some(index),
             name: preset.name.clone(),
+            icon: if preset.icon.is_empty() {
+                "\u{F287}".into()
+            } else {
+                preset.icon.clone()
+            },
+            icon_query: String::new(),
             render: preset.render.clone(),
             capture: preset.capture.clone(),
         }
@@ -153,7 +249,8 @@ impl Draft {
         Self {
             index: None,
             label: String::new(),
-            icon: "play".into(),
+            icon: "\u{F606}".into(),
+            icon_query: String::new(),
             target: String::new(),
             args: String::new(),
             workdir: String::new(),
@@ -166,6 +263,7 @@ impl Draft {
             index: Some(index),
             label: entry.label.clone(),
             icon: entry.icon.clone(),
+            icon_query: String::new(),
             target: entry.target.clone(),
             args: entry.args.clone(),
             workdir: entry.workdir.clone(),
@@ -385,6 +483,57 @@ fn field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
     );
 }
 
+fn preset_tile(ui: &mut egui::Ui, preset: &Preset, size: f32) -> bool {
+    let (rect, response) = ui.allocate_exact_size(Vec2::splat(size), egui::Sense::click());
+    let background = if response.hovered() {
+        hover_bg()
+    } else {
+        Color32::from_rgba_unmultiplied(255, 255, 255, 10)
+    };
+    ui.painter()
+        .rect_filled(rect, CornerRadius::same(12), background);
+    if response.hovered() {
+        ui.painter().rect_stroke(
+            rect,
+            CornerRadius::same(12),
+            Stroke::new(1.0, Color32::from_rgba_unmultiplied(94, 234, 212, 90)),
+            egui::StrokeKind::Inside,
+        );
+    }
+
+    let icon_center = rect.center_top() + Vec2::new(0.0, size * 0.36);
+    let glyph = resolve_icon(&preset.icon).unwrap_or(ICON_SPEAKER);
+    ui.painter().text(
+        icon_center,
+        Align2::CENTER_CENTER,
+        glyph,
+        FontId::new(size * 0.28, FontFamily::Name("icons".into())),
+        accent(),
+    );
+    ui.painter().text(
+        rect.center_bottom() - Vec2::new(0.0, size * 0.16),
+        Align2::CENTER_CENTER,
+        short(&preset.name, 10),
+        FontId::proportional(10.0),
+        text(),
+    );
+    response
+        .on_hover_text(format!(
+            "재생: {}\n녹음: {}",
+            if preset.render_name.is_empty() {
+                "없음"
+            } else {
+                &preset.render_name
+            },
+            if preset.capture_name.is_empty() {
+                "없음"
+            } else {
+                &preset.capture_name
+            }
+        ))
+        .clicked()
+}
+
 fn launcher_tile(ui: &mut egui::Ui, entry: &Entry, size: f32) -> bool {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::splat(size), egui::Sense::click());
@@ -405,7 +554,7 @@ fn launcher_tile(ui: &mut egui::Ui, entry: &Entry, size: f32) -> bool {
     }
 
     let icon_center = rect.center_top() + Vec2::new(0.0, size * 0.36);
-    match icon_glyph(&entry.icon) {
+    match resolve_icon(&entry.icon) {
         Some(glyph) => ui.painter().text(
             icon_center,
             Align2::CENTER_CENTER,
@@ -431,7 +580,7 @@ fn launcher_tile(ui: &mut egui::Ui, entry: &Entry, size: f32) -> bool {
     response.clicked()
 }
 
-fn launcher_add_tile(ui: &mut egui::Ui, size: f32) -> bool {
+fn add_tile(ui: &mut egui::Ui, size: f32, label: &str) -> bool {
     let (rect, response) =
         ui.allocate_exact_size(Vec2::splat(size), egui::Sense::click());
     ui.painter().rect_filled(
@@ -455,7 +604,7 @@ fn launcher_add_tile(ui: &mut egui::Ui, size: f32) -> bool {
     ui.painter().text(
         rect.center_bottom() - Vec2::new(0.0, size * 0.16),
         Align2::CENTER_CENTER,
-        "위젯 추가",
+        label,
         FontId::proportional(9.5),
         faint(),
     );
@@ -492,7 +641,7 @@ fn launcher_row(
         .rect_filled(rect, CornerRadius::same(8), background);
 
     let icon_center = rect.left_center() + Vec2::new(16.0, 0.0);
-    match icon_glyph(&entry.icon) {
+    match resolve_icon(&entry.icon) {
         Some(glyph) => ui.painter().text(
             icon_center,
             Align2::CENTER_CENTER,
@@ -721,58 +870,34 @@ pub fn card(
 
     section(ui, "프리셋");
     ui.horizontal_wrapped(|ui| {
-        ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+        ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
+        let tile = ((ui.available_width() - 12.0) / 3.0).clamp(86.0, 104.0);
         for (index, preset) in data.presets.iter().enumerate() {
-            let button = egui::Button::new(
-                RichText::new(short(&preset.name, 12))
-                    .size(10.0)
-                    .color(text()),
-            )
-            .min_size(Vec2::new(0.0, 26.0))
-            .corner_radius(CornerRadius::same(8))
-            .fill(Color32::from_rgba_unmultiplied(255, 255, 255, 12));
-            if ui
-                .add(button)
-                .on_hover_text(format!(
-                    "재생: {}\n녹음: {}",
-                    if preset.render_name.is_empty() {
-                        "없음"
-                    } else {
-                        &preset.render_name
-                    },
-                    if preset.capture_name.is_empty() {
-                        "없음"
-                    } else {
-                        &preset.capture_name
-                    }
-                ))
-                .clicked()
-            {
+            if preset_tile(ui, preset, tile) {
                 actions.push(Action::ApplyPreset(index));
             }
         }
-        if ui
-            .add(
-                egui::Button::new(icon(ICON_ADD, 12.0, faint()))
-                    .frame(false)
-                    .min_size(Vec2::new(24.0, 24.0)),
-            )
-            .clicked()
-        {
+        if add_tile(ui, tile, "프리셋 추가") {
             actions.push(Action::AddPreset);
         }
-        if !data.presets.is_empty()
-            && ui
+    });
+
+    if !data.presets.is_empty() {
+        ui.add_space(2.0);
+        ui.horizontal(|ui| {
+            if ui
                 .add(
                     egui::Button::new(icon(ICON_EDIT, 11.0, faint()))
                         .frame(false)
-                        .min_size(Vec2::new(24.0, 24.0)),
+                        .min_size(Vec2::new(22.0, 20.0)),
                 )
+                .on_hover_text("프리셋 편집")
                 .clicked()
-        {
-            actions.push(Action::TogglePresetEdit);
-        }
-    });
+            {
+                actions.push(Action::TogglePresetEdit);
+            }
+        });
+    }
 
     if data.preset_edit {
         for (index, preset) in data.presets.iter().enumerate() {
@@ -808,6 +933,8 @@ pub fn card(
                 .color(accent()),
         );
         field(ui, "이름", &mut draft.name, "게임");
+        ui.label(RichText::new("아이콘").size(9.0).color(faint()));
+        icon_picker(ui, &mut draft.icon, &mut draft.icon_query);
         ui.label(RichText::new("재생 장치").size(9.0).color(faint()));
         egui::ComboBox::from_id_salt("preset_render")
             .selected_text(device_label(data.devices, draft.render.as_deref()))
@@ -860,7 +987,7 @@ pub fn card(
                 actions.push(Action::Launch(index));
             }
         }
-        if launcher_add_tile(ui, tile) {
+        if add_tile(ui, tile, "위젯 추가") {
             actions.push(Action::AddEntry);
         }
     });
@@ -934,23 +1061,7 @@ pub fn card(
         );
         field(ui, "이름", &mut draft.label, "Discord");
         ui.label(RichText::new("아이콘").size(9.0).color(faint()));
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::new(4.0, 4.0);
-            for (key, glyph, name) in ICON_CHOICES {
-                let selected = draft.icon == key;
-                let mut button =
-                    egui::Button::new(icon(glyph, 14.0, if selected { accent() } else { dim() }))
-                        .min_size(Vec2::new(26.0, 26.0))
-                        .frame(selected)
-                        .corner_radius(CornerRadius::same(6));
-                if selected {
-                    button = button.fill(selected_bg());
-                }
-                if ui.add(button).on_hover_text(name).clicked() {
-                    draft.icon = key.to_string();
-                }
-            }
-        });
+        icon_picker(ui, &mut draft.icon, &mut draft.icon_query);
         ui.label(RichText::new("대상").size(9.0).color(faint()));
         ui.horizontal(|ui| {
             let width = (ui.available_width() - 70.0).max(90.0);

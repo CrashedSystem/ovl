@@ -39,6 +39,8 @@ pub struct Preset {
     pub id: u64,
     pub name: String,
     #[serde(default)]
+    pub icon: String,
+    #[serde(default)]
     pub render: Option<String>,
     #[serde(default)]
     pub render_name: String,

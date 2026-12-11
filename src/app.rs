@@ -526,6 +526,7 @@ impl Overlay {
                     let preset = Preset {
                         id,
                         name: draft.name.trim().to_string(),
+                        icon: draft.icon,
                         render: draft.render,
                         render_name,
                         capture: draft.capture,
