@@ -605,7 +605,7 @@ impl Overlay {
                 ui::card(ui, &data, draft.as_mut(), preset_draft.as_mut(), &mut actions);
             });
 
-        let needed = (response.content_size.y + 28.0).clamp(ui::H_HUD, max_h);
+        let needed = (response.content_size.y + 32.0).clamp(ui::H_HUD, max_h);
         if (needed - self.card_height).abs() > 1.5 {
             self.card_height = needed;
             crate::log_line(&format!("resize to {needed}"));
