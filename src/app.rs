@@ -523,14 +523,7 @@ fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
 
     // The shell still owns Win+G (Game Bar remnant), so claim it with a low-level hook.
     crate::hook::install();
-
-    let backup = HotKey::new(Some(Modifiers::ALT), Code::KeyG);
-    if manager.register(backup).is_ok() {
-        crate::log_line("backup hotkey Alt+G registered");
-        return (backup, "Win+G".to_string());
-    }
-
-    crate::log_line("no hotkey registered, hook only");
+    crate::log_line("win+g claimed by hook");
     (win_g, "Win+G".to_string())
 }
 
