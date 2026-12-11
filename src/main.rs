@@ -12,6 +12,11 @@ fn main() -> eframe::Result {
     std::panic::set_hook(Box::new(|info| {
         log_line(&format!("panic: {info}"));
     }));
+
+    if !acquire_single_instance() {
+        log_line("another instance is running");
+        return Ok(());
+    }
     log_line("start");
 
     let options = eframe::NativeOptions {
@@ -31,6 +36,31 @@ fn main() -> eframe::Result {
         options,
         Box::new(|cc| Ok(Box::new(app::Overlay::new(cc)))),
     )
+}
+
+pub fn acquire_single_instance() -> bool {
+    use windows::core::w;
+    use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS};
+    use windows::Win32::System::Threading::CreateMutexW;
+
+    for _ in 0..15 {
+        unsafe {
+            match CreateMutexW(None, true, w!("Local\\ovl_single_instance")) {
+                Ok(handle) => {
+                    if GetLastError() == ERROR_ALREADY_EXISTS {
+                        let _ = CloseHandle(handle);
+                    } else {
+                        // Held for the lifetime of the process.
+                        std::mem::forget(handle);
+                        return true;
+                    }
+                }
+                Err(_) => return true,
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    false
 }
 
 pub fn log_line(message: &str) {
