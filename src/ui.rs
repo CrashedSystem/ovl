@@ -826,7 +826,7 @@ pub fn card(
     }
 
     ui.add_space(5.0);
-    ui.horizontal(|ui| {
+    let volume_row = ui.horizontal(|ui| {
         ui.label(icon(ICON_SPEAKER, 12.0, dim()));
         ui.spacing_mut().slider_width = 178.0;
         let mut volume = data.volume;
@@ -867,6 +867,16 @@ pub fn card(
             actions.push(Action::ToggleMute);
         }
     });
+
+    if volume_row.response.hovered() {
+        let scroll = ui.input(|i| i.raw_scroll_delta.y);
+        if scroll.abs() > 0.0 {
+            let next = (data.volume + scroll * 0.0025).clamp(0.0, 1.0);
+            if (next - data.volume).abs() > 0.0005 {
+                actions.push(Action::SetVolume(next));
+            }
+        }
+    }
 
     section(ui, "프리셋");
     ui.horizontal_wrapped(|ui| {
