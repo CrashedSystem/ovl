@@ -39,7 +39,7 @@ fn main() -> eframe::Result {
     )
 }
 
-pub /// eframe keeps the window hidden until it has painted once; when the first paint never
+/// eframe keeps the window hidden until it has painted once; when the first paint never
 /// reaches the compositor the overlay stays invisible, so show it explicitly.
 fn show_overlay_window() {
     std::thread::spawn(|| {

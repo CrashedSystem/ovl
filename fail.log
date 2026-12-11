@@ -1,0 +1,29 @@
+﻿windows	Build	癤?026-12-11T04:22:26.4790101Z ##[group]Run cargo build --release --locked
+windows	Build	2026-12-11T04:22:26.4790387Z ^[[36;1mcargo build --release --locked^[[0m
+windows	Build	2026-12-11T04:22:26.5366233Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Build	2026-12-11T04:22:26.5366457Z env:
+windows	Build	2026-12-11T04:22:26.5366583Z   CARGO_TERM_COLOR: always
+windows	Build	2026-12-11T04:22:26.5366898Z   CARGO_INCREMENTAL: 0
+windows	Build	2026-12-11T04:22:26.5367027Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Build	2026-12-11T04:22:26.5367176Z   CACHE_ON_FAILURE: true
+windows	Build	2026-12-11T04:22:26.5367311Z ##[endgroup]
+windows	Build	2026-12-11T04:22:27.7318810Z ^[[1m^[[92m    Updating^[[0m crates.io index
+windows	Build	2026-12-11T04:22:35.0886024Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
+windows	Build	2026-12-11T04:22:35.6305760Z ^[[1m^[[91merror^[[0m^[[1m^[[97m: visibility `pub` is not followed by an item^[[0m
+windows	Build	2026-12-11T04:22:35.6306290Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:42:1
+windows	Build	2026-12-11T04:22:35.6306563Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:22:35.6307213Z ^[[1m^[[96m42^[[0m ^[[1m^[[96m|^[[0m pub /// eframe keeps the window hidden until it has painted once; when the first paint never
+windows	Build	2026-12-11T04:22:35.6307617Z    ^[[1m^[[96m|^[[0m ^[[1m^[[91m^^^^[[0m ^[[1m^[[91mthe visibility^[[0m
+windows	Build	2026-12-11T04:22:35.6307803Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:22:35.6308042Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mhelp^[[0m: you likely meant to define an item, e.g., `pub fn foo() {}`
+windows	Build	2026-12-11T04:22:35.6308219Z 
+windows	Build	2026-12-11T04:22:35.6420756Z ^[[1m^[[91merror^[[0m^[[1m^[[97m: expected item, found doc comment `/// eframe keeps the window hidden until it has painted once; when the first paint never`^[[0m
+windows	Build	2026-12-11T04:22:35.6421198Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:42:5
+windows	Build	2026-12-11T04:22:35.6421417Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:22:35.6421795Z ^[[1m^[[96m42^[[0m ^[[1m^[[96m|^[[0m pub /// eframe keeps the window hidden until it has painted once; when the first paint never
+windows	Build	2026-12-11T04:22:35.6422209Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected item^[[0m
+windows	Build	2026-12-11T04:22:35.6422461Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:22:35.6422824Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: for a full list of items that can appear in modules, see <https://doc.rust-lang.org/reference/items.html>
+windows	Build	2026-12-11T04:22:35.6423079Z 
+windows	Build	2026-12-11T04:22:35.7976559Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 2 previous errors
+windows	Build	2026-12-11T04:22:35.9120148Z ##[error]Process completed with exit code 1.
