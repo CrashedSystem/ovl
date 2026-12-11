@@ -81,6 +81,7 @@ pub fn show_window(visible: bool) {
         }
         if WINDOW_SHOWN.load(std::sync::atomic::Ordering::SeqCst) {
             let _ = ShowWindow(hwnd, SW_SHOW);
+            log_line(&format!("show hwnd={:?}", hwnd.0));
             let _ = SetWindowPos(
                 hwnd,
                 Some(HWND_TOPMOST),
