@@ -28,6 +28,7 @@ pub struct Overlay {
     draft: Option<Draft>,
     edit_mode: bool,
     hidden_devices: Vec<Device>,
+    hidden_render_devices: Vec<Device>,
     show_hidden: bool,
     elevated: bool,
     error: Option<String>,
@@ -136,6 +137,7 @@ impl Overlay {
             draft: None,
             edit_mode: false,
             hidden_devices: Vec::new(),
+            hidden_render_devices: Vec::new(),
             show_hidden: false,
             elevated,
             error: None,
@@ -191,7 +193,30 @@ impl Overlay {
     }
 
     fn refresh_audio(&mut self) {
-        self.devices = audio::list_devices(Flow::Render);
+        let all_render = audio::list_devices(Flow::Render);
+        self.hidden_render_devices = all_render
+            .iter()
+            .filter(|device| self.config.hidden_render.contains(&device.id))
+            .cloned()
+            .collect();
+        let mut render: Vec<Device> = all_render
+            .iter()
+            .filter(|device| !self.config.hidden_render.contains(&device.id))
+            .cloned()
+            .collect();
+        if let Some(default) = all_render.iter().find(|device| device.is_default) {
+            if self.config.hidden_render.contains(&default.id) {
+                render.insert(
+                    0,
+                    Device {
+                        id: default.id.clone(),
+                        name: "숨겨진 장치".into(),
+                        is_default: true,
+                    },
+                );
+            }
+        }
+        self.devices = render;
 
         let all_capture = audio::list_devices(Flow::Capture);
         self.hidden_devices = all_capture
@@ -382,8 +407,21 @@ impl Overlay {
                 self.config.save();
                 self.refresh_audio();
             }
-            Action::UnhideCaptureAll => {
+            Action::HideRender(id) => {
+                if !self.config.hidden_render.contains(&id) {
+                    self.config.hidden_render.push(id);
+                    self.config.save();
+                    self.refresh_audio();
+                }
+            }
+            Action::UnhideRender(id) => {
+                self.config.hidden_render.retain(|value| *value != id);
+                self.config.save();
+                self.refresh_audio();
+            }
+            Action::UnhideAll => {
                 self.config.hidden_capture.clear();
+                self.config.hidden_render.clear();
                 self.config.save();
                 self.refresh_audio();
             }
@@ -429,6 +467,7 @@ impl Overlay {
             devices: &self.devices,
             capture: &self.capture,
             hidden: &self.hidden_devices,
+            hidden_render: &self.hidden_render_devices,
             show_hidden: self.show_hidden,
             volume: self.volume,
             muted: self.muted,

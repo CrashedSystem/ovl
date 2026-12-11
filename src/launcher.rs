@@ -46,6 +46,8 @@ pub struct Config {
     pub always_elevated: bool,
     #[serde(default)]
     pub hidden_capture: Vec<String>,
+    #[serde(default)]
+    pub hidden_render: Vec<String>,
 }
 
 fn one() -> u32 {
@@ -64,6 +66,7 @@ impl Default for Config {
             only_in_game: true,
             always_elevated: false,
             hidden_capture: Vec::new(),
+            hidden_render: Vec::new(),
         }
     }
 }

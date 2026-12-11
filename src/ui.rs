@@ -98,8 +98,10 @@ pub enum Action {
     ToggleEdit,
     BrowseTarget,
     HideCapture(String),
+    HideRender(String),
     UnhideCapture(String),
-    UnhideCaptureAll,
+    UnhideRender(String),
+    UnhideAll,
     ToggleHiddenPanel,
     Elevate,
 }
@@ -144,6 +146,7 @@ pub struct CardData<'a> {
     pub devices: &'a [Device],
     pub capture: &'a [Device],
     pub hidden: &'a [Device],
+    pub hidden_render: &'a [Device],
     pub show_hidden: bool,
     pub volume: f32,
     pub muted: bool,
@@ -180,6 +183,101 @@ fn section(ui: &mut egui::Ui, title: &str) -> egui::Response {
         response
     })
     .inner
+}
+
+fn hideable_row(ui: &mut egui::Ui, name: &str, selected: bool) -> (bool, bool) {
+    ui.add_space(1.0);
+    let (rect, response) = ui.allocate_exact_size(
+        Vec2::new(ui.available_width(), 23.0),
+        egui::Sense::click(),
+    );
+    let background = if selected {
+        selected_bg()
+    } else if response.hovered() {
+        hover_bg()
+    } else {
+        Color32::TRANSPARENT
+    };
+    if background != Color32::TRANSPARENT {
+        ui.painter()
+            .rect_filled(rect, CornerRadius::same(7), background);
+    }
+    if selected {
+        let bar = egui::Rect::from_min_size(
+            rect.left_center() + Vec2::new(0.0, -6.0),
+            Vec2::new(2.5, 12.0),
+        );
+        ui.painter()
+            .rect_filled(bar, CornerRadius::same(2), accent());
+    }
+    ui.painter().text(
+        rect.left_center() + Vec2::new(10.0, 0.0),
+        Align2::LEFT_CENTER,
+        short(name, 26),
+        FontId::proportional(11.5),
+        if selected { accent() } else { text() },
+    );
+    if selected {
+        ui.painter().text(
+            rect.right_center() - Vec2::new(26.0, 0.0),
+            Align2::RIGHT_CENTER,
+            "기본",
+            FontId::proportional(9.0),
+            accent(),
+        );
+    }
+    let eye_color = if response.hovered() { dim() } else { faint() };
+    ui.painter().text(
+        rect.right_center() - Vec2::new(9.0, 0.0),
+        Align2::RIGHT_CENTER,
+        ICON_HIDE,
+        FontId::new(11.5, FontFamily::Name("icons".into())),
+        eye_color,
+    );
+
+    if response.clicked() {
+        if let Some(position) = response.interact_pointer_pos() {
+            if position.x > rect.right() - 22.0 {
+                return (false, true);
+            }
+        }
+        return (!selected, false);
+    }
+    (false, false)
+}
+
+fn hidden_row(
+    ui: &mut egui::Ui,
+    tag: &str,
+    device: &Device,
+    capture: bool,
+    actions: &mut Vec<Action>,
+) {
+    ui.horizontal(|ui| {
+        ui.label(RichText::new(tag).size(8.5).color(faint()));
+        ui.label(
+            RichText::new(short(&device.name, 22))
+                .size(10.0)
+                .color(dim()),
+        );
+        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+            if ui
+                .add(
+                    egui::Button::new(icon(ICON_UNDO, 11.0, dim()))
+                        .frame(false)
+                        .min_size(Vec2::new(20.0, 20.0)),
+                )
+                .on_hover_text("복원")
+                .clicked()
+            {
+                if capture {
+                    actions.push(Action::UnhideCapture(device.id.clone()));
+                } else {
+                    actions.push(Action::UnhideRender(device.id.clone()));
+                }
+            }
+        });
+    });
 }
 
 fn device_row(ui: &mut egui::Ui, name: &str, selected: bool, width: f32) -> bool {
@@ -337,9 +435,14 @@ pub fn card(
 
     section(ui, "오디오");
     for device in data.devices.iter() {
-        if device_row(ui, &device.name, device.is_default, ui.available_width())
-            && !device.is_default
-        {
+        if device.name == "숨겨진 장치" {
+            device_row(ui, &device.name, true, ui.available_width());
+            continue;
+        }
+        let (switch, hide) = hideable_row(ui, &device.name, device.is_default);
+        if hide {
+            actions.push(Action::HideRender(device.id.clone()));
+        } else if switch && !device.is_default {
             actions.push(Action::SwitchDevice(Flow::Render, device.id.clone()));
         }
     }
@@ -347,9 +450,10 @@ pub fn card(
     ui.add_space(4.0);
     ui.horizontal(|ui| {
         ui.label(RichText::new("녹음").size(9.0).color(faint()));
+        let hidden_total = data.hidden.len() + data.hidden_render.len();
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            if !data.hidden.is_empty() {
-                let label = format!("숨김 {}", data.hidden.len());
+            if hidden_total > 0 {
+                let label = format!("숨김 {hidden_total}");
                 if ui
                     .add(
                         egui::Button::new(RichText::new(label).size(9.0).color(dim()))
@@ -368,60 +472,29 @@ pub fn card(
             device_row(ui, &device.name, true, ui.available_width());
             continue;
         }
-        ui.horizontal(|ui| {
-            ui.spacing_mut().item_spacing.x = 4.0;
-            let width = (ui.available_width() - 24.0).max(80.0);
-            if device_row(ui, &device.name, device.is_default, width) && !device.is_default {
-                actions.push(Action::SwitchDevice(Flow::Capture, device.id.clone()));
-            }
-            if ui
-                .add(
-                    egui::Button::new(icon(ICON_HIDE, 11.0, faint()))
-                        .frame(false)
-                        .min_size(Vec2::new(20.0, 20.0)),
-                )
-                .on_hover_text("목록에서 숨기기")
-                .clicked()
-            {
-                actions.push(Action::HideCapture(device.id.clone()));
-            }
-        });
+        let (switch, hide) = hideable_row(ui, &device.name, device.is_default);
+        if hide {
+            actions.push(Action::HideCapture(device.id.clone()));
+        } else if switch && !device.is_default {
+            actions.push(Action::SwitchDevice(Flow::Capture, device.id.clone()));
+        }
     }
 
     if data.show_hidden {
-        ui.add_space(4.0);
+        ui.add_space(5.0);
         ui.label(RichText::new("숨긴 장치").size(9.0).color(faint()));
-        if data.hidden.is_empty() {
+        if data.hidden_render.is_empty() && data.hidden.is_empty() {
             ui.label(RichText::new("없음").size(10.0).color(dim()));
         }
-        for device in data.hidden.iter() {
-            ui.horizontal(|ui| {
-                ui.label(
-                    RichText::new(short(&device.name, 26))
-                        .size(10.0)
-                        .color(dim()),
-                );
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui
-                        .add(
-                            egui::Button::new(icon(ICON_UNDO, 11.0, dim()))
-                                .frame(false)
-                                .min_size(Vec2::new(20.0, 20.0)),
-                        )
-                        .on_hover_text("복원")
-                        .clicked()
-                    {
-                        actions.push(Action::UnhideCapture(device.id.clone()));
-                    }
-                });
-            });
+        for device in data.hidden_render.iter() {
+            hidden_row(ui, "재생", device, false, actions);
         }
-        if data.hidden.len() > 1 {
-            if ui
-                .button(RichText::new("모두 복원").size(9.5))
-                .clicked()
-            {
-                actions.push(Action::UnhideCaptureAll);
+        for device in data.hidden.iter() {
+            hidden_row(ui, "녹음", device, true, actions);
+        }
+        if data.hidden_render.len() + data.hidden.len() > 1 {
+            if ui.button(RichText::new("모두 복원").size(9.5)).clicked() {
+                actions.push(Action::UnhideAll);
             }
         }
     }
