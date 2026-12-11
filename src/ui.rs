@@ -1,4 +1,4 @@
-use egui::{Align, Color32, CornerRadius, Layout, RichText, Stroke, Vec2};
+use egui::{Align, Align2, Color32, CornerRadius, FontFamily, FontId, Layout, RichText, Stroke, Vec2};
 
 use crate::audio::{Device, Flow};
 use crate::launcher::Entry;
@@ -37,9 +37,27 @@ pub const ICON_UP: &str = "\u{F2B7}";
 pub const ICON_DOWN: &str = "\u{F2A4}";
 pub const ICON_EDIT: &str = "\u{F3DE}";
 pub const ICON_ADD: &str = "\u{F10A}";
-pub const ICON_PLAY: &str = "\u{F606}";
 pub const ICON_SPEAKER: &str = "\u{F6FB}";
-pub const ICON_POWER: &str = "\u{F60F}";
+
+pub const ICON_CHOICES: [(&str, &str); 10] = [
+    ("play", "\u{F606}"),
+    ("game", "\u{EEB9}"),
+    ("chat", "\u{F287}"),
+    ("music", "\u{E855}"),
+    ("globe", "\u{F45B}"),
+    ("code", "\u{F2F0}"),
+    ("person", "\u{F5BE}"),
+    ("mail", "\u{F507}"),
+    ("camera", "\u{F255}"),
+    ("speaker", "\u{F6FB}"),
+];
+
+pub fn icon_glyph(key: &str) -> Option<&'static str> {
+    ICON_CHOICES
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(_, glyph)| *glyph)
+}
 
 pub fn icon(text: &str, size: f32, color: Color32) -> RichText {
     RichText::new(text)
@@ -63,6 +81,7 @@ pub enum Action {
     SaveDraft,
     CancelDraft,
     ToggleEdit,
+    BrowseTarget,
     Elevate,
 }
 
@@ -81,7 +100,7 @@ impl Draft {
         Self {
             index: None,
             label: String::new(),
-            icon: "▶".into(),
+            icon: "play".into(),
             target: String::new(),
             args: String::new(),
             workdir: String::new(),
@@ -175,6 +194,44 @@ fn field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
         Vec2::new(ui.available_width(), 22.0),
         egui::TextEdit::singleline(value).hint_text(hint),
     );
+}
+
+fn launcher_tile(ui: &mut egui::Ui, entry: &Entry) -> bool {
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(62.0, 46.0), egui::Sense::click());
+    let painter = ui.painter();
+    let background = if response.hovered() {
+        Color32::from_rgba_unmultiplied(255, 255, 255, 16)
+    } else {
+        Color32::from_rgba_unmultiplied(255, 255, 255, 7)
+    };
+    painter.rect_filled(rect, CornerRadius::same(10), background);
+
+    let icon_center = rect.center_top() + Vec2::new(0.0, 15.0);
+    match icon_glyph(&entry.icon) {
+        Some(glyph) => painter.text(
+            icon_center,
+            Align2::CENTER_CENTER,
+            glyph,
+            FontId::new(16.0, FontFamily::Name("icons".into())),
+            text(),
+        ),
+        None => painter.text(
+            icon_center,
+            Align2::CENTER_CENTER,
+            short(&entry.icon, 2),
+            FontId::proportional(14.0),
+            text(),
+        ),
+    };
+    painter.text(
+        rect.center_bottom() - Vec2::new(0.0, 10.0),
+        Align2::CENTER_CENTER,
+        short(&entry.label, 9),
+        FontId::proportional(9.5),
+        dim(),
+    );
+    response.clicked()
 }
 
 pub fn card(
@@ -273,23 +330,7 @@ pub fn card(
             section(ui, "런처");
             ui.horizontal_wrapped(|ui| {
                 for (index, entry) in data.entries.iter().enumerate() {
-                    let label = format!(
-                        "{}\n{}",
-                        if entry.icon.is_empty() {
-                            "▶"
-                        } else {
-                            &entry.icon
-                        },
-                        short(&entry.label, 9)
-                    );
-                    if ui
-                        .add(
-                            egui::Button::new(RichText::new(label).size(10.0).color(text()))
-                                .min_size(Vec2::new(62.0, 46.0))
-                                .corner_radius(CornerRadius::same(10)),
-                        )
-                        .clicked()
-                    {
+                    if launcher_tile(ui, entry) {
                         actions.push(Action::Launch(index));
                     }
                 }
@@ -382,8 +423,38 @@ pub fn card(
                         .color(accent()),
                 );
                 field(ui, "이름", &mut draft.label, "Discord");
-                field(ui, "아이콘", &mut draft.icon, "🎮 또는 한 글자");
-                field(ui, "대상", &mut draft.target, "discord:// 또는 C:\\...\\game.exe");
+                ui.label(RichText::new("아이콘").size(9.5).color(dim()));
+                ui.horizontal_wrapped(|ui| {
+                    for (key, glyph) in ICON_CHOICES {
+                        let selected = draft.icon == key;
+                        let mut button =
+                            egui::Button::new(icon(glyph, 14.0, if selected { accent() } else { text() }))
+                                .min_size(Vec2::splat(24.0))
+                                .frame(selected)
+                                .corner_radius(CornerRadius::same(6));
+                        if selected {
+                            button = button.fill(selected_bg());
+                        }
+                        if ui.add(button).clicked() {
+                            draft.icon = key.to_string();
+                        }
+                    }
+                });
+                ui.label(RichText::new("대상").size(9.5).color(dim()));
+                ui.horizontal(|ui| {
+                    let width = (ui.available_width() - 70.0).max(90.0);
+                    ui.add_sized(
+                        [width, 22.0],
+                        egui::TextEdit::singleline(&mut draft.target)
+                            .hint_text("경로 또는 discord://"),
+                    );
+                    if ui
+                        .button(RichText::new("찾아보기").size(9.5))
+                        .clicked()
+                    {
+                        actions.push(Action::BrowseTarget);
+                    }
+                });
                 field(ui, "인자", &mut draft.args, "(선택)");
                 field(ui, "작업 폴더", &mut draft.workdir, "(선택)");
                 ui.checkbox(

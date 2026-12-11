@@ -330,6 +330,13 @@ impl Overlay {
                 self.edit_mode = !self.edit_mode;
                 self.draft = None;
             }
+            Action::BrowseTarget => {
+                if let Some(path) = launcher::pick_file() {
+                    if let Some(draft) = self.draft.as_mut() {
+                        draft.target = path;
+                    }
+                }
+            }
             Action::Elevate => {
                 if crate::elevation::relaunch_elevated() {
                     std::process::exit(0);

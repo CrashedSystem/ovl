@@ -25,7 +25,7 @@ impl Entry {
         Self {
             id,
             label: String::new(),
-            icon: "▶".into(),
+            icon: "play".into(),
             target: String::new(),
             args: String::new(),
             workdir: String::new(),
@@ -100,6 +100,32 @@ impl Config {
 
 fn wide(value: &str) -> Vec<u16> {
     value.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+pub fn pick_file() -> Option<String> {
+    use windows::core::{w, PWSTR};
+    use windows::Win32::UI::Controls::Dialogs::{
+        GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_PATHMUSTEXIST, OPENFILENAMEW,
+    };
+
+    let mut buffer = [0u16; 1024];
+    let mut dialog = OPENFILENAMEW {
+        lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
+        lpstrFile: PWSTR(buffer.as_mut_ptr()),
+        nMaxFile: buffer.len() as u32,
+        lpstrFilter: w!("모든 파일\0*.*\0"),
+        Flags: OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST,
+        ..Default::default()
+    };
+
+    if !unsafe { GetOpenFileNameW(&mut dialog) }.as_bool() {
+        return None;
+    }
+    let end = buffer.iter().position(|c| *c == 0).unwrap_or(buffer.len());
+    if end == 0 {
+        return None;
+    }
+    Some(String::from_utf16_lossy(&buffer[..end]))
 }
 
 pub fn launch(entry: &Entry) -> Result<(), String> {
