@@ -241,16 +241,15 @@ pub fn card(
         });
     });
 
-    egui::ScrollArea::vertical()
-        .auto_shrink([false, false])
-        .show(ui, |ui| {
+    {
+        let ui = &mut *ui;
             if let Some(message) = data.error {
                 ui.add_space(2.0);
                 ui.label(RichText::new(message).size(10.0).color(danger()));
             }
 
             section(ui, "오디오");
-            for device in data.devices.iter().take(6) {
+            for device in data.devices.iter() {
                 if device_row(ui, &device.name, device.is_default) && !device.is_default {
                     actions.push(Action::SwitchDevice(Flow::Render, device.id.clone()));
                 }
@@ -258,7 +257,7 @@ pub fn card(
             if !data.capture.is_empty() {
                 ui.add_space(2.0);
                 ui.label(RichText::new("녹음").size(9.5).color(dim()));
-                for device in data.capture.iter().take(4) {
+                for device in data.capture.iter() {
                     if device_row(ui, &device.name, device.is_default) && !device.is_default {
                         actions.push(Action::SwitchDevice(Flow::Capture, device.id.clone()));
                     }
@@ -453,5 +452,5 @@ pub fn card(
                     }
                 });
             });
-        });
+    }
 }

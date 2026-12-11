@@ -14,6 +14,7 @@ use windows::Win32::System::Com::{
 
 /// Undocumented, but stable since Vista: the shell's default-endpoint setter.
 const CLSID_POLICY_CONFIG: GUID = GUID::from_u128(0x870af99c_171d_4f9e_af0d_e63df40c2bc9);
+const IID_IPOLICY_CONFIG: GUID = GUID::from_u128(0xf8679f50_850a_41cf_9c72_430f290290c8);
 /// Index of `IPolicyConfig::SetDefaultEndpoint` in its vtable.
 const SET_DEFAULT_ENDPOINT_SLOT: usize = 13;
 
@@ -130,17 +131,41 @@ pub fn set_default_device(id: &str) -> Result<(), String> {
             .map_err(|e| format!("정책 개체 생성 실패: {e}"))?;
         let raw = object.as_raw();
         let vtable = *(raw as *const *const usize);
-        let set_default: SetDefaultEndpoint = std::mem::transmute(*vtable.add(SET_DEFAULT_ENDPOINT_SLOT));
+
+        // IUnknown is not necessarily the vtable we want, so query the real interface first.
+        type QueryInterface = unsafe extern "system" fn(
+            *mut core::ffi::c_void,
+            *const GUID,
+            *mut *mut core::ffi::c_void,
+        ) -> windows::core::HRESULT;
+        let query: QueryInterface = std::mem::transmute(*vtable);
+        let mut policy: *mut core::ffi::c_void = std::ptr::null_mut();
+        let hr = query(raw, &IID_IPOLICY_CONFIG, &mut policy);
+        if hr.0 != 0 || policy.is_null() {
+            return Err(format!("IPolicyConfig 조회 실패: {hr:?}"));
+        }
+
+        let policy_vtable = *(policy as *const *const usize);
+        let set_default: SetDefaultEndpoint =
+            std::mem::transmute(*policy_vtable.add(SET_DEFAULT_ENDPOINT_SLOT));
 
         let wide: Vec<u16> = id.encode_utf16().chain(std::iter::once(0)).collect();
+        let mut result = Ok(());
         for role in [0, 1, 2] {
-            let hr = set_default(raw, PCWSTR(wide.as_ptr()), role);
+            let hr = set_default(policy, PCWSTR(wide.as_ptr()), role);
             crate::log_line(&format!("set_default role={role} hr={hr:?}"));
-            if hr.is_err() {
-                return Err(format!("전환 실패 (role {role}): {hr:?}"));
+            if hr.0 != 0 {
+                result = Err(format!("전환 실패 (role {role}): {hr:?}"));
+                break;
             }
         }
-        Ok(())
+
+        // Release the queried interface.
+        type Release = unsafe extern "system" fn(*mut core::ffi::c_void) -> u32;
+        let release: Release = std::mem::transmute(*policy_vtable.add(2));
+        release(policy);
+
+        result
     }
 }
 

@@ -46,6 +46,7 @@ pub struct Overlay {
     logged_logic: bool,
     logged_draw: bool,
     tray: Option<TrayState>,
+    card_height: f32,
 }
 
 struct TrayState {
@@ -156,6 +157,7 @@ impl Overlay {
             logged_logic: false,
             logged_draw: false,
             tray: build_tray(),
+            card_height: 0.0,
         }
     }
 
@@ -198,6 +200,9 @@ impl Overlay {
         }
         self.mode = mode;
         self.opened_at = Instant::now();
+        if mode == Mode::Card {
+            self.card_height = 0.0;
+        }
         let height = if mode == Mode::Card {
             ui::H_CARD
         } else {
@@ -422,10 +427,14 @@ impl Overlay {
         );
 
         let inner = if is_card {
-            rect.shrink2(egui::vec2(14.0, 14.0))
+            egui::Rect::from_min_size(
+                rect.min + egui::vec2(14.0, 14.0),
+                egui::vec2(rect.width() - 28.0, 1400.0),
+            )
         } else {
             rect.shrink2(egui::vec2(14.0, 0.0))
         };
+        let ctx = ui.ctx().clone();
 
         let mut actions = Vec::new();
         let mut draft = self.draft.take();
@@ -447,7 +456,7 @@ impl Overlay {
             hotkey: &self.hotkey_label,
         };
 
-        ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
+        let response = ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
             if is_card {
                 ui::card(ui, &data, draft.as_mut(), &mut actions);
             } else {
@@ -461,8 +470,19 @@ impl Overlay {
             }
         });
 
+        if is_card {
+            let needed = (response.response.rect.height() + 28.0).clamp(ui::H_HUD, 1000.0);
+            if (needed - self.card_height).abs() > 1.5 {
+                self.card_height = needed;
+                ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
+                    ui::W, needed,
+                )));
+            }
+        } else {
+            self.card_height = 0.0;
+        }
+
         self.draft = draft;
-        let ctx = ui.ctx().clone();
         for action in actions {
             self.apply(action, &ctx);
         }
