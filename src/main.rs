@@ -57,8 +57,9 @@ static WINDOW_SHOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBo
 pub fn show_window(visible: bool) {
     use windows::Win32::Foundation::{HWND, LPARAM};
     use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetClassNameW, GetWindowRect, GetWindowThreadProcessId, SetWindowPos,
-        ShowWindow, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_HIDE, SW_SHOW,
+        EnumWindows, GetClassNameW, GetWindowRect, GetWindowThreadProcessId, IsWindowVisible,
+        SetWindowPos, ShowWindow, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_HIDE,
+        SW_SHOW,
     };
 
     unsafe extern "system" fn callback(hwnd: HWND, lparam: LPARAM) -> windows::core::BOOL {
@@ -90,7 +91,13 @@ pub fn show_window(visible: bool) {
                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
             );
         } else {
-            let _ = ShowWindow(hwnd, SW_HIDE);
+            let result = ShowWindow(hwnd, SW_HIDE);
+            log_line(&format!(
+                "hide hwnd={:?} changed={} visible={}",
+                hwnd.0,
+                result.as_bool(),
+                IsWindowVisible(hwnd).as_bool()
+            ));
         }
         windows::core::BOOL(1)
     }
