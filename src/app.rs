@@ -45,6 +45,58 @@ pub struct Overlay {
     last_audio: Instant,
     logged_logic: bool,
     logged_draw: bool,
+    tray: Option<TrayState>,
+}
+
+struct TrayState {
+    _icon: tray_icon::TrayIcon,
+    exit: muda::MenuId,
+    open: muda::MenuId,
+}
+
+fn build_tray() -> Option<TrayState> {
+    use muda::{Menu, MenuItem};
+
+    let menu = Menu::new();
+    let open = MenuItem::with_id("open", "열기", true, None::<muda::Accelerator>);
+    let exit = MenuItem::with_id("exit", "종료", true, None::<muda::Accelerator>);
+    let _ = menu.append(&open);
+    let _ = menu.append(&exit);
+
+    let icon = tray_icon::Icon::from_rgba(tray_icon_rgba(32), 32, 32).ok()?;
+    let tray = tray_icon::TrayIconBuilder::new()
+        .with_menu(Box::new(menu))
+        .with_tooltip("ovl — Win+G 대체 오버레이")
+        .with_icon(icon)
+        .build()
+        .ok()?;
+
+    Some(TrayState {
+        _icon: tray,
+        exit: exit.id().clone(),
+        open: open.id().clone(),
+    })
+}
+
+fn tray_icon_rgba(size: u32) -> Vec<u8> {
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    let center = (size as f32 - 1.0) / 2.0;
+    let radius = size as f32 * 0.46;
+    for y in 0..size {
+        for x in 0..size {
+            let dx = x as f32 - center;
+            let dy = y as f32 - center;
+            let distance = (dx * dx + dy * dy).sqrt();
+            if distance <= radius {
+                data.extend_from_slice(&[94, 234, 212, 255]);
+            } else if distance <= radius + 1.0 {
+                data.extend_from_slice(&[30, 90, 84, 255]);
+            } else {
+                data.extend_from_slice(&[0, 0, 0, 0]);
+            }
+        }
+    }
+    data
 }
 
 impl Overlay {
@@ -103,6 +155,40 @@ impl Overlay {
             last_audio: Instant::now(),
             logged_logic: false,
             logged_draw: false,
+            tray: build_tray(),
+        }
+    }
+
+    fn poll_tray(&mut self, ctx: &egui::Context) {
+        let Some(tray) = self.tray.as_ref() else {
+            return;
+        };
+        let exit = tray.exit.clone();
+        let open = tray.open.clone();
+
+        while let Ok(event) = muda::MenuEvent::receiver().try_recv() {
+            if event.id == exit {
+                crate::log_line("tray exit");
+                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
+            } else if event.id == open {
+                let next = if self.mode == Mode::Card {
+                    Mode::Hud
+                } else {
+                    Mode::Card
+                };
+                self.set_mode(next, ctx);
+            }
+        }
+
+        while let Ok(event) = tray_icon::TrayIconEvent::receiver().try_recv() {
+            if matches!(event, tray_icon::TrayIconEvent::DoubleClick { .. }) {
+                let next = if self.mode == Mode::Card {
+                    Mode::Hud
+                } else {
+                    Mode::Card
+                };
+                self.set_mode(next, ctx);
+            }
         }
     }
 
@@ -136,6 +222,7 @@ impl Overlay {
     }
 
     fn poll(&mut self, ctx: &egui::Context) {
+        self.poll_tray(ctx);
         let now = Instant::now();
 
         while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
