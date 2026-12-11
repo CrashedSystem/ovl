@@ -44,6 +44,8 @@ pub struct Overlay {
     last_fps: Instant,
     last_audio: Instant,
     visible: Option<bool>,
+    logged_logic: bool,
+    logged_draw: bool,
 }
 
 impl Overlay {
@@ -101,6 +103,8 @@ impl Overlay {
             last_fps: Instant::now(),
             last_audio: Instant::now(),
             visible: None,
+            logged_logic: false,
+            logged_draw: false,
         }
     }
 
@@ -310,6 +314,13 @@ impl Overlay {
 
     fn draw(&mut self, ui: &mut egui::Ui) {
         let is_card = self.mode == Mode::Card;
+        if !self.logged_draw {
+            self.logged_draw = true;
+            crate::log_line(&format!(
+                "draw rect={:?} card={is_card}",
+                ui.max_rect()
+            ));
+        }
         let radius = if is_card { 14 } else { 17 };
         let fill = if is_card {
             ui::surface_card()
@@ -377,6 +388,10 @@ impl Overlay {
 
 impl eframe::App for Overlay {
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        if !self.logged_logic {
+            self.logged_logic = true;
+            crate::log_line("logic first");
+        }
         self.poll(ctx);
         ctx.request_repaint_after(Duration::from_millis(250));
     }
