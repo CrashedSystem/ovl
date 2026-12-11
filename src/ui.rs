@@ -869,20 +869,10 @@ pub fn card(
     });
 
     let scroll = ui.input(|i| i.smooth_scroll_delta.y);
-    if scroll.abs() > 0.0 {
-        crate::log_line(&format!(
-            "scroll {scroll} hover={} rect={:?} pointer={:?}",
-            volume_row.response.hovered(),
-            volume_row.response.rect,
-            ui.input(|i| i.pointer.hover_pos())
-        ));
-    }
-    if volume_row.response.hovered() {
-        if scroll.abs() > 0.0 {
-            let next = (data.volume + scroll * 0.0025).clamp(0.0, 1.0);
-            if (next - data.volume).abs() > 0.0005 {
-                actions.push(Action::SetVolume(next));
-            }
+    if volume_row.response.contains_pointer() && scroll.abs() > 0.0 {
+        let next = (data.volume + scroll * 0.0025).clamp(0.0, 1.0);
+        if (next - data.volume).abs() > 0.0005 {
+            actions.push(Action::SetVolume(next));
         }
     }
 
