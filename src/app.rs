@@ -40,6 +40,8 @@ pub struct Overlay {
     error: Option<String>,
     in_game: bool,
     last_poll: Instant,
+    last_gpu: Instant,
+    last_fps: Instant,
     last_audio: Instant,
     visible: Option<bool>,
 }
@@ -69,6 +71,7 @@ impl Overlay {
             .send_viewport_cmd(egui::ViewportCommand::MousePassthrough(true));
 
         let (volume, muted) = audio::master_volume().unwrap_or((0.5, false));
+        crate::log_line(&format!("hotkey={hotkey_label} elevated={elevated}"));
 
         Self {
             mode: Mode::Hud,
@@ -94,6 +97,8 @@ impl Overlay {
             error: None,
             in_game: false,
             last_poll: Instant::now(),
+            last_gpu: Instant::now(),
+            last_fps: Instant::now(),
             last_audio: Instant::now(),
             visible: None,
         }
@@ -133,6 +138,7 @@ impl Overlay {
 
         while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
             if event.id == self.toggle.id() && event.state == HotKeyState::Pressed {
+                crate::log_line("toggle");
                 let next = if self.mode == Mode::Card {
                     Mode::Hud
                 } else {
@@ -143,11 +149,20 @@ impl Overlay {
         }
 
         let mut refresh = false;
-        if now.duration_since(self.last_poll) >= Duration::from_millis(500) {
+        if now.duration_since(self.last_poll) >= Duration::from_secs(1) {
             self.last_poll = now;
             self.in_game = crate::game::is_fullscreen_foreground();
             self.cpu_pct = self.cpu.percent();
+            refresh = true;
+        }
+
+        if now.duration_since(self.last_gpu) >= Duration::from_secs(2) {
+            self.last_gpu = now;
             self.gpu_pct = self.gpu.percent();
+        }
+
+        if now.duration_since(self.last_fps) >= Duration::from_secs(1) {
+            self.last_fps = now;
             let pid = crate::game::foreground_pid();
             if let Some(frame) = self.rtss.sample(pid) {
                 self.fps = Some(frame.fps).filter(|v| *v > 0.0);
@@ -156,10 +171,9 @@ impl Overlay {
                 self.fps = None;
                 self.frame_ms = None;
             }
-            refresh = true;
         }
 
-        if now.duration_since(self.last_audio) >= Duration::from_secs(2) {
+        if now.duration_since(self.last_audio) >= Duration::from_secs(5) {
             self.last_audio = now;
             refresh = true;
         }
@@ -188,12 +202,17 @@ impl Overlay {
         match action {
             Action::Close => self.set_mode(Mode::Hud, ctx),
             Action::SwitchDevice(_flow, id) => {
+                crate::log_line(&format!("switch device -> {id}"));
                 match audio::set_default_device(&id) {
                     Ok(()) => {
+                        crate::log_line("switch device ok");
                         self.error = None;
                         self.refresh_audio();
                     }
-                    Err(message) => self.error = Some(message),
+                    Err(message) => {
+                        crate::log_line(&format!("switch device failed: {message}"));
+                        self.error = Some(message);
+                    }
                 }
             }
             Action::SetVolume(level) => {

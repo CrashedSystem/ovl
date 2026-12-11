@@ -135,6 +135,7 @@ pub fn set_default_device(id: &str) -> Result<(), String> {
         let wide: Vec<u16> = id.encode_utf16().chain(std::iter::once(0)).collect();
         for role in [0, 1, 2] {
             let hr = set_default(raw, PCWSTR(wide.as_ptr()), role);
+            crate::log_line(&format!("set_default role={role} hr={hr:?}"));
             if hr.is_err() {
                 return Err(format!("전환 실패 (role {role}): {hr:?}"));
             }
