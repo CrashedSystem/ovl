@@ -290,12 +290,29 @@ impl Overlay {
         }
     }
 
-    fn draw(&mut self, ctx: &egui::Context) {
+    fn draw(&mut self, ui: &mut egui::Ui) {
         let is_card = self.mode == Mode::Card;
-        let frame = if is_card {
-            ui::card_frame()
+        let radius = if is_card { 14 } else { 17 };
+        let fill = if is_card {
+            ui::surface_card()
         } else {
-            ui::hud_frame()
+            ui::surface_hud()
+        };
+
+        let rect = ui.max_rect();
+        ui.painter()
+            .rect_filled(rect, egui::CornerRadius::same(radius), fill);
+        ui.painter().rect_stroke(
+            rect,
+            egui::CornerRadius::same(radius),
+            egui::Stroke::new(1.0, ui::stroke_color()),
+            egui::StrokeKind::Inside,
+        );
+
+        let inner = if is_card {
+            rect.shrink2(egui::vec2(14.0, 14.0))
+        } else {
+            rect.shrink2(egui::vec2(14.0, 0.0))
         };
 
         let mut actions = Vec::new();
@@ -317,7 +334,7 @@ impl Overlay {
             in_game: self.in_game,
         };
 
-        egui::CentralPanel::default().frame(frame).show(ctx, |ui| {
+        ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
             if is_card {
                 ui::card(ui, &data, draft.as_mut(), &mut actions);
             } else {
@@ -332,17 +349,21 @@ impl Overlay {
         });
 
         self.draft = draft;
+        let ctx = ui.ctx().clone();
         for action in actions {
-            self.apply(action, ctx);
+            self.apply(action, &ctx);
         }
     }
 }
 
 impl eframe::App for Overlay {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
         self.poll(ctx);
-        self.draw(ctx);
         ctx.request_repaint_after(Duration::from_millis(250));
+    }
+
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        self.draw(ui);
     }
 }
 
@@ -372,10 +393,10 @@ fn install_fonts(ctx: &egui::Context) {
 }
 
 fn install_style(ctx: &egui::Context) {
-    let mut style = (*ctx.style()).clone();
-    style.visuals.panel_fill = egui::Color32::TRANSPARENT;
-    style.visuals.window_fill = egui::Color32::TRANSPARENT;
-    style.spacing.item_spacing = egui::vec2(6.0, 5.0);
-    style.spacing.button_padding = egui::vec2(7.0, 3.0);
-    ctx.set_style(style);
+    ctx.all_styles_mut(|style| {
+        style.visuals.panel_fill = egui::Color32::TRANSPARENT;
+        style.visuals.window_fill = egui::Color32::TRANSPARENT;
+        style.spacing.item_spacing = egui::vec2(6.0, 5.0);
+        style.spacing.button_padding = egui::vec2(7.0, 3.0);
+    });
 }
