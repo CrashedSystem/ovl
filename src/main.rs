@@ -45,8 +45,8 @@ fn main() -> eframe::Result {
 fn show_overlay_window() {
     std::thread::spawn(|| {
         std::thread::sleep(std::time::Duration::from_millis(600));
-        show_window(true);
-        log_line("window shown");
+        show_window(false);
+        log_line("window parked off-screen");
     });
 }
 
