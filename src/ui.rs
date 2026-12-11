@@ -45,6 +45,7 @@ pub const ICON_ADD: &str = "\u{F10A}";
 pub const ICON_SPEAKER: &str = "\u{F6FB}";
 pub const ICON_HIDE: &str = "\u{E5F6}";
 pub const ICON_UNDO: &str = "\u{F19A}";
+pub const ICON_MIC: &str = "\u{E7FA}";
 
 pub const ICON_CHOICES: [(&str, &str, &str); 20] = [
     ("play", "\u{F606}", "실행"),
@@ -172,6 +173,8 @@ pub enum Action {
     SwitchDevice(Flow, String),
     SetVolume(f32),
     ToggleMute,
+    SetMicVolume(f32),
+    ToggleMicMute,
     Launch(usize),
     AddEntry,
     EditEntry(usize),
@@ -282,8 +285,11 @@ pub struct CardData<'a> {
     pub preset_edit: bool,
     pub volume: f32,
     pub muted: bool,
+    pub mic_volume: f32,
+    pub mic_muted: bool,
     pub cpu: f32,
     pub gpu: Option<f32>,
+    pub ram: Option<f32>,
     pub entries: &'a [Entry],
     pub error: Option<&'a str>,
     pub edit_mode: bool,
@@ -725,6 +731,61 @@ fn add_row(ui: &mut egui::Ui, label: &str) -> bool {
     response.clicked()
 }
 
+fn volume_control(ui: &mut egui::Ui, glyph: &str, value: f32, muted: bool) -> (Option<f32>, bool) {
+    let mut change = None;
+    let mut toggle = false;
+    let row = ui.horizontal(|ui| {
+        ui.label(icon(glyph, 12.0, dim()));
+        ui.spacing_mut().slider_width = 178.0;
+        let mut level = value;
+        if ui
+            .add(
+                egui::Slider::new(&mut level, 0.0..=1.0)
+                    .show_value(false)
+                    .trailing_fill(true),
+            )
+            .changed()
+        {
+            change = Some(level);
+        }
+        let mut percent = (value * 100.0).round() as i32;
+        if ui
+            .add(
+                egui::DragValue::new(&mut percent)
+                    .range(0..=100)
+                    .speed(0.5)
+                    .max_decimals(0)
+                    .suffix("%"),
+            )
+            .changed()
+        {
+            change = Some(percent as f32 / 100.0);
+        }
+        if ui
+            .add(
+                egui::Button::new(
+                    RichText::new(if muted { "음소거" } else { "소리" })
+                        .size(9.5)
+                        .color(if muted { danger() } else { faint() }),
+                )
+                .frame(false),
+            )
+            .clicked()
+        {
+            toggle = true;
+        }
+    });
+
+    let scroll = ui.input(|i| i.smooth_scroll_delta.y);
+    if row.response.contains_pointer() && scroll.abs() > 0.0 {
+        let next = (value + scroll * 0.0004).clamp(0.0, 1.0);
+        if (next - value).abs() > 0.0005 {
+            change = Some(next);
+        }
+    }
+    (change, toggle)
+}
+
 pub fn card(
     ui: &mut egui::Ui,
     data: &CardData<'_>,
@@ -826,54 +887,22 @@ pub fn card(
     }
 
     ui.add_space(5.0);
-    let volume_row = ui.horizontal(|ui| {
-        ui.label(icon(ICON_SPEAKER, 12.0, dim()));
-        ui.spacing_mut().slider_width = 178.0;
-        let mut volume = data.volume;
-        if ui
-            .add(
-                egui::Slider::new(&mut volume, 0.0..=1.0)
-                    .show_value(false)
-                    .trailing_fill(true),
-            )
-            .changed()
-        {
-            actions.push(Action::SetVolume(volume));
-        }
-        let mut percent = (data.volume * 100.0).round() as i32;
-        if ui
-            .add(
-                egui::DragValue::new(&mut percent)
-                    .range(0..=100)
-                    .speed(0.5)
-                    .max_decimals(0)
-                    .suffix("%"),
-            )
-            .changed()
-        {
-            actions.push(Action::SetVolume(percent as f32 / 100.0));
-        }
-        if ui
-            .add(
-                egui::Button::new(
-                    RichText::new(if data.muted { "음소거" } else { "소리" })
-                        .size(9.5)
-                        .color(if data.muted { danger() } else { faint() }),
-                )
-                .frame(false),
-            )
-            .clicked()
-        {
-            actions.push(Action::ToggleMute);
-        }
-    });
+    let (render_change, render_toggle) =
+        volume_control(ui, ICON_SPEAKER, data.volume, data.muted);
+    if let Some(level) = render_change {
+        actions.push(Action::SetVolume(level));
+    }
+    if render_toggle {
+        actions.push(Action::ToggleMute);
+    }
 
-    let scroll = ui.input(|i| i.smooth_scroll_delta.y);
-    if volume_row.response.contains_pointer() && scroll.abs() > 0.0 {
-        let next = (data.volume + scroll * 0.0004).clamp(0.0, 1.0);
-        if (next - data.volume).abs() > 0.0005 {
-            actions.push(Action::SetVolume(next));
-        }
+    let (mic_change, mic_toggle) =
+        volume_control(ui, ICON_MIC, data.mic_volume, data.mic_muted);
+    if let Some(level) = mic_change {
+        actions.push(Action::SetMicVolume(level));
+    }
+    if mic_toggle {
+        actions.push(Action::ToggleMicMute);
     }
 
     section(ui, "프리셋");
@@ -985,6 +1014,8 @@ pub fn card(
     meter(ui, "CPU", Some(data.cpu));
     ui.add_space(3.0);
     meter(ui, "GPU", data.gpu);
+    ui.add_space(3.0);
+    meter(ui, "RAM", data.ram);
 
     section(ui, "런처");
     ui.horizontal_wrapped(|ui| {

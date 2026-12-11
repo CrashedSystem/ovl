@@ -11,6 +11,21 @@ use windows::Win32::System::Performance::{
     PDH_MORE_DATA,
 };
 use windows::Win32::System::Threading::GetSystemTimes;
+use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+
+pub fn memory_percent() -> Option<f32> {
+    unsafe {
+        let mut status = MEMORYSTATUSEX {
+            dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
+            ..Default::default()
+        };
+        if GlobalMemoryStatusEx(&mut status).is_ok() {
+            Some(status.dwMemoryLoad as f32)
+        } else {
+            None
+        }
+    }
+}
 
 fn ticks(ft: &FILETIME) -> u64 {
     ((ft.dwHighDateTime as u64) << 32) | ft.dwLowDateTime as u64

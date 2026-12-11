@@ -20,10 +20,13 @@ pub struct Overlay {
     capture: Vec<Device>,
     volume: f32,
     muted: bool,
+    mic_volume: f32,
+    mic_muted: bool,
     cpu: CpuSampler,
     gpu: GpuSampler,
     cpu_pct: f32,
     gpu_pct: Option<f32>,
+    ram_pct: Option<f32>,
     config: Config,
     draft: Option<Draft>,
     preset_draft: Option<PresetDraft>,
@@ -112,7 +115,8 @@ impl Overlay {
         cc.egui_ctx
             .send_viewport_cmd(egui::ViewportCommand::MousePassthrough(true));
 
-        let (volume, muted) = audio::master_volume().unwrap_or((0.5, false));
+        let (volume, muted) = audio::volume(Flow::Render).unwrap_or((0.5, false));
+        let (mic_volume, mic_muted) = audio::volume(Flow::Capture).unwrap_or((0.5, false));
         crate::log_line(&format!("hotkey={hotkey_label}"));
 
         Self {
@@ -125,10 +129,13 @@ impl Overlay {
             capture: audio::list_devices(Flow::Capture),
             volume,
             muted,
+            mic_volume,
+            mic_muted,
             cpu: CpuSampler::new(),
             gpu: GpuSampler::new(),
             cpu_pct: 0.0,
             gpu_pct: None,
+            ram_pct: None,
             config,
             draft: None,
             preset_draft: None,
@@ -238,9 +245,13 @@ impl Overlay {
         }
         self.capture = capture;
 
-        if let Some((volume, muted)) = audio::master_volume() {
+        if let Some((volume, muted)) = audio::volume(Flow::Render) {
             self.volume = volume;
             self.muted = muted;
+        }
+        if let Some((volume, muted)) = audio::volume(Flow::Capture) {
+            self.mic_volume = volume;
+            self.mic_muted = muted;
         }
     }
 
@@ -270,6 +281,7 @@ impl Overlay {
         if now.duration_since(self.last_gpu) >= Duration::from_secs(2) {
             self.last_gpu = now;
             self.gpu_pct = self.gpu.percent();
+            self.ram_pct = crate::perf::memory_percent();
         }
 
         if now.duration_since(self.last_audio) >= Duration::from_secs(5) {
@@ -311,11 +323,19 @@ impl Overlay {
             }
             Action::SetVolume(level) => {
                 self.volume = level;
-                audio::set_master_volume(level);
+                audio::set_volume(Flow::Render, level);
             }
             Action::ToggleMute => {
                 self.muted = !self.muted;
-                audio::set_mute(self.muted);
+                audio::set_mute(Flow::Render, self.muted);
+            }
+            Action::SetMicVolume(level) => {
+                self.mic_volume = level;
+                audio::set_volume(Flow::Capture, level);
+            }
+            Action::ToggleMicMute => {
+                self.mic_muted = !self.mic_muted;
+                audio::set_mute(Flow::Capture, self.mic_muted);
             }
             Action::Launch(index) => {
                 if let Some(entry) = self.config.entries.get(index) {
@@ -592,8 +612,11 @@ impl Overlay {
             preset_edit: self.preset_edit,
             volume: self.volume,
             muted: self.muted,
+            mic_volume: self.mic_volume,
+            mic_muted: self.mic_muted,
             cpu: self.cpu_pct,
             gpu: self.gpu_pct,
+            ram: self.ram_pct,
             entries: &self.config.entries,
             error: self.error.as_deref(),
             edit_mode: self.edit_mode,

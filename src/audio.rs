@@ -169,35 +169,41 @@ pub fn set_default_device(id: &str) -> Result<(), String> {
     }
 }
 
-unsafe fn endpoint_volume() -> Option<IAudioEndpointVolume> {
+unsafe fn endpoint_volume(flow: Flow) -> Option<IAudioEndpointVolume> {
     let enumerator = enumerator()?;
-    let device = enumerator
-        .GetDefaultAudioEndpoint(eRender, eMultimedia)
-        .ok()?;
+    let device = enumerator.GetDefaultAudioEndpoint(flow.raw(), eMultimedia).ok()?;
     device.Activate(CLSCTX_ALL, None).ok()
 }
 
-pub fn master_volume() -> Option<(f32, bool)> {
+pub fn volume(flow: Flow) -> Option<(f32, bool)> {
     unsafe {
-        let volume = endpoint_volume()?;
+        let volume = endpoint_volume(flow)?;
         let level = volume.GetMasterVolumeLevelScalar().ok()?;
         let muted = volume.GetMute().ok()?.as_bool();
         Some((level, muted))
     }
 }
 
-pub fn set_master_volume(level: f32) {
+pub fn set_volume(flow: Flow, level: f32) {
     unsafe {
-        if let Some(volume) = endpoint_volume() {
+        if let Some(volume) = endpoint_volume(flow) {
             let _ = volume.SetMasterVolumeLevelScalar(level.clamp(0.0, 1.0), std::ptr::null());
         }
     }
 }
 
-pub fn set_mute(muted: bool) {
+pub fn set_mute(flow: Flow, muted: bool) {
     unsafe {
-        if let Some(volume) = endpoint_volume() {
+        if let Some(volume) = endpoint_volume(flow) {
             let _ = volume.SetMute(muted, std::ptr::null());
         }
     }
+}
+
+pub fn master_volume() -> Option<(f32, bool)> {
+    volume(Flow::Render)
+}
+
+pub fn set_master_volume(level: f32) {
+    set_volume(Flow::Render, level);
 }
