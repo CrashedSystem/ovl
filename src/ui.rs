@@ -776,9 +776,21 @@ fn volume_control(ui: &mut egui::Ui, glyph: &str, value: f32, muted: bool) -> (O
         }
     });
 
-    let scroll = ui.input(|i| i.smooth_scroll_delta.y);
-    if row.response.contains_pointer() && scroll.abs() > 0.0 {
-        let next = (value + scroll * 0.0004).clamp(0.0, 1.0);
+    let notches: f32 = ui.input(|i| {
+        i.events
+            .iter()
+            .map(|event| match event {
+                egui::Event::MouseWheel { unit, delta, .. } => match unit {
+                    egui::MouseWheelUnit::Line => delta.y,
+                    egui::MouseWheelUnit::Point => delta.y / 40.0,
+                    egui::MouseWheelUnit::Page => delta.y * 10.0,
+                },
+                _ => 0.0,
+            })
+            .sum()
+    });
+    if row.response.contains_pointer() && notches.abs() > 0.0 {
+        let next = (value + notches * 0.02).clamp(0.0, 1.0);
         if (next - value).abs() > 0.0005 {
             change = Some(next);
         }
