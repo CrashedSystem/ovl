@@ -569,11 +569,12 @@ impl Overlay {
             egui::StrokeKind::Inside,
         );
 
-        let inner = egui::Rect::from_min_size(
-            rect.min + egui::vec2(14.0, 14.0),
-            egui::vec2(rect.width() - 28.0, 1400.0),
-        );
         let ctx = ui.ctx().clone();
+        let max_h = unsafe {
+            windows::Win32::UI::WindowsAndMessaging::GetSystemMetrics(
+                windows::Win32::UI::WindowsAndMessaging::SM_CYSCREEN,
+            ) as f32
+        } - 48.0;
 
         let mut actions = Vec::new();
         let mut draft = self.draft.take();
@@ -596,11 +597,15 @@ impl Overlay {
             hotkey: &self.hotkey_label,
         };
 
-        let response = ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
-            ui::card(ui, &data, draft.as_mut(), preset_draft.as_mut(), &mut actions);
-        });
+        // Content normally fits the screen; when a form makes it taller, scroll instead of clipping.
+        let response = egui::ScrollArea::vertical()
+            .auto_shrink([false, true])
+            .max_height(max_h - 28.0)
+            .show(ui, |ui| {
+                ui::card(ui, &data, draft.as_mut(), preset_draft.as_mut(), &mut actions);
+            });
 
-        let needed = (response.response.rect.height() + 28.0).clamp(ui::H_HUD, 1000.0);
+        let needed = (response.content_size.y + 28.0).clamp(ui::H_HUD, max_h);
         if (needed - self.card_height).abs() > 1.5 {
             self.card_height = needed;
             crate::log_line(&format!("resize to {needed}"));
