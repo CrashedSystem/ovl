@@ -79,27 +79,28 @@ pub fn show_window(visible: bool) {
         if rect.right - rect.left < 100 {
             return windows::core::BOOL(1);
         }
-        if WINDOW_SHOWN.load(std::sync::atomic::Ordering::SeqCst) {
-            let _ = ShowWindow(hwnd, SW_SHOW);
-            log_line(&format!("show hwnd={:?}", hwnd.0));
-            let _ = SetWindowPos(
-                hwnd,
-                Some(HWND_TOPMOST),
-                0,
-                0,
-                0,
-                0,
-                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
-            );
+        let on_screen_x = unsafe {
+            windows::Win32::UI::WindowsAndMessaging::GetSystemMetrics(
+                windows::Win32::UI::WindowsAndMessaging::SM_CXSCREEN,
+            ) as i32
+                - 340
+                - 24
+        };
+        let x = if WINDOW_SHOWN.load(std::sync::atomic::Ordering::SeqCst) {
+            on_screen_x
         } else {
-            let result = ShowWindow(hwnd, SW_HIDE);
-            log_line(&format!(
-                "hide hwnd={:?} changed={} visible={}",
-                hwnd.0,
-                result.as_bool(),
-                IsWindowVisible(hwnd).as_bool()
-            ));
-        }
+            -32000
+        };
+        let _ = SetWindowPos(
+            hwnd,
+            Some(HWND_TOPMOST),
+            x,
+            24,
+            0,
+            0,
+            SWP_NOSIZE | SWP_NOACTIVATE,
+        );
+        log_line(&format!("window x={x}"))
         windows::core::BOOL(1)
     }
 
