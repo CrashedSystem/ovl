@@ -871,8 +871,10 @@ pub fn card(
     let scroll = ui.input(|i| i.smooth_scroll_delta.y);
     if scroll.abs() > 0.0 {
         crate::log_line(&format!(
-            "scroll {scroll} hover={}",
-            volume_row.response.hovered()
+            "scroll {scroll} hover={} rect={:?} pointer={:?}",
+            volume_row.response.hovered(),
+            volume_row.response.rect,
+            ui.input(|i| i.pointer.hover_pos())
         ));
     }
     if volume_row.response.hovered() {
