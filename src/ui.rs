@@ -869,7 +869,7 @@ pub fn card(
     });
 
     if volume_row.response.hovered() {
-        let scroll = ui.input(|i| i.raw_scroll_delta.y);
+        let scroll = ui.input(|i| i.smooth_scroll_delta.y);
         if scroll.abs() > 0.0 {
             let next = (data.volume + scroll * 0.0025).clamp(0.0, 1.0);
             if (next - data.volume).abs() > 0.0005 {

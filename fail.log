@@ -1,34 +1,22 @@
-﻿windows	Build	癤?026-12-11T06:33:09.0676828Z ##[group]Run cargo build --release --locked
-windows	Build	2026-12-11T06:33:09.0677443Z ^[[36;1mcargo build --release --locked^[[0m
-windows	Build	2026-12-11T06:33:09.1438037Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
-windows	Build	2026-12-11T06:33:09.1438542Z env:
-windows	Build	2026-12-11T06:33:09.1438785Z   CARGO_TERM_COLOR: always
-windows	Build	2026-12-11T06:33:09.1439083Z   CARGO_INCREMENTAL: 0
-windows	Build	2026-12-11T06:33:09.1439378Z   CARGO_HOME: C:\Users\runneradmin\.cargo
-windows	Build	2026-12-11T06:33:09.1439729Z   CACHE_ON_FAILURE: true
-windows	Build	2026-12-11T06:33:09.1440013Z ##[endgroup]
-windows	Build	2026-12-11T06:33:10.4923570Z ^[[1m^[[92m    Updating^[[0m crates.io index
-windows	Build	2026-12-11T06:33:21.0305374Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
-windows	Build	2026-12-11T06:33:29.2459714Z ^[[1m^[[91merror[E0596]^[[0m^[[1m^[[97m: cannot borrow `actions` as mutable, as it is not declared as mutable^[[0m
-windows	Build	2026-12-11T06:33:29.2460493Z    ^[[1m^[[96m--> ^[[0msrc\ui.rs:824:56
-windows	Build	2026-12-11T06:33:29.2460879Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T06:33:29.2461464Z ^[[1m^[[96m824^[[0m ^[[1m^[[96m|^[[0m         launcher_row(ui, entry, data.edit_mode, index, &mut actions);
-windows	Build	2026-12-11T06:33:29.2462406Z     ^[[1m^[[96m|^[[0m                                                        ^[[1m^[[91m^^^^^^^^^^^^^[[0m ^[[1m^[[91mcannot borrow as mutable^[[0m
-windows	Build	2026-12-11T06:33:29.2463044Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T06:33:29.2463356Z ^[[1m^[[92mnote^[[0m: the binding is already a mutable borrow
-windows	Build	2026-12-11T06:33:29.2463738Z    ^[[1m^[[96m--> ^[[0msrc\ui.rs:552:14
-windows	Build	2026-12-11T06:33:29.2464007Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T06:33:29.2464350Z ^[[1m^[[96m552^[[0m ^[[1m^[[96m|^[[0m     actions: &mut Vec<Action>,
-windows	Build	2026-12-11T06:33:29.2465073Z     ^[[1m^[[96m|^[[0m              ^[[1m^[[92m^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-11T06:33:29.2465612Z ^[[1m^[[96mhelp^[[0m: consider making the binding mutable if you need to reborrow multiple times
-windows	Build	2026-12-11T06:33:29.2466083Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T06:33:29.2466424Z ^[[1m^[[96m552^[[0m ^[[1m^[[96m| ^[[0m    ^[[92mmut ^[[0mactions: &mut Vec<Action>,
-windows	Build	2026-12-11T06:33:29.2466815Z     ^[[1m^[[96m|^[[0m     ^[[92m+++^[[0m
-windows	Build	2026-12-11T06:33:29.2467187Z ^[[1m^[[96mhelp^[[0m: to reborrow the mutable reference, add `*`
-windows	Build	2026-12-11T06:33:29.2467536Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T06:33:29.2468017Z ^[[1m^[[96m824^[[0m ^[[1m^[[96m| ^[[0m        launcher_row(ui, entry, data.edit_mode, index, &mut ^[[92m*^[[0mactions);
-windows	Build	2026-12-11T06:33:29.2468614Z     ^[[1m^[[96m|^[[0m                                                             ^[[92m+^[[0m
-windows	Build	2026-12-11T06:33:29.2468889Z 
-windows	Build	2026-12-11T06:33:29.4228407Z ^[[1m^[[97mFor more information about this error, try `rustc --explain E0596`.^[[0m
-windows	Build	2026-12-11T06:33:29.4550180Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 1 previous error
-windows	Build	2026-12-11T06:33:29.5914530Z ##[error]Process completed with exit code 1.
+﻿windows	Build	癤?026-12-11T10:21:28.8628142Z ##[group]Run cargo build --release --locked
+windows	Build	2026-12-11T10:21:28.8628602Z ^[[36;1mcargo build --release --locked^[[0m
+windows	Build	2026-12-11T10:21:28.9189022Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Build	2026-12-11T10:21:28.9189464Z env:
+windows	Build	2026-12-11T10:21:28.9189698Z   CARGO_TERM_COLOR: always
+windows	Build	2026-12-11T10:21:28.9189968Z   CARGO_INCREMENTAL: 0
+windows	Build	2026-12-11T10:21:28.9190241Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Build	2026-12-11T10:21:28.9190557Z   CACHE_ON_FAILURE: true
+windows	Build	2026-12-11T10:21:28.9190817Z ##[endgroup]
+windows	Build	2026-12-11T10:21:30.2866518Z ^[[1m^[[92m    Updating^[[0m crates.io index
+windows	Build	2026-12-11T10:21:40.5633715Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
+windows	Build	2026-12-11T10:21:47.4846928Z ^[[1m^[[91merror[E0609]^[[0m^[[1m^[[97m: no field `raw_scroll_delta` on type `&InputState`^[[0m
+windows	Build	2026-12-11T10:21:47.4847641Z    ^[[1m^[[96m--> ^[[0msrc\ui.rs:872:37
+windows	Build	2026-12-11T10:21:47.4848097Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T10:21:47.4848704Z ^[[1m^[[96m872^[[0m ^[[1m^[[96m|^[[0m         let scroll = ui.input(|i| i.raw_scroll_delta.y);
+windows	Build	2026-12-11T10:21:47.4850211Z     ^[[1m^[[96m|^[[0m                                     ^[[1m^[[91m^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91munknown field^[[0m
+windows	Build	2026-12-11T10:21:47.4850853Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T10:21:47.4851807Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: available fields are: `raw`, `pointer`, `smooth_scroll_delta`, `pixels_per_point`, `max_texture_side` ... and 8 others
+windows	Build	2026-12-11T10:21:47.4852428Z 
+windows	Build	2026-12-11T10:21:48.3439178Z ^[[1m^[[97mFor more information about this error, try `rustc --explain E0609`.^[[0m
+windows	Build	2026-12-11T10:21:48.3746369Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 1 previous error
+windows	Build	2026-12-11T10:21:48.5262430Z ##[error]Process completed with exit code 1.
