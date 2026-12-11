@@ -42,7 +42,7 @@ pub struct Config {
     pub entries: Vec<Entry>,
     #[serde(default = "yes")]
     pub only_in_game: bool,
-    #[serde(default = "yes")]
+    #[serde(default)]
     pub always_elevated: bool,
 }
 
@@ -60,7 +60,7 @@ impl Default for Config {
             version: 1,
             entries: Vec::new(),
             only_in_game: true,
-            always_elevated: true,
+            always_elevated: false,
         }
     }
 }
@@ -111,10 +111,10 @@ pub fn launch(entry: &Entry) -> Result<(), String> {
     let args = wide(&entry.args);
     let workdir = wide(&entry.workdir);
 
-    let verb: Option<PCWSTR> = if entry.run_as_admin {
-        Some(windows::core::w!("runas"))
+    let verb = if entry.run_as_admin {
+        windows::core::w!("runas")
     } else {
-        None
+        PCWSTR::null()
     };
     let params = if entry.args.trim().is_empty() {
         PCWSTR::null()
@@ -122,9 +122,9 @@ pub fn launch(entry: &Entry) -> Result<(), String> {
         PCWSTR(args.as_ptr())
     };
     let directory = if entry.workdir.trim().is_empty() {
-        None
+        PCWSTR::null()
     } else {
-        Some(PCWSTR(workdir.as_ptr()))
+        PCWSTR(workdir.as_ptr())
     };
 
     unsafe {

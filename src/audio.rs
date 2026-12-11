@@ -84,12 +84,13 @@ pub fn list_devices(flow: Flow) -> Vec<Device> {
             return Vec::new();
         };
 
-        let default_id = enumerator
-            .GetDefaultAudioEndpoint(flow.raw(), eConsole)
-            .ok()
-            .and_then(|d| d.GetId().ok())
-            .map(take_pwstr)
-            .unwrap_or_default();
+        let default_id = match enumerator.GetDefaultAudioEndpoint(flow.raw(), eConsole) {
+            Ok(device) => match device.GetId() {
+                Ok(p) => take_pwstr(p),
+                Err(_) => String::new(),
+            },
+            Err(_) => String::new(),
+        };
 
         let Ok(collection) = enumerator.EnumAudioEndpoints(flow.raw(), DEVICE_STATE_ACTIVE) else {
             return Vec::new();

@@ -1636,6 +1636,7 @@ name = "ovl"
 version = "0.1.0"
 dependencies = [
  "eframe",
+ "egui",
  "global-hotkey",
  "serde",
  "serde_json",

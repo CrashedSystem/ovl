@@ -185,7 +185,7 @@ impl Rtss {
                 return;
             };
             match MapViewOfFile(handle, FILE_MAP_READ, 0, 0, 0) {
-                Ok(view) if !view.Value.is_null() => self.map = Some((handle, view)),
+                view if !view.Value.is_null() => self.map = Some((handle, view)),
                 _ => {
                     let _ = CloseHandle(handle);
                 }
