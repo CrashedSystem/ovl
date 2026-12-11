@@ -602,7 +602,11 @@ impl Overlay {
             .auto_shrink([false, true])
             .max_height(max_h - 28.0)
             .show(ui, |ui| {
-                ui::card(ui, &data, draft.as_mut(), preset_draft.as_mut(), &mut actions);
+                egui::Frame::new()
+                    .inner_margin(egui::Margin::same(14))
+                    .show(ui, |ui| {
+                        ui::card(ui, &data, draft.as_mut(), preset_draft.as_mut(), &mut actions);
+                    });
             });
 
         let needed = (response.content_size.y + 32.0).clamp(ui::H_HUD, max_h);
