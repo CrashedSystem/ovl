@@ -29,3 +29,9 @@ gh run download -n ovl-x64 -D dist
 ## 설정
 
 `%APPDATA%\ovl\config.json` — 런처 항목, 표시 정책, 승급 여부.
+
+## 라이선스
+
+- 코드: MIT
+- Pretendard: SIL Open Font License 1.1
+- Fluent UI System Icons: MIT (Microsoft)

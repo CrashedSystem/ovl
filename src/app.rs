@@ -7,17 +7,11 @@ use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN};
 
 use crate::audio::{self, Device, Flow};
 use crate::launcher::{self, Config, Entry};
-use crate::perf::{CpuSampler, GpuSampler, Rtss};
+use crate::perf::{CpuSampler, GpuSampler};
 use crate::ui::{self, Action, CardData, Draft};
 
-#[derive(PartialEq, Eq, Clone, Copy)]
-enum Mode {
-    Hud,
-    Card,
-}
-
 pub struct Overlay {
-    mode: Mode,
+    visible: bool,
     _hotkeys: GlobalHotKeyManager,
     toggle: HotKey,
     hotkey_label: String,
@@ -28,20 +22,15 @@ pub struct Overlay {
     muted: bool,
     cpu: CpuSampler,
     gpu: GpuSampler,
-    rtss: Rtss,
     cpu_pct: f32,
     gpu_pct: Option<f32>,
-    fps: Option<f32>,
-    frame_ms: Option<f32>,
     config: Config,
     draft: Option<Draft>,
     edit_mode: bool,
     elevated: bool,
     error: Option<String>,
-    in_game: bool,
     last_poll: Instant,
     last_gpu: Instant,
-    last_fps: Instant,
     last_audio: Instant,
     logged_logic: bool,
     logged_draw: bool,
@@ -128,7 +117,7 @@ impl Overlay {
         crate::log_line(&format!("hotkey={hotkey_label} elevated={elevated}"));
 
         Self {
-            mode: Mode::Hud,
+            visible: false,
             _hotkeys: manager,
             toggle,
             hotkey_label,
@@ -139,20 +128,15 @@ impl Overlay {
             muted,
             cpu: CpuSampler::new(),
             gpu: GpuSampler::new(),
-            rtss: Rtss::new(),
             cpu_pct: 0.0,
             gpu_pct: None,
-            fps: None,
-            frame_ms: None,
             config,
             draft: None,
             edit_mode: false,
             elevated,
             error: None,
-            in_game: false,
             last_poll: Instant::now(),
             last_gpu: Instant::now(),
-            last_fps: Instant::now(),
             last_audio: Instant::now(),
             logged_logic: false,
             logged_draw: false,
@@ -173,47 +157,31 @@ impl Overlay {
                 crate::log_line("tray exit");
                 ctx.send_viewport_cmd(egui::ViewportCommand::Close);
             } else if event.id == open {
-                let next = if self.mode == Mode::Card {
-                    Mode::Hud
-                } else {
-                    Mode::Card
-                };
-                self.set_mode(next, ctx);
+                self.set_visible(!self.visible, ctx);
             }
         }
 
         while let Ok(event) = tray_icon::TrayIconEvent::receiver().try_recv() {
             if matches!(event, tray_icon::TrayIconEvent::DoubleClick { .. }) {
-                let next = if self.mode == Mode::Card {
-                    Mode::Hud
-                } else {
-                    Mode::Card
-                };
-                self.set_mode(next, ctx);
+                self.set_visible(!self.visible, ctx);
             }
         }
     }
 
-    fn set_mode(&mut self, mode: Mode, ctx: &egui::Context) {
-        if self.mode == mode {
+    fn set_visible(&mut self, visible: bool, ctx: &egui::Context) {
+        if self.visible == visible {
             return;
         }
-        self.mode = mode;
+        self.visible = visible;
         self.opened_at = Instant::now();
-        if mode == Mode::Card {
-            self.card_height = 0.0;
+        self.card_height = 0.0;
+        if !visible {
+            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
+                ui::W,
+                ui::H_HUD,
+            )));
         }
-        let height = if mode == Mode::Card {
-            ui::H_CARD
-        } else {
-            ui::H_HUD
-        };
-        ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
-            ui::W, height,
-        )));
-        ctx.send_viewport_cmd(egui::ViewportCommand::MousePassthrough(
-            mode == Mode::Hud,
-        ));
+        ctx.send_viewport_cmd(egui::ViewportCommand::MousePassthrough(!visible));
         ctx.request_repaint();
     }
 
@@ -233,19 +201,13 @@ impl Overlay {
         while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
             if event.id == self.toggle.id() && event.state == HotKeyState::Pressed {
                 crate::log_line("toggle");
-                let next = if self.mode == Mode::Card {
-                    Mode::Hud
-                } else {
-                    Mode::Card
-                };
-                self.set_mode(next, ctx);
+                self.set_visible(!self.visible, ctx);
             }
         }
 
         let mut refresh = false;
         if now.duration_since(self.last_poll) >= Duration::from_secs(1) {
             self.last_poll = now;
-            self.in_game = crate::game::is_fullscreen_foreground();
             self.cpu_pct = self.cpu.percent();
             refresh = true;
         }
@@ -253,18 +215,6 @@ impl Overlay {
         if now.duration_since(self.last_gpu) >= Duration::from_secs(2) {
             self.last_gpu = now;
             self.gpu_pct = self.gpu.percent();
-        }
-
-        if now.duration_since(self.last_fps) >= Duration::from_secs(1) {
-            self.last_fps = now;
-            let pid = crate::game::foreground_pid();
-            if let Some(frame) = self.rtss.sample(pid) {
-                self.fps = Some(frame.fps).filter(|v| *v > 0.0);
-                self.frame_ms = Some(frame.frame_ms).filter(|v| *v > 0.0);
-            } else {
-                self.fps = None;
-                self.frame_ms = None;
-            }
         }
 
         if now.duration_since(self.last_audio) >= Duration::from_secs(5) {
@@ -276,19 +226,14 @@ impl Overlay {
             self.refresh_audio();
         }
 
-        if self.mode == Mode::Card
-            && self.draft.is_none()
-            && self.opened_at.elapsed() > Duration::from_secs(6)
-            && ctx.input(|i| i.key_pressed(egui::Key::Escape)
-                || i.pointer.hover_pos().is_none())
-        {
-            self.set_mode(Mode::Hud, ctx);
+        if self.visible && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            self.set_visible(false, ctx);
         }
     }
 
     fn apply(&mut self, action: Action, ctx: &egui::Context) {
         match action {
-            Action::Close => self.set_mode(Mode::Hud, ctx),
+            Action::Close => self.set_visible(false, ctx),
             Action::SwitchDevice(_flow, id) => {
                 crate::log_line(&format!("switch device -> {id}"));
                 match audio::set_default_device(&id) {
@@ -384,10 +329,6 @@ impl Overlay {
                 self.edit_mode = !self.edit_mode;
                 self.draft = None;
             }
-            Action::ToggleOnlyInGame(value) => {
-                self.config.only_in_game = value;
-                self.config.save();
-            }
             Action::Elevate => {
                 if crate::elevation::relaunch_elevated() {
                     std::process::exit(0);
@@ -397,43 +338,28 @@ impl Overlay {
     }
 
     fn draw(&mut self, ui: &mut egui::Ui) {
-        let is_card = self.mode == Mode::Card;
-        if !is_card && self.config.only_in_game && !self.in_game {
-            // Nothing to paint: the window stays transparent and click-through.
+        if !self.visible {
             return;
         }
         if !self.logged_draw {
             self.logged_draw = true;
-            crate::log_line(&format!(
-                "draw rect={:?} card={is_card}",
-                ui.max_rect()
-            ));
+            crate::log_line(&format!("draw rect={:?}", ui.max_rect()));
         }
-        let radius = if is_card { 14 } else { 17 };
-        let fill = if is_card {
-            ui::surface_card()
-        } else {
-            ui::surface_hud()
-        };
 
         let rect = ui.max_rect();
         ui.painter()
-            .rect_filled(rect, egui::CornerRadius::same(radius), fill);
+            .rect_filled(rect, egui::CornerRadius::same(14), ui::surface_card());
         ui.painter().rect_stroke(
             rect,
-            egui::CornerRadius::same(radius),
+            egui::CornerRadius::same(14),
             egui::Stroke::new(1.0, ui::stroke_color()),
             egui::StrokeKind::Inside,
         );
 
-        let inner = if is_card {
-            egui::Rect::from_min_size(
-                rect.min + egui::vec2(14.0, 14.0),
-                egui::vec2(rect.width() - 28.0, 1400.0),
-            )
-        } else {
-            rect.shrink2(egui::vec2(14.0, 0.0))
-        };
+        let inner = egui::Rect::from_min_size(
+            rect.min + egui::vec2(14.0, 14.0),
+            egui::vec2(rect.width() - 28.0, 1400.0),
+        );
         let ctx = ui.ctx().clone();
 
         let mut actions = Vec::new();
@@ -445,41 +371,23 @@ impl Overlay {
             muted: self.muted,
             cpu: self.cpu_pct,
             gpu: self.gpu_pct,
-            fps: self.fps,
-            frame_ms: self.frame_ms,
             entries: &self.config.entries,
             error: self.error.as_deref(),
             elevated: self.elevated,
             edit_mode: self.edit_mode,
-            only_in_game: self.config.only_in_game,
-            in_game: self.in_game,
             hotkey: &self.hotkey_label,
         };
 
         let response = ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
-            if is_card {
-                ui::card(ui, &data, draft.as_mut(), &mut actions);
-            } else {
-                let device = self
-                    .devices
-                    .iter()
-                    .find(|device| device.is_default)
-                    .map(|device| device.name.as_str())
-                    .unwrap_or("장치 없음");
-                ui::hud(ui, device, self.cpu_pct, self.gpu_pct, self.fps);
-            }
+            ui::card(ui, &data, draft.as_mut(), &mut actions);
         });
 
-        if is_card {
-            let needed = (response.response.rect.height() + 28.0).clamp(ui::H_HUD, 1000.0);
-            if (needed - self.card_height).abs() > 1.5 {
-                self.card_height = needed;
-                ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
-                    ui::W, needed,
-                )));
-            }
-        } else {
-            self.card_height = 0.0;
+        let needed = (response.response.rect.height() + 28.0).clamp(ui::H_HUD, 1000.0);
+        if (needed - self.card_height).abs() > 1.5 {
+            self.card_height = needed;
+            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
+                ui::W, needed,
+            )));
         }
 
         self.draft = draft;
@@ -496,8 +404,7 @@ impl eframe::App for Overlay {
             crate::log_line("logic first");
         }
         self.poll(ctx);
-        let active = self.mode == Mode::Card || self.in_game || !self.config.only_in_game;
-        ctx.request_repaint_after(Duration::from_millis(if active { 250 } else { 1000 }));
+        ctx.request_repaint_after(Duration::from_millis(if self.visible { 250 } else { 1000 }));
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -523,26 +430,30 @@ fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
 
 fn install_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
-    for path in [
-        r"C:\Windows\Fonts\malgun.ttf",
-        r"C:\Windows\Fonts\segoeui.ttf",
-    ] {
-        let Ok(bytes) = std::fs::read(path) else {
-            continue;
-        };
-        fonts.font_data.insert(
-            "system".to_owned(),
-            std::sync::Arc::new(egui::FontData::from_owned(bytes)),
-        );
-        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-            fonts
-                .families
-                .entry(family)
-                .or_default()
-                .insert(0, "system".to_owned());
-        }
-        break;
+    fonts.font_data.insert(
+        "pretendard".to_owned(),
+        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/Pretendard-Regular.ttf"
+        ))),
+    );
+    fonts.font_data.insert(
+        "fluent".to_owned(),
+        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/FluentSystemIcons-Regular.ttf"
+        ))),
+    );
+
+    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+        fonts
+            .families
+            .entry(family)
+            .or_default()
+            .insert(0, "pretendard".to_owned());
     }
+    fonts.families.insert(
+        egui::FontFamily::Name("icons".into()),
+        vec!["fluent".to_owned()],
+    );
     ctx.set_fonts(fonts);
 }
 

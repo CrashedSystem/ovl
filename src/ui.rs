@@ -1,4 +1,4 @@
-use egui::{Align, Color32, CornerRadius, Layout, Margin, RichText, Stroke, Vec2};
+use egui::{Align, Color32, CornerRadius, Layout, RichText, Stroke, Vec2};
 
 use crate::audio::{Device, Flow};
 use crate::launcher::Entry;
@@ -25,9 +25,6 @@ pub fn track() -> Color32 {
 pub fn danger() -> Color32 {
     Color32::from_rgb(248, 113, 113)
 }
-pub fn surface_hud() -> Color32 {
-    Color32::from_rgba_unmultiplied(14, 16, 21, 226)
-}
 pub fn surface_card() -> Color32 {
     Color32::from_rgba_unmultiplied(14, 16, 21, 240)
 }
@@ -35,20 +32,22 @@ pub fn selected_bg() -> Color32 {
     Color32::from_rgba_unmultiplied(94, 234, 212, 26)
 }
 
-pub fn hud_frame() -> egui::Frame {
-    egui::Frame::new()
-        .fill(surface_hud())
-        .stroke(Stroke::new(1.0, stroke_color()))
-        .corner_radius(CornerRadius::same(17))
-        .inner_margin(Margin::symmetric(14, 0))
-}
+pub const ICON_CLOSE: &str = "\u{F36A}";
+pub const ICON_UP: &str = "\u{F2B7}";
+pub const ICON_DOWN: &str = "\u{F2A4}";
+pub const ICON_EDIT: &str = "\u{F3DE}";
+pub const ICON_ADD: &str = "\u{F10A}";
+pub const ICON_PLAY: &str = "\u{F606}";
+pub const ICON_SPEAKER: &str = "\u{F6FB}";
+pub const ICON_POWER: &str = "\u{F60F}";
 
-pub fn card_frame() -> egui::Frame {
-    egui::Frame::new()
-        .fill(surface_card())
-        .stroke(Stroke::new(1.0, stroke_color()))
-        .corner_radius(CornerRadius::same(14))
-        .inner_margin(Margin::same(14))
+pub fn icon(text: &str, size: f32, color: Color32) -> RichText {
+    RichText::new(text)
+        .font(egui::FontId::new(
+            size,
+            egui::FontFamily::Name("icons".into()),
+        ))
+        .color(color)
 }
 
 pub enum Action {
@@ -64,7 +63,6 @@ pub enum Action {
     SaveDraft,
     CancelDraft,
     ToggleEdit,
-    ToggleOnlyInGame(bool),
     Elevate,
 }
 
@@ -111,14 +109,10 @@ pub struct CardData<'a> {
     pub muted: bool,
     pub cpu: f32,
     pub gpu: Option<f32>,
-    pub fps: Option<f32>,
-    pub frame_ms: Option<f32>,
     pub entries: &'a [Entry],
     pub error: Option<&'a str>,
     pub elevated: bool,
     pub edit_mode: bool,
-    pub only_in_game: bool,
-    pub in_game: bool,
     pub hotkey: &'a str,
 }
 
@@ -129,34 +123,6 @@ fn short(value: &str, limit: usize) -> String {
     let mut out: String = value.chars().take(limit.saturating_sub(1)).collect();
     out.push('…');
     out
-}
-
-fn metrics_line(cpu: f32, gpu: Option<f32>, fps: Option<f32>) -> String {
-    let gpu = match gpu {
-        Some(v) => format!("{v:.0}%"),
-        None => "—".into(),
-    };
-    let fps = match fps {
-        Some(v) => format!("{v:.0}"),
-        None => "—".into(),
-    };
-    format!("CPU {cpu:.0}%  GPU {gpu}  {fps} FPS")
-}
-
-pub fn hud(ui: &mut egui::Ui, device: &str, cpu: f32, gpu: Option<f32>, fps: Option<f32>) {
-    ui.horizontal_centered(|ui| {
-        let (rect, _) = ui.allocate_exact_size(Vec2::splat(6.0), egui::Sense::hover());
-        ui.painter().circle_filled(rect.center(), 3.0, accent());
-        ui.label(RichText::new(short(device, 16)).size(11.5).color(text()));
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            ui.label(
-                RichText::new(metrics_line(cpu, gpu, fps))
-                    .size(10.5)
-                    .color(dim())
-                    .monospace(),
-            );
-        });
-    });
 }
 
 fn section(ui: &mut egui::Ui, title: &str) {
@@ -230,7 +196,7 @@ pub fn card(
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if ui
                 .add(
-                    egui::Button::new(RichText::new("✕").size(11.0).color(dim()))
+                    egui::Button::new(icon(ICON_CLOSE, 13.0, dim()))
                         .frame(false)
                         .min_size(Vec2::new(18.0, 18.0)),
                 )
@@ -266,7 +232,8 @@ pub fn card(
 
             ui.add_space(3.0);
             ui.horizontal(|ui| {
-                ui.label(RichText::new("볼륨").size(10.5).color(dim()));
+                ui.label(icon(ICON_SPEAKER, 12.0, dim()));
+                ui.spacing_mut().slider_width = 96.0;
                 let mut volume = data.volume;
                 if ui
                     .add(
@@ -278,6 +245,11 @@ pub fn card(
                 {
                     actions.push(Action::SetVolume(volume));
                 }
+                ui.label(
+                    RichText::new(format!("{:.0}%", data.volume * 100.0))
+                        .size(10.0)
+                        .color(text()),
+                );
                 if ui
                     .add(
                         egui::Button::new(
@@ -297,26 +269,6 @@ pub fn card(
             meter(ui, "CPU", Some(data.cpu));
             ui.add_space(2.0);
             meter(ui, "GPU", data.gpu);
-            ui.add_space(2.0);
-            ui.horizontal(|ui| {
-                ui.label(RichText::new("FPS").size(10.5).color(dim()));
-                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    let fps = data
-                        .fps
-                        .map(|v| format!("{v:.0}"))
-                        .unwrap_or_else(|| "—".into());
-                    let frame = data
-                        .frame_ms
-                        .map(|v| format!(" · {v:.1}ms"))
-                        .unwrap_or_default();
-                    ui.label(
-                        RichText::new(format!("{fps}{frame}"))
-                            .size(10.5)
-                            .color(text())
-                            .monospace(),
-                    );
-                });
-            });
 
             section(ui, "런처");
             ui.horizontal_wrapped(|ui| {
@@ -343,7 +295,7 @@ pub fn card(
                 }
                 if ui
                     .add(
-                        egui::Button::new(RichText::new("+").size(16.0).color(dim()))
+                        egui::Button::new(icon(ICON_ADD, 16.0, dim()))
                             .min_size(Vec2::new(62.0, 46.0))
                             .corner_radius(CornerRadius::same(10)),
                     )
@@ -380,16 +332,40 @@ pub fn card(
                                 .color(text()),
                         );
                         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                            if ui.small_button("✕").clicked() {
+                            if ui
+                                .add(
+                                    egui::Button::new(icon(ICON_CLOSE, 11.0, dim()))
+                                        .frame(false),
+                                )
+                                .clicked()
+                            {
                                 actions.push(Action::DeleteEntry(index));
                             }
-                            if ui.small_button("✎").clicked() {
+                            if ui
+                                .add(
+                                    egui::Button::new(icon(ICON_EDIT, 11.0, dim()))
+                                        .frame(false),
+                                )
+                                .clicked()
+                            {
                                 actions.push(Action::EditEntry(index));
                             }
-                            if ui.small_button("▼").clicked() {
+                            if ui
+                                .add(
+                                    egui::Button::new(icon(ICON_DOWN, 11.0, dim()))
+                                        .frame(false),
+                                )
+                                .clicked()
+                            {
                                 actions.push(Action::MoveEntry(index, 1));
                             }
-                            if ui.small_button("▲").clicked() {
+                            if ui
+                                .add(
+                                    egui::Button::new(icon(ICON_UP, 11.0, dim()))
+                                        .frame(false),
+                                )
+                                .clicked()
+                            {
                                 actions.push(Action::MoveEntry(index, -1));
                             }
                         });
@@ -427,16 +403,6 @@ pub fn card(
             ui.add_space(4.0);
             ui.separator();
             ui.horizontal(|ui| {
-                let mut only = data.only_in_game;
-                if ui
-                    .checkbox(
-                        &mut only,
-                        RichText::new("게임 중에만 표시").size(10.0).color(dim()),
-                    )
-                    .changed()
-                {
-                    actions.push(Action::ToggleOnlyInGame(only));
-                }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if !data.elevated
                         && ui
