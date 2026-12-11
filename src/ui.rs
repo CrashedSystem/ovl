@@ -821,7 +821,7 @@ pub fn card(
 
     section(ui, "런처");
     for (index, entry) in data.entries.iter().enumerate() {
-        launcher_row(ui, entry, data.edit_mode, index, &mut actions);
+        launcher_row(ui, entry, data.edit_mode, index, actions);
     }
     if add_row(ui, "위젯 추가") {
         actions.push(Action::AddEntry);
