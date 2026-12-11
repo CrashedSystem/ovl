@@ -26,7 +26,7 @@ pub struct Overlay {
     gpu: GpuSampler,
     cpu_pct: f32,
     gpu_pct: Option<f32>,
-    ram_pct: Option<f32>,
+    ram: Option<crate::perf::Memory>,
     config: Config,
     draft: Option<Draft>,
     preset_draft: Option<PresetDraft>,
@@ -135,7 +135,7 @@ impl Overlay {
             gpu: GpuSampler::new(),
             cpu_pct: 0.0,
             gpu_pct: None,
-            ram_pct: None,
+            ram: None,
             config,
             draft: None,
             preset_draft: None,
@@ -281,7 +281,7 @@ impl Overlay {
         if now.duration_since(self.last_gpu) >= Duration::from_secs(2) {
             self.last_gpu = now;
             self.gpu_pct = self.gpu.percent();
-            self.ram_pct = crate::perf::memory_percent();
+            self.ram = crate::perf::memory();
         }
 
         if now.duration_since(self.last_audio) >= Duration::from_secs(5) {
@@ -414,6 +414,16 @@ impl Overlay {
                 if let Some(path) = launcher::pick_file() {
                     if let Some(draft) = self.draft.as_mut() {
                         draft.target = path;
+                    }
+                }
+            }
+            Action::BrowseIcon => {
+                if let Some(path) = launcher::pick_icon() {
+                    if let Some(draft) = self.draft.as_mut() {
+                        draft.icon = path.clone();
+                    }
+                    if let Some(draft) = self.preset_draft.as_mut() {
+                        draft.icon = path;
                     }
                 }
             }
@@ -616,7 +626,7 @@ impl Overlay {
             mic_muted: self.mic_muted,
             cpu: self.cpu_pct,
             gpu: self.gpu_pct,
-            ram: self.ram_pct,
+            ram: self.ram,
             entries: &self.config.entries,
             error: self.error.as_deref(),
             edit_mode: self.edit_mode,

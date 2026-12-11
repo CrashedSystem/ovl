@@ -150,6 +150,130 @@ pub fn pick_file() -> Option<String> {
     Some(String::from_utf16_lossy(&buffer[..end]))
 }
 
+pub fn pick_icon() -> Option<String> {
+    use windows::core::{w, PWSTR};
+    use windows::Win32::UI::Controls::Dialogs::{
+        GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_PATHMUSTEXIST, OPENFILENAMEW,
+    };
+
+    let mut buffer = [0u16; 1024];
+    let mut dialog = OPENFILENAMEW {
+        lStructSize: std::mem::size_of::<OPENFILENAMEW>() as u32,
+        lpstrFile: PWSTR(buffer.as_mut_ptr()),
+        nMaxFile: buffer.len() as u32,
+        lpstrFilter: w!(
+            "아이콘 (*.ico;*.exe;*.png;*.bmp)\0*.ico;*.exe;*.png;*.bmp\0모든 파일\0*.*\0"
+        ),
+        lpstrTitle: w!("아이콘 선택"),
+        Flags: OFN_FILEMUSTEXIST | OFN_PATHMUSTEXIST,
+        ..Default::default()
+    };
+
+    if !unsafe { GetOpenFileNameW(&mut dialog) }.as_bool() {
+        return None;
+    }
+    let end = buffer.iter().position(|c| *c == 0).unwrap_or(buffer.len());
+    if end == 0 {
+        return None;
+    }
+    Some(String::from_utf16_lossy(&buffer[..end]))
+}
+
+/// 아이콘 소스(.ico 파일, exe/dll의 내장 아이콘, 이미지)를 RGBA 픽셀로 읽는다.
+pub fn icon_rgba(path: &str, size: u32) -> Option<(Vec<u8>, u32, u32)> {
+    use windows::core::{HSTRING, Interface};
+    use windows::Win32::Foundation::SIZE;
+    use windows::Win32::Graphics::Gdi::{
+        DeleteObject, GetDC, GetDIBits, GetObjectW, ReleaseDC, BITMAP, BITMAPINFO,
+        BITMAPINFOHEADER, DIB_RGB_COLORS, HGDIOBJ,
+    };
+    use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_APARTMENTTHREADED};
+    use windows::Win32::UI::Shell::{
+        IShellItemImageFactory, SHCreateItemFromParsingName, SIIGBF_BIGGERSIZEOK,
+    };
+
+    let side = size.clamp(16, 256);
+    unsafe {
+        let hr = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+        let owned = hr.is_ok();
+        let result = (|| -> Option<(Vec<u8>, u32, u32)> {
+            let factory: IShellItemImageFactory =
+                SHCreateItemFromParsingName(&HSTRING::from(path), None).ok()?;
+            let bitmap = factory
+                .GetImage(
+                    SIIGBF_BIGGERSIZEOK,
+                    SIZE {
+                        cx: side as i32,
+                        cy: side as i32,
+                    },
+                )
+                .ok()?;
+
+            let mut info = BITMAP::default();
+            let copied = GetObjectW(
+                HGDIOBJ(bitmap.0),
+                std::mem::size_of::<BITMAP>() as i32,
+                Some(&mut info as *mut _ as *mut _),
+            );
+            if copied == 0 {
+                let _ = DeleteObject(HGDIOBJ(bitmap.0));
+                return None;
+            }
+
+            let width = info.bmWidth.max(1) as u32;
+            let height = info.bmHeight.max(1) as u32;
+            let mut header = BITMAPINFO {
+                bmiHeader: BITMAPINFOHEADER {
+                    biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+                    biWidth: width as i32,
+                    biHeight: -(height as i32),
+                    biPlanes: 1,
+                    biBitCount: 32,
+                    ..Default::default()
+                },
+                ..Default::default()
+            };
+            let mut buffer = vec![0u8; (width * height * 4) as usize];
+            let dc = GetDC(None);
+            let lines = GetDIBits(
+                dc,
+                bitmap,
+                0,
+                height,
+                Some(buffer.as_mut_ptr() as *mut _),
+                &mut header,
+                DIB_RGB_COLORS,
+            );
+            ReleaseDC(None, dc);
+            let _ = DeleteObject(HGDIOBJ(bitmap.0));
+            if lines == 0 {
+                return None;
+            }
+
+            let mut opaque = true;
+            for pixel in buffer.chunks_exact_mut(4) {
+                let (b, g, r, a) = (pixel[0], pixel[1], pixel[2], pixel[3]);
+                pixel[0] = r;
+                pixel[1] = g;
+                pixel[2] = b;
+                if a != 0 {
+                    opaque = false;
+                }
+            }
+            if opaque {
+                for pixel in buffer.chunks_exact_mut(4) {
+                    pixel[3] = 255;
+                }
+            }
+            Some((buffer, width, height))
+        })();
+        if owned {
+            CoUninitialize();
+        }
+        result
+    }
+}
+
 pub fn launch(entry: &Entry) -> Result<(), String> {
     if entry.target.trim().is_empty() {
         return Err("대상이 비어 있습니다".into());

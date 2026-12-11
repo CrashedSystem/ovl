@@ -13,18 +13,34 @@ use windows::Win32::System::Performance::{
 use windows::Win32::System::Threading::GetSystemTimes;
 use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 
-pub fn memory_percent() -> Option<f32> {
+pub struct Memory {
+    pub used_gb: f32,
+    pub total_gb: f32,
+    pub percent: f32,
+}
+
+pub fn memory() -> Option<Memory> {
     unsafe {
         let mut status = MEMORYSTATUSEX {
             dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32,
             ..Default::default()
         };
-        if GlobalMemoryStatusEx(&mut status).is_ok() {
-            Some(status.dwMemoryLoad as f32)
-        } else {
-            None
+        if GlobalMemoryStatusEx(&mut status).is_err() {
+            return None;
         }
+        let gb = 1024.0 * 1024.0 * 1024.0;
+        let total = status.ullTotalPhys as f64 / gb;
+        let available = status.ullAvailPhys as f64 / gb;
+        Some(Memory {
+            used_gb: (total - available) as f32,
+            total_gb: total as f32,
+            percent: status.dwMemoryLoad as f32,
+        })
     }
+}
+
+pub fn memory_percent() -> Option<f32> {
+    memory().map(|m| m.percent)
 }
 
 fn ticks(ft: &FILETIME) -> u64 {

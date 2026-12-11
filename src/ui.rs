@@ -1,4 +1,7 @@
 use egui::{Align, Align2, Color32, CornerRadius, FontFamily, FontId, Layout, RichText, Stroke, Vec2};
+use std::collections::HashMap;
+use std::sync::Mutex;
+use std::time::SystemTime;
 
 use crate::audio::{Device, Flow};
 use crate::launcher::{Entry, Preset};
@@ -87,6 +90,76 @@ pub fn resolve_icon(value: &str) -> Option<&str> {
         .map(|(_, glyph, _)| *glyph)
 }
 
+/// 아이콘 값이 파일 경로(.ico / .exe / 이미지)면 그 경로를 돌려준다.
+pub fn icon_source(value: &str) -> Option<&str> {
+    let trimmed = value.trim();
+    if trimmed.len() < 4 {
+        return None;
+    }
+    if !(trimmed.contains('\\') || trimmed.contains('/')) {
+        return None;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    const EXTS: [&str; 7] = [".ico", ".exe", ".dll", ".png", ".bmp", ".jpg", ".jpeg"];
+    if EXTS.iter().any(|ext| lower.ends_with(ext)) {
+        Some(trimmed)
+    } else {
+        None
+    }
+}
+
+pub fn short_path(value: &str) -> String {
+    std::path::Path::new(value)
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        .unwrap_or_else(|| value.to_string())
+}
+
+static ICON_TEXTURES: Mutex<Option<HashMap<String, (SystemTime, egui::TextureHandle)>>> =
+    Mutex::new(None);
+
+fn icon_texture(ui: &egui::Ui, value: &str, px: u32) -> Option<egui::TextureHandle> {
+    let path = icon_source(value)?;
+    let stamp = std::fs::metadata(path).ok()?.modified().ok()?;
+    let key = format!("{path}|{px}");
+
+    let mut guard = ICON_TEXTURES.lock().ok()?;
+    let cache = guard.get_or_insert_with(HashMap::new);
+    if let Some((cached, texture)) = cache.get(&key) {
+        if *cached == stamp {
+            return Some(texture.clone());
+        }
+    }
+    drop(guard);
+
+    let (pixels, width, height) = crate::launcher::icon_rgba(path, px)?;
+    let image = egui::ColorImage::from_rgba_unmultiplied([width as usize, height as usize], &pixels);
+    let texture = ui
+        .ctx()
+        .load_texture(key.clone(), image, egui::TextureOptions::LINEAR);
+    if let Ok(mut guard) = ICON_TEXTURES.lock() {
+        guard
+            .get_or_insert_with(HashMap::new)
+            .insert(key, (stamp, texture.clone()));
+    }
+    Some(texture)
+}
+
+/// 파일 아이콘을 그린다. 그릴 수 없으면 false.
+fn paint_icon_image(ui: &egui::Ui, center: egui::Pos2, side: f32, value: &str) -> bool {
+    let Some(texture) = icon_texture(ui, value, (side * 2.0).round().max(16.0) as u32) else {
+        return false;
+    };
+    let rect = egui::Rect::from_center_size(center, Vec2::splat(side));
+    ui.painter().image(
+        texture.id(),
+        rect,
+        egui::Rect::from_min_max(egui::pos2(0.0, 0.0), egui::pos2(1.0, 1.0)),
+        Color32::WHITE,
+    );
+    true
+}
+
 static CATALOG: std::sync::OnceLock<Vec<(String, String)>> = std::sync::OnceLock::new();
 
 fn catalog() -> &'static Vec<(String, String)> {
@@ -106,11 +179,32 @@ fn display_name(raw: &str) -> String {
         .replace('_', " ")
 }
 
-fn icon_picker(ui: &mut egui::Ui, current: &mut String, query: &mut String) {
+fn icon_picker(
+    ui: &mut egui::Ui,
+    current: &mut String,
+    query: &mut String,
+    actions: &mut Vec<Action>,
+) {
     ui.add_sized(
         [ui.available_width(), 22.0],
         egui::TextEdit::singleline(query).hint_text("아이콘 검색 (영문)"),
     );
+
+    ui.horizontal(|ui| {
+        if ui
+            .button(RichText::new("파일에서…").size(9.0))
+            .on_hover_text("ico 파일이나 exe/dll의 아이콘을 그대로 씁니다")
+            .clicked()
+        {
+            actions.push(Action::BrowseIcon);
+        }
+        if let Some(path) = icon_source(current).map(|path| path.to_string()) {
+            if ui.button(RichText::new("지우기").size(9.0)).clicked() {
+                *current = "play".into();
+            }
+            ui.label(RichText::new(short_path(&path)).size(8.5).color(faint()));
+        }
+    });
 
     let needle = query.trim().to_lowercase();
     let items: Vec<&(String, String)> = if needle.is_empty() {
@@ -197,6 +291,7 @@ pub enum Action {
     SavePreset,
     CancelPreset,
     TogglePresetEdit,
+    BrowseIcon,
 }
 
 pub struct Draft {
@@ -289,7 +384,7 @@ pub struct CardData<'a> {
     pub mic_muted: bool,
     pub cpu: f32,
     pub gpu: Option<f32>,
-    pub ram: Option<f32>,
+    pub ram: Option<crate::perf::Memory>,
     pub entries: &'a [Entry],
     pub error: Option<&'a str>,
     pub edit_mode: bool,
@@ -458,14 +553,10 @@ fn device_row(ui: &mut egui::Ui, name: &str, selected: bool, width: f32) -> bool
     response.clicked()
 }
 
-fn meter(ui: &mut egui::Ui, label: &str, value: Option<f32>) {
+fn meter_text(ui: &mut egui::Ui, label: &str, shown: String, value: Option<f32>) {
     ui.horizontal(|ui| {
         ui.label(RichText::new(label).size(10.0).color(dim()));
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            let shown = match value {
-                Some(v) => format!("{v:.0}%"),
-                None => "—".into(),
-            };
             ui.label(RichText::new(shown).size(12.0).color(text()));
         });
     });
@@ -479,6 +570,14 @@ fn meter(ui: &mut egui::Ui, label: &str, value: Option<f32>) {
                 .rect_filled(filled, CornerRadius::same(2), accent());
         }
     }
+}
+
+fn meter(ui: &mut egui::Ui, label: &str, value: Option<f32>) {
+    let shown = match value {
+        Some(v) => format!("{v:.0}%"),
+        None => "—".into(),
+    };
+    meter_text(ui, label, shown, value);
 }
 
 fn field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
@@ -508,14 +607,16 @@ fn preset_tile(ui: &mut egui::Ui, preset: &Preset, size: f32) -> bool {
     }
 
     let icon_center = rect.center_top() + Vec2::new(0.0, size * 0.36);
-    let glyph = resolve_icon(&preset.icon).unwrap_or(ICON_SPEAKER);
-    ui.painter().text(
-        icon_center,
-        Align2::CENTER_CENTER,
-        glyph,
-        FontId::new(size * 0.28, FontFamily::Name("icons".into())),
-        accent(),
-    );
+    if !paint_icon_image(ui, icon_center, size * 0.42, &preset.icon) {
+        let glyph = resolve_icon(&preset.icon).unwrap_or(ICON_SPEAKER);
+        ui.painter().text(
+            icon_center,
+            Align2::CENTER_CENTER,
+            glyph,
+            FontId::new(size * 0.28, FontFamily::Name("icons".into())),
+            accent(),
+        );
+    }
     ui.painter().text(
         rect.center_bottom() - Vec2::new(0.0, size * 0.16),
         Align2::CENTER_CENTER,
@@ -560,22 +661,24 @@ fn launcher_tile(ui: &mut egui::Ui, entry: &Entry, size: f32) -> bool {
     }
 
     let icon_center = rect.center_top() + Vec2::new(0.0, size * 0.36);
-    match resolve_icon(&entry.icon) {
-        Some(glyph) => ui.painter().text(
-            icon_center,
-            Align2::CENTER_CENTER,
-            glyph,
-            FontId::new(size * 0.28, FontFamily::Name("icons".into())),
-            text(),
-        ),
-        None => ui.painter().text(
-            icon_center,
-            Align2::CENTER_CENTER,
-            short(&entry.icon, 2),
-            FontId::proportional(size * 0.22),
-            text(),
-        ),
-    };
+    if !paint_icon_image(ui, icon_center, size * 0.42, &entry.icon) {
+        match resolve_icon(&entry.icon) {
+            Some(glyph) => ui.painter().text(
+                icon_center,
+                Align2::CENTER_CENTER,
+                glyph,
+                FontId::new(size * 0.28, FontFamily::Name("icons".into())),
+                text(),
+            ),
+            None => ui.painter().text(
+                icon_center,
+                Align2::CENTER_CENTER,
+                short(&entry.icon, 2),
+                FontId::proportional(size * 0.22),
+                text(),
+            ),
+        };
+    }
     ui.painter().text(
         rect.center_bottom() - Vec2::new(0.0, size * 0.16),
         Align2::CENTER_CENTER,
@@ -647,22 +750,24 @@ fn launcher_row(
         .rect_filled(rect, CornerRadius::same(8), background);
 
     let icon_center = rect.left_center() + Vec2::new(16.0, 0.0);
-    match resolve_icon(&entry.icon) {
-        Some(glyph) => ui.painter().text(
-            icon_center,
-            Align2::CENTER_CENTER,
-            glyph,
-            FontId::new(14.0, FontFamily::Name("icons".into())),
-            text(),
-        ),
-        None => ui.painter().text(
-            icon_center,
-            Align2::CENTER_CENTER,
-            short(&entry.icon, 2),
-            FontId::proportional(12.0),
-            text(),
-        ),
-    };
+    if !paint_icon_image(ui, icon_center, 18.0, &entry.icon) {
+        match resolve_icon(&entry.icon) {
+            Some(glyph) => ui.painter().text(
+                icon_center,
+                Align2::CENTER_CENTER,
+                glyph,
+                FontId::new(14.0, FontFamily::Name("icons".into())),
+                text(),
+            ),
+            None => ui.painter().text(
+                icon_center,
+                Align2::CENTER_CENTER,
+                short(&entry.icon, 2),
+                FontId::proportional(12.0),
+                text(),
+            ),
+        };
+    }
     ui.painter().text(
         rect.left_center() + Vec2::new(32.0, 0.0),
         Align2::LEFT_CENTER,
@@ -983,7 +1088,7 @@ pub fn card(
         );
         field(ui, "이름", &mut draft.name, "게임");
         ui.label(RichText::new("아이콘").size(9.0).color(faint()));
-        icon_picker(ui, &mut draft.icon, &mut draft.icon_query);
+        icon_picker(ui, &mut draft.icon, &mut draft.icon_query, actions);
         ui.label(RichText::new("재생 장치").size(9.0).color(faint()));
         egui::ComboBox::from_id_salt("preset_render")
             .selected_text(device_label(data.devices, draft.render.as_deref()))
@@ -1027,7 +1132,11 @@ pub fn card(
     ui.add_space(3.0);
     meter(ui, "GPU", data.gpu);
     ui.add_space(3.0);
-    meter(ui, "RAM", data.ram);
+    let ram_text = data
+        .ram
+        .map(|m| format!("{:.1} / {:.0} GB", m.used_gb, m.total_gb))
+        .unwrap_or_else(|| "—".into());
+    meter_text(ui, "RAM", ram_text, data.ram.map(|m| m.percent));
 
     section(ui, "런처");
     ui.horizontal_wrapped(|ui| {
@@ -1112,7 +1221,7 @@ pub fn card(
         );
         field(ui, "이름", &mut draft.label, "Discord");
         ui.label(RichText::new("아이콘").size(9.0).color(faint()));
-        icon_picker(ui, &mut draft.icon, &mut draft.icon_query);
+        icon_picker(ui, &mut draft.icon, &mut draft.icon_query, actions);
         ui.label(RichText::new("대상").size(9.0).color(faint()));
         ui.horizontal(|ui| {
             let width = (ui.available_width() - 70.0).max(90.0);
