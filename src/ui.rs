@@ -385,47 +385,79 @@ fn field(ui: &mut egui::Ui, label: &str, value: &mut String, hint: &str) {
     );
 }
 
-fn launcher_tile(ui: &mut egui::Ui, entry: &Entry, width: f32) -> bool {
-    let (rect, response) = ui.allocate_exact_size(Vec2::new(width, 58.0), egui::Sense::click());
+fn launcher_tile(ui: &mut egui::Ui, entry: &Entry, size: f32) -> bool {
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::splat(size), egui::Sense::click());
     let background = if response.hovered() {
         hover_bg()
     } else {
-        Color32::from_rgba_unmultiplied(255, 255, 255, 8)
+        Color32::from_rgba_unmultiplied(255, 255, 255, 10)
     };
     ui.painter()
-        .rect_filled(rect, CornerRadius::same(10), background);
+        .rect_filled(rect, CornerRadius::same(12), background);
     if response.hovered() {
         ui.painter().rect_stroke(
             rect,
-            CornerRadius::same(10),
+            CornerRadius::same(12),
             Stroke::new(1.0, Color32::from_rgba_unmultiplied(94, 234, 212, 90)),
             egui::StrokeKind::Inside,
         );
     }
 
-    let icon_center = rect.center_top() + Vec2::new(0.0, 19.0);
+    let icon_center = rect.center_top() + Vec2::new(0.0, size * 0.36);
     match icon_glyph(&entry.icon) {
         Some(glyph) => ui.painter().text(
             icon_center,
             Align2::CENTER_CENTER,
             glyph,
-            FontId::new(18.0, FontFamily::Name("icons".into())),
+            FontId::new(size * 0.28, FontFamily::Name("icons".into())),
             text(),
         ),
         None => ui.painter().text(
             icon_center,
             Align2::CENTER_CENTER,
             short(&entry.icon, 2),
-            FontId::proportional(15.0),
+            FontId::proportional(size * 0.22),
             text(),
         ),
     };
     ui.painter().text(
-        rect.center_bottom() - Vec2::new(0.0, 12.0),
+        rect.center_bottom() - Vec2::new(0.0, size * 0.16),
         Align2::CENTER_CENTER,
         short(&entry.label, 10),
-        FontId::proportional(9.5),
+        FontId::proportional(10.0),
         dim(),
+    );
+    response.clicked()
+}
+
+fn launcher_add_tile(ui: &mut egui::Ui, size: f32) -> bool {
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::splat(size), egui::Sense::click());
+    ui.painter().rect_filled(
+        rect,
+        CornerRadius::same(12),
+        Color32::from_rgba_unmultiplied(255, 255, 255, 5),
+    );
+    ui.painter().rect_stroke(
+        rect,
+        CornerRadius::same(12),
+        Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, 28)),
+        egui::StrokeKind::Inside,
+    );
+    ui.painter().text(
+        rect.center() - Vec2::new(0.0, 8.0),
+        Align2::CENTER_CENTER,
+        ICON_ADD,
+        FontId::new(size * 0.26, FontFamily::Name("icons".into())),
+        dim(),
+    );
+    ui.painter().text(
+        rect.center_bottom() - Vec2::new(0.0, size * 0.16),
+        Align2::CENTER_CENTER,
+        "위젯 추가",
+        FontId::proportional(9.5),
+        faint(),
     );
     response.clicked()
 }
@@ -820,12 +852,18 @@ pub fn card(
     meter(ui, "GPU", data.gpu);
 
     section(ui, "런처");
-    for (index, entry) in data.entries.iter().enumerate() {
-        launcher_row(ui, entry, data.edit_mode, index, actions);
-    }
-    if add_row(ui, "위젯 추가") {
-        actions.push(Action::AddEntry);
-    }
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
+        let tile = ((ui.available_width() - 12.0) / 3.0).clamp(86.0, 104.0);
+        for (index, entry) in data.entries.iter().enumerate() {
+            if launcher_tile(ui, entry, tile) {
+                actions.push(Action::Launch(index));
+            }
+        }
+        if launcher_add_tile(ui, tile) {
+            actions.push(Action::AddEntry);
+        }
+    });
     if data.entries.is_empty() {
         ui.add_space(2.0);
         ui.label(
@@ -833,6 +871,58 @@ pub fn card(
                 .size(9.0)
                 .color(faint()),
         );
+    } else {
+        ui.add_space(2.0);
+        ui.horizontal(|ui| {
+            if ui
+                .add(
+                    egui::Button::new(icon(ICON_EDIT, 11.0, faint()))
+                        .frame(false)
+                        .min_size(Vec2::new(22.0, 20.0)),
+                )
+                .clicked()
+            {
+                actions.push(Action::ToggleEdit);
+            }
+        });
+    }
+
+    if data.edit_mode {
+        for (index, entry) in data.entries.iter().enumerate() {
+            ui.horizontal(|ui| {
+                ui.label(
+                    RichText::new(short(&entry.label, 18))
+                        .size(10.0)
+                        .color(text()),
+                );
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if ui
+                        .add(egui::Button::new(icon(ICON_CLOSE, 11.0, dim())).frame(false))
+                        .clicked()
+                    {
+                        actions.push(Action::DeleteEntry(index));
+                    }
+                    if ui
+                        .add(egui::Button::new(icon(ICON_EDIT, 11.0, dim())).frame(false))
+                        .clicked()
+                    {
+                        actions.push(Action::EditEntry(index));
+                    }
+                    if ui
+                        .add(egui::Button::new(icon(ICON_DOWN, 11.0, dim())).frame(false))
+                        .clicked()
+                    {
+                        actions.push(Action::MoveEntry(index, 1));
+                    }
+                    if ui
+                        .add(egui::Button::new(icon(ICON_UP, 11.0, dim())).frame(false))
+                        .clicked()
+                    {
+                        actions.push(Action::MoveEntry(index, -1));
+                    }
+                });
+            });
+        }
     }
 
     if let Some(draft) = draft {
