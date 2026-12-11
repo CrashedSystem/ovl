@@ -13,6 +13,7 @@ use windows::Win32::System::Performance::{
 use windows::Win32::System::Threading::GetSystemTimes;
 use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 
+#[derive(Clone, Copy)]
 pub struct Memory {
     pub used_gb: f32,
     pub total_gb: f32,

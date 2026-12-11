@@ -1134,6 +1134,7 @@ pub fn card(
     ui.add_space(3.0);
     let ram_text = data
         .ram
+        .as_ref()
         .map(|m| format!("{:.1} / {:.0} GB", m.used_gb, m.total_gb))
         .unwrap_or_else(|| "—".into());
     meter_text(ui, "RAM", ram_text, data.ram.map(|m| m.percent));

@@ -201,11 +201,11 @@ pub fn icon_rgba(path: &str, size: u32) -> Option<(Vec<u8>, u32, u32)> {
                 SHCreateItemFromParsingName(&HSTRING::from(path), None).ok()?;
             let bitmap = factory
                 .GetImage(
-                    SIIGBF_BIGGERSIZEOK,
                     SIZE {
                         cx: side as i32,
                         cy: side as i32,
                     },
+                    SIIGBF_BIGGERSIZEOK,
                 )
                 .ok()?;
 
