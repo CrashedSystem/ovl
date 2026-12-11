@@ -290,7 +290,7 @@ pub fn card(
             ui.add_space(3.0);
             ui.horizontal(|ui| {
                 ui.label(icon(ICON_SPEAKER, 12.0, dim()));
-                ui.spacing_mut().slider_width = 96.0;
+                ui.spacing_mut().slider_width = 195.0;
                 let mut volume = data.volume;
                 if ui
                     .add(
@@ -302,11 +302,19 @@ pub fn card(
                 {
                     actions.push(Action::SetVolume(volume));
                 }
-                ui.label(
-                    RichText::new(format!("{:.0}%", data.volume * 100.0))
-                        .size(10.0)
-                        .color(text()),
-                );
+                let mut percent = (data.volume * 100.0).round() as i32;
+                if ui
+                    .add(
+                        egui::DragValue::new(&mut percent)
+                            .range(0..=100)
+                            .speed(0.5)
+                            .max_decimals(0)
+                            .suffix("%"),
+                    )
+                    .changed()
+                {
+                    actions.push(Action::SetVolume(percent as f32 / 100.0));
+                }
                 if ui
                     .add(
                         egui::Button::new(
