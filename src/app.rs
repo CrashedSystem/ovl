@@ -6,9 +6,9 @@ use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
 use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN};
 
 use crate::audio::{self, Device, Flow};
-use crate::launcher::{self, Config, Entry};
+use crate::launcher::{self, Config, Entry, Preset};
 use crate::perf::{CpuSampler, GpuSampler};
-use crate::ui::{self, Action, CardData, Draft};
+use crate::ui::{self, Action, CardData, Draft, PresetDraft};
 
 pub struct Overlay {
     visible: bool,
@@ -26,6 +26,8 @@ pub struct Overlay {
     gpu_pct: Option<f32>,
     config: Config,
     draft: Option<Draft>,
+    preset_draft: Option<PresetDraft>,
+    preset_edit: bool,
     edit_mode: bool,
     hidden_devices: Vec<Device>,
     hidden_render_devices: Vec<Device>,
@@ -129,6 +131,8 @@ impl Overlay {
             gpu_pct: None,
             config,
             draft: None,
+            preset_draft: None,
+            preset_edit: false,
             edit_mode: false,
             hidden_devices: Vec::new(),
             hidden_render_devices: Vec::new(),
@@ -421,6 +425,125 @@ impl Overlay {
             Action::ToggleHiddenPanel => {
                 self.show_hidden = !self.show_hidden;
             }
+            Action::ApplyPreset(index) => {
+                let Some(preset) = self.config.presets.get(index).cloned() else {
+                    return;
+                };
+                let mut problems: Vec<String> = Vec::new();
+
+                if let Some(id) = preset.render.clone() {
+                    let all = audio::list_devices(Flow::Render);
+                    let name = all
+                        .iter()
+                        .find(|device| device.id == id)
+                        .map(|device| device.name.clone())
+                        .unwrap_or_else(|| preset.render_name.clone());
+                    if all.iter().any(|device| device.id == id) {
+                        if let Err(message) = audio::set_default_device(&id) {
+                            problems.push(format!("재생 {name}: {message}"));
+                        }
+                    } else {
+                        problems.push(format!("재생 장치 오프라인 ({name})"));
+                    }
+                }
+
+                if let Some(id) = preset.capture.clone() {
+                    let all = audio::list_devices(Flow::Capture);
+                    let name = all
+                        .iter()
+                        .find(|device| device.id == id)
+                        .map(|device| device.name.clone())
+                        .unwrap_or_else(|| preset.capture_name.clone());
+                    if all.iter().any(|device| device.id == id) {
+                        if let Err(message) = audio::set_default_device(&id) {
+                            problems.push(format!("녹음 {name}: {message}"));
+                        }
+                    } else {
+                        problems.push(format!("녹음 장치 오프라인 ({name})"));
+                    }
+                }
+
+                self.refresh_audio();
+                self.error = if problems.is_empty() {
+                    None
+                } else {
+                    Some(format!("프리셋 '{}' — {}", preset.name, problems.join(" / ")))
+                };
+            }
+            Action::AddPreset => {
+                self.preset_draft = Some(PresetDraft::empty());
+                self.preset_edit = false;
+            }
+            Action::EditPreset(index) => {
+                if let Some(preset) = self.config.presets.get(index) {
+                    self.preset_draft = Some(PresetDraft::from_preset(index, preset));
+                }
+            }
+            Action::DeletePreset(index) => {
+                if index < self.config.presets.len() {
+                    self.config.presets.remove(index);
+                    self.config.save();
+                }
+            }
+            Action::SavePreset => {
+                if let Some(draft) = self.preset_draft.take() {
+                    if draft.name.trim().is_empty() {
+                        self.error = Some("프리셋 이름이 비어 있습니다".into());
+                        self.preset_draft = Some(draft);
+                        return;
+                    }
+                    let render_name = draft
+                        .render
+                        .as_ref()
+                        .map(|id| {
+                            audio::list_devices(Flow::Render)
+                                .into_iter()
+                                .find(|device| &device.id == id)
+                                .map(|device| device.name)
+                                .unwrap_or_else(|| "오프라인".into())
+                        })
+                        .unwrap_or_default();
+                    let capture_name = draft
+                        .capture
+                        .as_ref()
+                        .map(|id| {
+                            audio::list_devices(Flow::Capture)
+                                .into_iter()
+                                .find(|device| &device.id == id)
+                                .map(|device| device.name)
+                                .unwrap_or_else(|| "오프라인".into())
+                        })
+                        .unwrap_or_default();
+
+                    let id = draft.index
+                        .and_then(|index| self.config.presets.get(index))
+                        .map(|preset| preset.id)
+                        .unwrap_or_else(|| {
+                            self.config.presets.iter().map(|p| p.id).max().unwrap_or(0) + 1
+                        });
+                    let preset = Preset {
+                        id,
+                        name: draft.name.trim().to_string(),
+                        render: draft.render,
+                        render_name,
+                        capture: draft.capture,
+                        capture_name,
+                    };
+                    match draft.index {
+                        Some(index) if index < self.config.presets.len() => {
+                            self.config.presets[index] = preset;
+                        }
+                        _ => self.config.presets.push(preset),
+                    }
+                    self.config.save();
+                    self.error = None;
+                }
+            }
+            Action::CancelPreset => self.preset_draft = None,
+            Action::TogglePresetEdit => {
+                self.preset_edit = !self.preset_edit;
+                self.preset_draft = None;
+            }
         }
     }
 
@@ -451,12 +574,15 @@ impl Overlay {
 
         let mut actions = Vec::new();
         let mut draft = self.draft.take();
+        let mut preset_draft = self.preset_draft.take();
         let data = CardData {
             devices: &self.devices,
             capture: &self.capture,
             hidden: &self.hidden_devices,
             hidden_render: &self.hidden_render_devices,
             show_hidden: self.show_hidden,
+            presets: &self.config.presets,
+            preset_edit: self.preset_edit,
             volume: self.volume,
             muted: self.muted,
             cpu: self.cpu_pct,
@@ -468,7 +594,7 @@ impl Overlay {
         };
 
         let response = ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
-            ui::card(ui, &data, draft.as_mut(), &mut actions);
+            ui::card(ui, &data, draft.as_mut(), preset_draft.as_mut(), &mut actions);
         });
 
         let needed = (response.response.rect.height() + 28.0).clamp(ui::H_HUD, 1000.0);
@@ -481,6 +607,7 @@ impl Overlay {
         }
 
         self.draft = draft;
+        self.preset_draft = preset_draft;
         for action in actions {
             self.apply(action, &ctx);
         }

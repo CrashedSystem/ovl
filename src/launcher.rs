@@ -34,12 +34,28 @@ impl Entry {
     }
 }
 
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Preset {
+    pub id: u64,
+    pub name: String,
+    #[serde(default)]
+    pub render: Option<String>,
+    #[serde(default)]
+    pub render_name: String,
+    #[serde(default)]
+    pub capture: Option<String>,
+    #[serde(default)]
+    pub capture_name: String,
+}
+
 #[derive(Serialize, Deserialize)]
 pub struct Config {
     #[serde(default = "one")]
     pub version: u32,
     #[serde(default)]
     pub entries: Vec<Entry>,
+    #[serde(default)]
+    pub presets: Vec<Preset>,
     #[serde(default = "yes")]
     pub only_in_game: bool,
     #[serde(default)]
@@ -61,6 +77,7 @@ impl Default for Config {
         Self {
             version: 1,
             entries: Vec::new(),
+            presets: Vec::new(),
             only_in_game: true,
             hidden_capture: Vec::new(),
             hidden_render: Vec::new(),

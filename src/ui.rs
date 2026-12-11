@@ -1,7 +1,7 @@
 use egui::{Align, Align2, Color32, CornerRadius, FontFamily, FontId, Layout, RichText, Stroke, Vec2};
 
 use crate::audio::{Device, Flow};
-use crate::launcher::Entry;
+use crate::launcher::{Entry, Preset};
 
 pub const W: f32 = 340.0;
 pub const H_HUD: f32 = 34.0;
@@ -102,6 +102,13 @@ pub enum Action {
     UnhideRender(String),
     UnhideAll,
     ToggleHiddenPanel,
+    ApplyPreset(usize),
+    AddPreset,
+    EditPreset(usize),
+    DeletePreset(usize),
+    SavePreset,
+    CancelPreset,
+    TogglePresetEdit,
 }
 
 pub struct Draft {
@@ -112,6 +119,33 @@ pub struct Draft {
     pub args: String,
     pub workdir: String,
     pub run_as_admin: bool,
+}
+
+pub struct PresetDraft {
+    pub index: Option<usize>,
+    pub name: String,
+    pub render: Option<String>,
+    pub capture: Option<String>,
+}
+
+impl PresetDraft {
+    pub fn empty() -> Self {
+        Self {
+            index: None,
+            name: String::new(),
+            render: None,
+            capture: None,
+        }
+    }
+
+    pub fn from_preset(index: usize, preset: &Preset) -> Self {
+        Self {
+            index: Some(index),
+            name: preset.name.clone(),
+            render: preset.render.clone(),
+            capture: preset.capture.clone(),
+        }
+    }
 }
 
 impl Draft {
@@ -146,6 +180,8 @@ pub struct CardData<'a> {
     pub hidden: &'a [Device],
     pub hidden_render: &'a [Device],
     pub show_hidden: bool,
+    pub presets: &'a [Preset],
+    pub preset_edit: bool,
     pub volume: f32,
     pub muted: bool,
     pub cpu: f32,
@@ -394,10 +430,125 @@ fn launcher_tile(ui: &mut egui::Ui, entry: &Entry, width: f32) -> bool {
     response.clicked()
 }
 
+pub fn device_label(devices: &[Device], id: Option<&str>) -> String {
+    match id {
+        None => "없음".into(),
+        Some(id) => devices
+            .iter()
+            .find(|device| device.id == id)
+            .map(|device| device.name.clone())
+            .unwrap_or_else(|| "오프라인".into()),
+    }
+}
+
+fn launcher_row(
+    ui: &mut egui::Ui,
+    entry: &Entry,
+    edit_mode: bool,
+    index: usize,
+    actions: &mut Vec<Action>,
+) {
+    ui.add_space(2.0);
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 32.0), egui::Sense::click());
+    let background = if response.hovered() {
+        hover_bg()
+    } else {
+        Color32::from_rgba_unmultiplied(255, 255, 255, 8)
+    };
+    ui.painter()
+        .rect_filled(rect, CornerRadius::same(8), background);
+
+    let icon_center = rect.left_center() + Vec2::new(16.0, 0.0);
+    match icon_glyph(&entry.icon) {
+        Some(glyph) => ui.painter().text(
+            icon_center,
+            Align2::CENTER_CENTER,
+            glyph,
+            FontId::new(14.0, FontFamily::Name("icons".into())),
+            text(),
+        ),
+        None => ui.painter().text(
+            icon_center,
+            Align2::CENTER_CENTER,
+            short(&entry.icon, 2),
+            FontId::proportional(12.0),
+            text(),
+        ),
+    };
+    ui.painter().text(
+        rect.left_center() + Vec2::new(32.0, 0.0),
+        Align2::LEFT_CENTER,
+        short(&entry.label, 24),
+        FontId::proportional(11.0),
+        text(),
+    );
+
+    if edit_mode {
+        for (slot, glyph) in [ICON_CLOSE, ICON_EDIT, ICON_DOWN, ICON_UP]
+            .iter()
+            .enumerate()
+        {
+            let x = rect.right() - 12.0 - slot as f32 * 22.0;
+            ui.painter().text(
+                egui::pos2(x, rect.center().y),
+                Align2::CENTER_CENTER,
+                *glyph,
+                FontId::new(11.0, FontFamily::Name("icons".into())),
+                dim(),
+            );
+        }
+        if response.clicked() {
+            if let Some(position) = response.interact_pointer_pos() {
+                let offset = rect.right() - position.x;
+                if offset < 22.0 {
+                    actions.push(Action::DeleteEntry(index));
+                } else if offset < 44.0 {
+                    actions.push(Action::EditEntry(index));
+                } else if offset < 66.0 {
+                    actions.push(Action::MoveEntry(index, 1));
+                } else if offset < 88.0 {
+                    actions.push(Action::MoveEntry(index, -1));
+                } else {
+                    actions.push(Action::Launch(index));
+                }
+            }
+        }
+    } else if response.clicked() {
+        actions.push(Action::Launch(index));
+    }
+}
+
+fn add_row(ui: &mut egui::Ui, label: &str) -> bool {
+    ui.add_space(2.0);
+    let (rect, response) =
+        ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), egui::Sense::click());
+    ui.painter().rect_filled(
+        rect,
+        CornerRadius::same(8),
+        Color32::from_rgba_unmultiplied(255, 255, 255, 4),
+    );
+    ui.painter().rect_stroke(
+        rect,
+        CornerRadius::same(8),
+        Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, 28)),
+        egui::StrokeKind::Inside,
+    );
+    ui.painter().text(
+        rect.center(),
+        Align2::CENTER_CENTER,
+        format!("+  {label}"),
+        FontId::proportional(10.0),
+        dim(),
+    );
+    response.clicked()
+}
+
 pub fn card(
     ui: &mut egui::Ui,
     data: &CardData<'_>,
     draft: Option<&mut Draft>,
+    preset_draft: Option<&mut PresetDraft>,
     actions: &mut Vec<Action>,
 ) {
     ui.horizontal(|ui| {
@@ -536,119 +687,66 @@ pub fn card(
         }
     });
 
-    section(ui, "점유율");
-    meter(ui, "CPU", Some(data.cpu));
-    ui.add_space(3.0);
-    meter(ui, "GPU", data.gpu);
-
-    section(ui, "런처");
-    if !data.entries.is_empty() {
-        ui.horizontal(|ui| {
+    section(ui, "프리셋");
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing = Vec2::new(5.0, 5.0);
+        for (index, preset) in data.presets.iter().enumerate() {
+            let button = egui::Button::new(
+                RichText::new(short(&preset.name, 12))
+                    .size(10.0)
+                    .color(text()),
+            )
+            .min_size(Vec2::new(0.0, 26.0))
+            .corner_radius(CornerRadius::same(8))
+            .fill(Color32::from_rgba_unmultiplied(255, 255, 255, 12));
             if ui
+                .add(button)
+                .on_hover_text(format!(
+                    "재생: {}\n녹음: {}",
+                    if preset.render_name.is_empty() {
+                        "없음"
+                    } else {
+                        &preset.render_name
+                    },
+                    if preset.capture_name.is_empty() {
+                        "없음"
+                    } else {
+                        &preset.capture_name
+                    }
+                ))
+                .clicked()
+            {
+                actions.push(Action::ApplyPreset(index));
+            }
+        }
+        if ui
+            .add(
+                egui::Button::new(icon(ICON_ADD, 12.0, faint()))
+                    .frame(false)
+                    .min_size(Vec2::new(24.0, 24.0)),
+            )
+            .clicked()
+        {
+            actions.push(Action::AddPreset);
+        }
+        if !data.presets.is_empty()
+            && ui
                 .add(
                     egui::Button::new(icon(ICON_EDIT, 11.0, faint()))
                         .frame(false)
-                        .min_size(Vec2::new(20.0, 20.0)),
+                        .min_size(Vec2::new(24.0, 24.0)),
                 )
-                .on_hover_text(if data.edit_mode { "편집 완료" } else { "런처 편집" })
                 .clicked()
-            {
-                actions.push(Action::ToggleEdit);
-            }
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                if ui
-                    .add(
-                        egui::Button::new(icon(ICON_ADD, 12.0, faint()))
-                            .frame(false)
-                            .min_size(Vec2::new(20.0, 20.0)),
-                    )
-                    .on_hover_text("위젯 추가")
-                    .clicked()
-                {
-                    actions.push(Action::AddEntry);
-                }
-            });
-        });
-    }
-
-    if data.entries.is_empty() {
-        let (rect, response) =
-            ui.allocate_exact_size(Vec2::new(ui.available_width(), 62.0), egui::Sense::click());
-        ui.painter().rect_filled(
-            rect,
-            CornerRadius::same(10),
-            Color32::from_rgba_unmultiplied(255, 255, 255, 6),
-        );
-        ui.painter().rect_stroke(
-            rect,
-            CornerRadius::same(10),
-            Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, 30)),
-            egui::StrokeKind::Inside,
-        );
-        ui.painter().text(
-            rect.center_top() + Vec2::new(0.0, 18.0),
-            Align2::CENTER_CENTER,
-            ICON_ADD,
-            FontId::new(16.0, FontFamily::Name("icons".into())),
-            dim(),
-        );
-        ui.painter().text(
-            rect.center_bottom() - Vec2::new(0.0, 16.0),
-            Align2::CENTER_CENTER,
-            "위젯 추가",
-            FontId::proportional(10.0),
-            dim(),
-        );
-        if response.clicked() {
-            actions.push(Action::AddEntry);
+        {
+            actions.push(Action::TogglePresetEdit);
         }
-        ui.add_space(3.0);
-        ui.label(
-            RichText::new("게임이나 Discord 바로가기를 추가하세요")
-                .size(9.0)
-                .color(faint()),
-        );
-    } else {
-        let tile_width = 96.0;
-        ui.horizontal_wrapped(|ui| {
-            ui.spacing_mut().item_spacing = Vec2::new(6.0, 6.0);
-            for (index, entry) in data.entries.iter().enumerate() {
-                if launcher_tile(ui, entry, tile_width) {
-                    actions.push(Action::Launch(index));
-                }
-            }
-            let (rect, response) =
-                ui.allocate_exact_size(Vec2::new(tile_width, 58.0), egui::Sense::click());
-            ui.painter().rect_filled(
-                rect,
-                CornerRadius::same(10),
-                Color32::from_rgba_unmultiplied(255, 255, 255, 5),
-            );
-            ui.painter().rect_stroke(
-                rect,
-                CornerRadius::same(10),
-                Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, 26)),
-                egui::StrokeKind::Inside,
-            );
-            ui.painter().text(
-                rect.center(),
-                Align2::CENTER_CENTER,
-                ICON_ADD,
-                FontId::new(15.0, FontFamily::Name("icons".into())),
-                dim(),
-            );
-            if response.clicked() {
-                actions.push(Action::AddEntry);
-            }
-        });
-    }
+    });
 
-    if data.edit_mode {
-        ui.add_space(4.0);
-        for (index, entry) in data.entries.iter().enumerate() {
+    if data.preset_edit {
+        for (index, preset) in data.presets.iter().enumerate() {
             ui.horizontal(|ui| {
                 ui.label(
-                    RichText::new(format!("{} {}", entry.icon, short(&entry.label, 14)))
+                    RichText::new(short(&preset.name, 18))
                         .size(10.0)
                         .color(text()),
                 );
@@ -657,29 +755,84 @@ pub fn card(
                         .add(egui::Button::new(icon(ICON_CLOSE, 11.0, dim())).frame(false))
                         .clicked()
                     {
-                        actions.push(Action::DeleteEntry(index));
+                        actions.push(Action::DeletePreset(index));
                     }
                     if ui
                         .add(egui::Button::new(icon(ICON_EDIT, 11.0, dim())).frame(false))
                         .clicked()
                     {
-                        actions.push(Action::EditEntry(index));
-                    }
-                    if ui
-                        .add(egui::Button::new(icon(ICON_DOWN, 11.0, dim())).frame(false))
-                        .clicked()
-                    {
-                        actions.push(Action::MoveEntry(index, 1));
-                    }
-                    if ui
-                        .add(egui::Button::new(icon(ICON_UP, 11.0, dim())).frame(false))
-                        .clicked()
-                    {
-                        actions.push(Action::MoveEntry(index, -1));
+                        actions.push(Action::EditPreset(index));
                     }
                 });
             });
         }
+    }
+
+    if let Some(draft) = preset_draft {
+        ui.add_space(5.0);
+        ui.label(
+            RichText::new(if draft.index.is_some() { "프리셋 수정" } else { "새 프리셋" })
+                .size(10.0)
+                .color(accent()),
+        );
+        field(ui, "이름", &mut draft.name, "게임");
+        ui.label(RichText::new("재생 장치").size(9.0).color(faint()));
+        egui::ComboBox::from_id_salt("preset_render")
+            .selected_text(device_label(data.devices, draft.render.as_deref()))
+            .width(ui.available_width())
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut draft.render, None, "없음");
+                for device in data.devices {
+                    ui.selectable_value(
+                        &mut draft.render,
+                        Some(device.id.clone()),
+                        &device.name,
+                    );
+                }
+            });
+        ui.label(RichText::new("녹음 장치").size(9.0).color(faint()));
+        egui::ComboBox::from_id_salt("preset_capture")
+            .selected_text(device_label(data.capture, draft.capture.as_deref()))
+            .width(ui.available_width())
+            .show_ui(ui, |ui| {
+                ui.selectable_value(&mut draft.capture, None, "없음");
+                for device in data.capture {
+                    ui.selectable_value(
+                        &mut draft.capture,
+                        Some(device.id.clone()),
+                        &device.name,
+                    );
+                }
+            });
+        ui.horizontal(|ui| {
+            if ui.button(RichText::new("저장").size(10.0)).clicked() {
+                actions.push(Action::SavePreset);
+            }
+            if ui.button(RichText::new("취소").size(10.0)).clicked() {
+                actions.push(Action::CancelPreset);
+            }
+        });
+    }
+
+    section(ui, "점유율");
+    meter(ui, "CPU", Some(data.cpu));
+    ui.add_space(3.0);
+    meter(ui, "GPU", data.gpu);
+
+    section(ui, "런처");
+    for (index, entry) in data.entries.iter().enumerate() {
+        launcher_row(ui, entry, data.edit_mode, index, &mut actions);
+    }
+    if add_row(ui, "위젯 추가") {
+        actions.push(Action::AddEntry);
+    }
+    if data.entries.is_empty() {
+        ui.add_space(2.0);
+        ui.label(
+            RichText::new("게임이나 Discord 바로가기를 추가하세요")
+                .size(9.0)
+                .color(faint()),
+        );
     }
 
     if let Some(draft) = draft {
