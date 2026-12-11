@@ -18,6 +18,7 @@ fn main() -> eframe::Result {
         return Ok(());
     }
     log_line("start");
+    show_overlay_window();
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
@@ -38,7 +39,55 @@ fn main() -> eframe::Result {
     )
 }
 
-pub fn acquire_single_instance() -> bool {
+pub /// eframe keeps the window hidden until it has painted once; when the first paint never
+/// reaches the compositor the overlay stays invisible, so show it explicitly.
+fn show_overlay_window() {
+    std::thread::spawn(|| {
+        use windows::Win32::Foundation::{BOOL, HWND, LPARAM, TRUE};
+        use windows::Win32::UI::WindowsAndMessaging::{
+            EnumWindows, GetClassNameW, GetWindowRect, GetWindowThreadProcessId, SetWindowPos,
+            ShowWindow, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_SHOW,
+        };
+
+        unsafe extern "system" fn callback(hwnd: HWND, lparam: LPARAM) -> BOOL {
+            let target_pid = lparam.0 as u32;
+            let mut pid = 0u32;
+            GetWindowThreadProcessId(hwnd, Some(&mut pid));
+            if pid != target_pid {
+                return TRUE;
+            }
+            let mut class = [0u16; 64];
+            let len = GetClassNameW(hwnd, &mut class);
+            let class = String::from_utf16_lossy(&class[..len.max(0) as usize]);
+            let mut rect = windows::Win32::Foundation::RECT::default();
+            if class != "Window Class" || GetWindowRect(hwnd, &mut rect).is_err() {
+                return TRUE;
+            }
+            if rect.right - rect.left < 100 {
+                return TRUE;
+            }
+            let _ = ShowWindow(hwnd, SW_SHOW);
+            let _ = SetWindowPos(
+                hwnd,
+                HWND_TOPMOST,
+                0,
+                0,
+                0,
+                0,
+                SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
+            );
+            TRUE
+        }
+
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        unsafe {
+            let _ = EnumWindows(Some(callback), LPARAM(std::process::id() as isize));
+        }
+        log_line("window shown");
+    });
+}
+
+fn acquire_single_instance() -> bool {
     use windows::core::w;
     use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS};
     use windows::Win32::System::Threading::CreateMutexW;

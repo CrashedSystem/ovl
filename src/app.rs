@@ -43,7 +43,6 @@ pub struct Overlay {
     last_gpu: Instant,
     last_fps: Instant,
     last_audio: Instant,
-    visible: Option<bool>,
     logged_logic: bool,
     logged_draw: bool,
 }
@@ -102,7 +101,6 @@ impl Overlay {
             last_gpu: Instant::now(),
             last_fps: Instant::now(),
             last_audio: Instant::now(),
-            visible: None,
             logged_logic: false,
             logged_draw: false,
         }
@@ -184,12 +182,6 @@ impl Overlay {
 
         if refresh {
             self.refresh_audio();
-        }
-
-        let visible = self.mode == Mode::Card || self.in_game || !self.config.only_in_game;
-        if self.visible != Some(visible) {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(visible));
-            self.visible = Some(visible);
         }
 
         if self.mode == Mode::Card
@@ -314,6 +306,10 @@ impl Overlay {
 
     fn draw(&mut self, ui: &mut egui::Ui) {
         let is_card = self.mode == Mode::Card;
+        if !is_card && self.config.only_in_game && !self.in_game {
+            // Nothing to paint: the window stays transparent and click-through.
+            return;
+        }
         if !self.logged_draw {
             self.logged_draw = true;
             crate::log_line(&format!(
@@ -393,7 +389,8 @@ impl eframe::App for Overlay {
             crate::log_line("logic first");
         }
         self.poll(ctx);
-        ctx.request_repaint_after(Duration::from_millis(250));
+        let active = self.mode == Mode::Card || self.in_game || !self.config.only_in_game;
+        ctx.request_repaint_after(Duration::from_millis(if active { 250 } else { 1000 }));
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
