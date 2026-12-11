@@ -43,8 +43,6 @@ pub struct Config {
     #[serde(default = "yes")]
     pub only_in_game: bool,
     #[serde(default)]
-    pub always_elevated: bool,
-    #[serde(default)]
     pub hidden_capture: Vec<String>,
     #[serde(default)]
     pub hidden_render: Vec<String>,
@@ -64,7 +62,6 @@ impl Default for Config {
             version: 1,
             entries: Vec::new(),
             only_in_game: true,
-            always_elevated: false,
             hidden_capture: Vec::new(),
             hidden_render: Vec::new(),
         }

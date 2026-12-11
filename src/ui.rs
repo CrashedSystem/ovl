@@ -45,7 +45,6 @@ pub const ICON_ADD: &str = "\u{F10A}";
 pub const ICON_SPEAKER: &str = "\u{F6FB}";
 pub const ICON_HIDE: &str = "\u{E5F6}";
 pub const ICON_UNDO: &str = "\u{F19A}";
-pub const ICON_SETTINGS: &str = "\u{F6AA}";
 
 pub const ICON_CHOICES: [(&str, &str, &str); 20] = [
     ("play", "\u{F606}", "실행"),
@@ -103,7 +102,6 @@ pub enum Action {
     UnhideRender(String),
     UnhideAll,
     ToggleHiddenPanel,
-    Elevate,
 }
 
 pub struct Draft {
@@ -154,7 +152,6 @@ pub struct CardData<'a> {
     pub gpu: Option<f32>,
     pub entries: &'a [Entry],
     pub error: Option<&'a str>,
-    pub elevated: bool,
     pub edit_mode: bool,
     pub hotkey: &'a str,
 }
@@ -411,9 +408,6 @@ pub fn card(
                 .size(9.5)
                 .color(Color32::from_rgb(112, 120, 132)),
         );
-        if data.elevated {
-            ui.label(RichText::new("관리자").size(9.0).color(accent()));
-        }
         ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
             if ui
                 .add(
@@ -456,10 +450,10 @@ pub fn card(
                 let label = format!("숨김 {hidden_total}");
                 if ui
                     .add(
-                        egui::Button::new(RichText::new(label).size(9.0).color(dim()))
-                            .frame(false),
+                        egui::Button::new(RichText::new(label).size(9.5).color(text()))
+                            .fill(Color32::from_rgba_unmultiplied(255, 255, 255, 14))
+                            .corner_radius(CornerRadius::same(6)),
                     )
-                    .on_hover_text("숨긴 장치 관리")
                     .clicked()
                 {
                     actions.push(Action::ToggleHiddenPanel);
@@ -740,27 +734,4 @@ pub fn card(
             }
         });
     }
-
-    ui.add_space(8.0);
-    ui.separator();
-    ui.horizontal(|ui| {
-        if !data.elevated {
-            if ui
-                .add(
-                    egui::Button::new(icon(ICON_SETTINGS, 11.0, faint()))
-                        .frame(false)
-                        .min_size(Vec2::new(20.0, 20.0)),
-                )
-                .on_hover_text("관리자로 재시작")
-                .clicked()
-            {
-                actions.push(Action::Elevate);
-            }
-        }
-        ui.label(
-            RichText::new("우클릭: 녹음 숨김 관리")
-                .size(8.5)
-                .color(Color32::from_rgb(96, 104, 116)),
-        );
-    });
 }

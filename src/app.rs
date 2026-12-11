@@ -30,7 +30,6 @@ pub struct Overlay {
     hidden_devices: Vec<Device>,
     hidden_render_devices: Vec<Device>,
     show_hidden: bool,
-    elevated: bool,
     error: Option<String>,
     last_poll: Instant,
     last_gpu: Instant,
@@ -101,11 +100,6 @@ impl Overlay {
         let (toggle, hotkey_label) = register_toggle(&manager);
 
         let config = Config::load();
-        let elevated = crate::elevation::is_elevated();
-        if config.always_elevated && !elevated {
-            crate::elevation::relaunch_elevated();
-            std::process::exit(0);
-        }
 
         // Anchor to the top-right of the primary monitor.
         let screen_width = unsafe { GetSystemMetrics(SM_CXSCREEN) } as f32;
@@ -117,7 +111,7 @@ impl Overlay {
             .send_viewport_cmd(egui::ViewportCommand::MousePassthrough(true));
 
         let (volume, muted) = audio::master_volume().unwrap_or((0.5, false));
-        crate::log_line(&format!("hotkey={hotkey_label} elevated={elevated}"));
+        crate::log_line(&format!("hotkey={hotkey_label}"));
 
         Self {
             visible: false,
@@ -139,7 +133,6 @@ impl Overlay {
             hidden_devices: Vec::new(),
             hidden_render_devices: Vec::new(),
             show_hidden: false,
-            elevated,
             error: None,
             last_poll: Instant::now(),
             last_gpu: Instant::now(),
@@ -428,11 +421,6 @@ impl Overlay {
             Action::ToggleHiddenPanel => {
                 self.show_hidden = !self.show_hidden;
             }
-            Action::Elevate => {
-                if crate::elevation::relaunch_elevated() {
-                    std::process::exit(0);
-                }
-            }
         }
     }
 
@@ -475,7 +463,6 @@ impl Overlay {
             gpu: self.gpu_pct,
             entries: &self.config.entries,
             error: self.error.as_deref(),
-            elevated: self.elevated,
             edit_mode: self.edit_mode,
             hotkey: &self.hotkey_label,
         };
