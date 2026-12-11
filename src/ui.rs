@@ -38,6 +38,8 @@ pub const ICON_DOWN: &str = "\u{F2A4}";
 pub const ICON_EDIT: &str = "\u{F3DE}";
 pub const ICON_ADD: &str = "\u{F10A}";
 pub const ICON_SPEAKER: &str = "\u{F6FB}";
+pub const ICON_HIDE: &str = "\u{E5F6}";
+pub const ICON_UNDO: &str = "\u{F19A}";
 
 pub const ICON_CHOICES: [(&str, &str); 10] = [
     ("play", "\u{F606}"),
@@ -82,6 +84,8 @@ pub enum Action {
     CancelDraft,
     ToggleEdit,
     BrowseTarget,
+    HideCapture(String),
+    UnhideCaptureAll,
     Elevate,
 }
 
@@ -133,6 +137,7 @@ pub struct CardData<'a> {
     pub elevated: bool,
     pub edit_mode: bool,
     pub hotkey: &'a str,
+    pub hidden_capture: usize,
 }
 
 fn short(value: &str, limit: usize) -> String {
@@ -279,11 +284,49 @@ pub fn card(
             }
             if !data.capture.is_empty() {
                 ui.add_space(2.0);
-                ui.label(RichText::new("녹음").size(9.5).color(dim()));
-                for device in data.capture.iter() {
-                    if device_row(ui, &device.name, device.is_default) && !device.is_default {
-                        actions.push(Action::SwitchDevice(Flow::Capture, device.id.clone()));
+                ui.horizontal(|ui| {
+                    ui.label(RichText::new("녹음").size(9.5).color(dim()));
+                    if data.hidden_capture > 0 {
+                        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                            if ui
+                                .add(
+                                    egui::Button::new(icon(ICON_UNDO, 11.0, dim()))
+                                        .frame(false),
+                                )
+                                .on_hover_text(format!("숨긴 장치 {}개 복원", data.hidden_capture))
+                                .clicked()
+                            {
+                                actions.push(Action::UnhideCaptureAll);
+                            }
+                        });
                     }
+                });
+                for device in data.capture.iter() {
+                    ui.horizontal(|ui| {
+                        let width = (ui.available_width() - 20.0).max(80.0);
+                        let selected = device.is_default;
+                        let mut button = egui::Button::new(
+                            RichText::new(short(&device.name, 34))
+                                .size(11.5)
+                                .color(if selected { accent() } else { text() }),
+                        )
+                        .min_size(Vec2::new(width, 21.0))
+                        .frame(selected)
+                        .corner_radius(CornerRadius::same(8));
+                        if selected {
+                            button = button.fill(selected_bg()).stroke(Stroke::NONE);
+                        }
+                        let clicked = ui.add(button).clicked();
+                        let hide_clicked = ui
+                            .add(egui::Button::new(icon(ICON_HIDE, 11.0, dim())).frame(false))
+                            .on_hover_text("목록에서 숨기기")
+                            .clicked();
+                        if hide_clicked {
+                            actions.push(Action::HideCapture(device.id.clone()));
+                        } else if clicked && !selected && device.name != "숨겨진 장치" {
+                            actions.push(Action::SwitchDevice(Flow::Capture, device.id.clone()));
+                        }
+                    });
                 }
             }
 

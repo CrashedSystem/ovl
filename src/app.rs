@@ -27,6 +27,7 @@ pub struct Overlay {
     config: Config,
     draft: Option<Draft>,
     edit_mode: bool,
+    hidden_capture_count: usize,
     elevated: bool,
     error: Option<String>,
     last_poll: Instant,
@@ -133,6 +134,7 @@ impl Overlay {
             config,
             draft: None,
             edit_mode: false,
+            hidden_capture_count: 0,
             elevated,
             error: None,
             last_poll: Instant::now(),
@@ -188,7 +190,31 @@ impl Overlay {
 
     fn refresh_audio(&mut self) {
         self.devices = audio::list_devices(Flow::Render);
-        self.capture = audio::list_devices(Flow::Capture);
+
+        let all_capture = audio::list_devices(Flow::Capture);
+        self.hidden_capture_count = all_capture
+            .iter()
+            .filter(|device| self.config.hidden_capture.contains(&device.id))
+            .count();
+        let mut capture: Vec<Device> = all_capture
+            .iter()
+            .filter(|device| !self.config.hidden_capture.contains(&device.id))
+            .cloned()
+            .collect();
+        if let Some(default) = all_capture.iter().find(|device| device.is_default) {
+            if self.config.hidden_capture.contains(&default.id) {
+                capture.insert(
+                    0,
+                    Device {
+                        id: default.id.clone(),
+                        name: "숨겨진 장치".into(),
+                        is_default: true,
+                    },
+                );
+            }
+        }
+        self.capture = capture;
+
         if let Some((volume, muted)) = audio::master_volume() {
             self.volume = volume;
             self.muted = muted;
@@ -337,6 +363,18 @@ impl Overlay {
                     }
                 }
             }
+            Action::HideCapture(id) => {
+                if !self.config.hidden_capture.contains(&id) {
+                    self.config.hidden_capture.push(id);
+                    self.config.save();
+                    self.refresh_audio();
+                }
+            }
+            Action::UnhideCaptureAll => {
+                self.config.hidden_capture.clear();
+                self.config.save();
+                self.refresh_audio();
+            }
             Action::Elevate => {
                 if crate::elevation::relaunch_elevated() {
                     std::process::exit(0);
@@ -384,6 +422,7 @@ impl Overlay {
             elevated: self.elevated,
             edit_mode: self.edit_mode,
             hotkey: &self.hotkey_label,
+            hidden_capture: self.hidden_capture_count,
         };
 
         let response = ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
@@ -413,7 +452,7 @@ impl eframe::App for Overlay {
             crate::log_line("logic first");
         }
         self.poll(ctx);
-        ctx.request_repaint_after(Duration::from_millis(if self.visible { 250 } else { 1000 }));
+        ctx.request_repaint_after(Duration::from_millis(if self.visible { 16 } else { 50 }));
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
