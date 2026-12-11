@@ -180,6 +180,9 @@ impl Overlay {
         self.opened_at = Instant::now();
         self.card_height = 0.0;
         crate::show_window(visible);
+        if visible {
+            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+        }
         ctx.send_viewport_cmd(egui::ViewportCommand::MousePassthrough(!visible));
         ctx.request_repaint();
     }
