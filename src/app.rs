@@ -27,7 +27,8 @@ pub struct Overlay {
     config: Config,
     draft: Option<Draft>,
     edit_mode: bool,
-    hidden_capture_count: usize,
+    hidden_devices: Vec<Device>,
+    show_hidden: bool,
     elevated: bool,
     error: Option<String>,
     last_poll: Instant,
@@ -134,7 +135,8 @@ impl Overlay {
             config,
             draft: None,
             edit_mode: false,
-            hidden_capture_count: 0,
+            hidden_devices: Vec::new(),
+            show_hidden: false,
             elevated,
             error: None,
             last_poll: Instant::now(),
@@ -192,10 +194,11 @@ impl Overlay {
         self.devices = audio::list_devices(Flow::Render);
 
         let all_capture = audio::list_devices(Flow::Capture);
-        self.hidden_capture_count = all_capture
+        self.hidden_devices = all_capture
             .iter()
             .filter(|device| self.config.hidden_capture.contains(&device.id))
-            .count();
+            .cloned()
+            .collect();
         let mut capture: Vec<Device> = all_capture
             .iter()
             .filter(|device| !self.config.hidden_capture.contains(&device.id))
@@ -374,10 +377,18 @@ impl Overlay {
                     self.refresh_audio();
                 }
             }
+            Action::UnhideCapture(id) => {
+                self.config.hidden_capture.retain(|value| *value != id);
+                self.config.save();
+                self.refresh_audio();
+            }
             Action::UnhideCaptureAll => {
                 self.config.hidden_capture.clear();
                 self.config.save();
                 self.refresh_audio();
+            }
+            Action::ToggleHiddenPanel => {
+                self.show_hidden = !self.show_hidden;
             }
             Action::Elevate => {
                 if crate::elevation::relaunch_elevated() {
@@ -417,6 +428,8 @@ impl Overlay {
         let data = CardData {
             devices: &self.devices,
             capture: &self.capture,
+            hidden: &self.hidden_devices,
+            show_hidden: self.show_hidden,
             volume: self.volume,
             muted: self.muted,
             cpu: self.cpu_pct,
@@ -426,7 +439,6 @@ impl Overlay {
             elevated: self.elevated,
             edit_mode: self.edit_mode,
             hotkey: &self.hotkey_label,
-            hidden_capture: self.hidden_capture_count,
         };
 
         let response = ui.scope_builder(egui::UiBuilder::new().max_rect(inner), |ui| {
