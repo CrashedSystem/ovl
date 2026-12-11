@@ -1,0 +1,176 @@
+use std::sync::Once;
+
+use windows::core::{GUID, Interface, PCWSTR, PWSTR};
+use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
+use windows::Win32::Media::Audio::{
+    eCapture, eConsole, eMultimedia, eRender, IAudioEndpointVolume, IMMDevice,
+    IMMDeviceEnumerator, MMDeviceEnumerator, DEVICE_STATE_ACTIVE, EDataFlow,
+};
+use windows::Win32::System::Com::StructuredStorage::{PropVariantClear, PropVariantToStringAlloc};
+use windows::Win32::System::Com::{
+    CoCreateInstance, CoInitializeEx, CoTaskMemFree, CLSCTX_ALL, COINIT_MULTITHREADED, STGM_READ,
+};
+
+/// Undocumented, but stable since Vista: the shell's default-endpoint setter.
+const CLSID_POLICY_CONFIG: GUID = GUID::from_u128(0x870af99c_171d_4f9e_af0d_e63df40c2bc9);
+/// Index of `IPolicyConfig::SetDefaultEndpoint` in its vtable.
+const SET_DEFAULT_ENDPOINT_SLOT: usize = 13;
+
+type SetDefaultEndpoint =
+    unsafe extern "system" fn(*mut core::ffi::c_void, PCWSTR, i32) -> windows::core::HRESULT;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Flow {
+    Render,
+    Capture,
+}
+
+impl Flow {
+    fn raw(self) -> EDataFlow {
+        match self {
+            Flow::Render => eRender,
+            Flow::Capture => eCapture,
+        }
+    }
+}
+
+#[derive(Clone, Debug, Default)]
+pub struct Device {
+    pub id: String,
+    pub name: String,
+    pub is_default: bool,
+}
+
+fn ensure_com() {
+    static ONCE: Once = Once::new();
+    ONCE.call_once(|| unsafe {
+        // RPC_E_CHANGED_MODE means another thread already initialised COM.
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
+    });
+}
+
+unsafe fn take_pwstr(p: PWSTR) -> String {
+    if p.is_null() {
+        return String::new();
+    }
+    let s = p.to_string().unwrap_or_default();
+    CoTaskMemFree(Some(p.0 as *const core::ffi::c_void));
+    s
+}
+
+unsafe fn enumerator() -> Option<IMMDeviceEnumerator> {
+    ensure_com();
+    CoCreateInstance(&MMDeviceEnumerator, None, CLSCTX_ALL).ok()
+}
+
+unsafe fn device_name(device: &IMMDevice) -> String {
+    let Ok(store) = device.OpenPropertyStore(STGM_READ) else {
+        return String::new();
+    };
+    let Ok(mut value) = store.GetValue(&PKEY_Device_FriendlyName) else {
+        return String::new();
+    };
+    let name = match PropVariantToStringAlloc(&value) {
+        Ok(p) => take_pwstr(p),
+        Err(_) => String::new(),
+    };
+    let _ = PropVariantClear(&mut value);
+    name
+}
+
+pub fn list_devices(flow: Flow) -> Vec<Device> {
+    unsafe {
+        let Some(enumerator) = enumerator() else {
+            return Vec::new();
+        };
+
+        let default_id = enumerator
+            .GetDefaultAudioEndpoint(flow.raw(), eConsole)
+            .ok()
+            .and_then(|d| d.GetId().ok())
+            .map(take_pwstr)
+            .unwrap_or_default();
+
+        let Ok(collection) = enumerator.EnumAudioEndpoints(flow.raw(), DEVICE_STATE_ACTIVE) else {
+            return Vec::new();
+        };
+        let count = collection.GetCount().unwrap_or(0);
+
+        let mut devices = Vec::with_capacity(count as usize);
+        for index in 0..count {
+            let Ok(device) = collection.Item(index) else {
+                continue;
+            };
+            let Ok(id) = device.GetId() else {
+                continue;
+            };
+            let id = take_pwstr(id);
+            let name = device_name(&device);
+            devices.push(Device {
+                is_default: id == default_id,
+                name: if name.is_empty() {
+                    "이름 없음".into()
+                } else {
+                    name
+                },
+                id,
+            });
+        }
+        devices
+    }
+}
+
+/// Switches the system default endpoint for console, multimedia and communications roles.
+pub fn set_default_device(id: &str) -> Result<(), String> {
+    unsafe {
+        ensure_com();
+        let object: windows::core::IUnknown = CoCreateInstance(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL)
+            .map_err(|e| format!("정책 개체 생성 실패: {e}"))?;
+        let raw = object.as_raw();
+        let vtable = *(raw as *const *const usize);
+        let set_default: SetDefaultEndpoint = std::mem::transmute(*vtable.add(SET_DEFAULT_ENDPOINT_SLOT));
+
+        let wide: Vec<u16> = id.encode_utf16().chain(std::iter::once(0)).collect();
+        for role in [0, 1, 2] {
+            let hr = set_default(raw, PCWSTR(wide.as_ptr()), role);
+            if hr.is_err() {
+                return Err(format!("전환 실패 (role {role}): {hr:?}"));
+            }
+        }
+        Ok(())
+    }
+}
+
+unsafe fn endpoint_volume() -> Option<IAudioEndpointVolume> {
+    let enumerator = enumerator()?;
+    let device = enumerator
+        .GetDefaultAudioEndpoint(eRender, eMultimedia)
+        .ok()?;
+    device.Activate(CLSCTX_ALL, None).ok()
+}
+
+pub fn master_volume() -> Option<(f32, bool)> {
+    unsafe {
+        let volume = endpoint_volume()?;
+        let mut level = 0.0f32;
+        volume.GetMasterVolumeLevelScalar(&mut level).ok()?;
+        let muted = volume.GetMute().ok()?.as_bool();
+        Some((level, muted))
+    }
+}
+
+pub fn set_master_volume(level: f32) {
+    unsafe {
+        if let Some(volume) = endpoint_volume() {
+            let _ = volume.SetMasterVolumeLevelScalar(level.clamp(0.0, 1.0), None);
+        }
+    }
+}
+
+pub fn set_mute(muted: bool) {
+    unsafe {
+        if let Some(volume) = endpoint_volume() {
+            let _ = volume.SetMute(muted, None);
+        }
+    }
+}
