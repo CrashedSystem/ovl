@@ -154,8 +154,7 @@ unsafe fn endpoint_volume() -> Option<IAudioEndpointVolume> {
 pub fn master_volume() -> Option<(f32, bool)> {
     unsafe {
         let volume = endpoint_volume()?;
-        let mut level = 0.0f32;
-        volume.GetMasterVolumeLevelScalar(&mut level).ok()?;
+        let level = volume.GetMasterVolumeLevelScalar().ok()?;
         let muted = volume.GetMute().ok()?.as_bool();
         Some((level, muted))
     }
@@ -164,7 +163,7 @@ pub fn master_volume() -> Option<(f32, bool)> {
 pub fn set_master_volume(level: f32) {
     unsafe {
         if let Some(volume) = endpoint_volume() {
-            let _ = volume.SetMasterVolumeLevelScalar(level.clamp(0.0, 1.0), None);
+            let _ = volume.SetMasterVolumeLevelScalar(level.clamp(0.0, 1.0), std::ptr::null());
         }
     }
 }
@@ -172,7 +171,7 @@ pub fn set_master_volume(level: f32) {
 pub fn set_mute(muted: bool) {
     unsafe {
         if let Some(volume) = endpoint_volume() {
-            let _ = volume.SetMute(muted, None);
+            let _ = volume.SetMute(muted, std::ptr::null());
         }
     }
 }
