@@ -172,6 +172,7 @@ impl Overlay {
         if self.visible == visible {
             return;
         }
+        crate::log_line(&format!("visible={visible}"));
         self.visible = visible;
         self.opened_at = Instant::now();
         self.card_height = 0.0;
@@ -385,6 +386,7 @@ impl Overlay {
         let needed = (response.response.rect.height() + 28.0).clamp(ui::H_HUD, 1000.0);
         if (needed - self.card_height).abs() > 1.5 {
             self.card_height = needed;
+            crate::log_line(&format!("resize to {needed}"));
             ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
                 ui::W, needed,
             )));
