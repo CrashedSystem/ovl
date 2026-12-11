@@ -44,29 +44,41 @@ fn main() -> eframe::Result {
 /// reaches the compositor the overlay stays invisible, so show it explicitly.
 fn show_overlay_window() {
     std::thread::spawn(|| {
-        use windows::Win32::Foundation::{HWND, LPARAM};
-        use windows::Win32::UI::WindowsAndMessaging::{
-            EnumWindows, GetClassNameW, GetWindowRect, GetWindowThreadProcessId, SetWindowPos,
-            ShowWindow, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_SHOW,
-        };
+        std::thread::sleep(std::time::Duration::from_millis(600));
+        show_window(true);
+        log_line("window shown");
+    });
+}
 
-        unsafe extern "system" fn callback(hwnd: HWND, lparam: LPARAM) -> windows::core::BOOL {
-            let target_pid = lparam.0 as u32;
-            let mut pid = 0u32;
-            GetWindowThreadProcessId(hwnd, Some(&mut pid));
-            if pid != target_pid {
-                return windows::core::BOOL(1);
-            }
-            let mut class = [0u16; 64];
-            let len = GetClassNameW(hwnd, &mut class);
-            let class = String::from_utf16_lossy(&class[..len.max(0) as usize]);
-            let mut rect = windows::Win32::Foundation::RECT::default();
-            if class != "Window Class" || GetWindowRect(hwnd, &mut rect).is_err() {
-                return windows::core::BOOL(1);
-            }
-            if rect.right - rect.left < 100 {
-                return windows::core::BOOL(1);
-            }
+static WINDOW_SHOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Shows or hides the winit window with Win32 directly; egui's Visible command is unreliable
+/// for a window that start hidden, and repainting nothing leaves a stale image behind.
+pub fn show_window(visible: bool) {
+    use windows::Win32::Foundation::{HWND, LPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        EnumWindows, GetClassNameW, GetWindowRect, GetWindowThreadProcessId, SetWindowPos,
+        ShowWindow, HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SW_HIDE, SW_SHOW,
+    };
+
+    unsafe extern "system" fn callback(hwnd: HWND, lparam: LPARAM) -> windows::core::BOOL {
+        let target_pid = lparam.0 as u32;
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(hwnd, Some(&mut pid));
+        if pid != target_pid {
+            return windows::core::BOOL(1);
+        }
+        let mut class = [0u16; 64];
+        let len = GetClassNameW(hwnd, &mut class);
+        let class = String::from_utf16_lossy(&class[..len.max(0) as usize]);
+        let mut rect = windows::Win32::Foundation::RECT::default();
+        if class != "Window Class" || GetWindowRect(hwnd, &mut rect).is_err() {
+            return windows::core::BOOL(1);
+        }
+        if rect.right - rect.left < 100 {
+            return windows::core::BOOL(1);
+        }
+        if WINDOW_SHOWN.load(std::sync::atomic::Ordering::SeqCst) {
             let _ = ShowWindow(hwnd, SW_SHOW);
             let _ = SetWindowPos(
                 hwnd,
@@ -77,14 +89,16 @@ fn show_overlay_window() {
                 0,
                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE,
             );
-            windows::core::BOOL(1)
+        } else {
+            let _ = ShowWindow(hwnd, SW_HIDE);
         }
-        std::thread::sleep(std::time::Duration::from_millis(600));
-        unsafe {
-            let _ = EnumWindows(Some(callback), LPARAM(std::process::id() as isize));
-        }
-        log_line("window shown");
-    });
+        windows::core::BOOL(1)
+    }
+
+    WINDOW_SHOWN.store(visible, std::sync::atomic::Ordering::SeqCst);
+    unsafe {
+        let _ = EnumWindows(Some(callback), LPARAM(std::process::id() as isize));
+    }
 }
 
 fn acquire_single_instance() -> bool {

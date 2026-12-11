@@ -1,4 +1,4 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 
 use windows::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LWIN, VK_RWIN};
@@ -8,6 +8,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 pub static PRESSED: AtomicBool = AtomicBool::new(false);
+static LAST_TRIGGER: AtomicU64 = AtomicU64::new(0);
 
 const VK_G: u32 = 0x47;
 
@@ -20,7 +21,14 @@ unsafe extern "system" fn callback(code: i32, wparam: WPARAM, lparam: LPARAM) ->
                 let super_down = GetAsyncKeyState(VK_LWIN.0 as i32) as u16 & 0x8000 != 0
                     || GetAsyncKeyState(VK_RWIN.0 as i32) as u16 & 0x8000 != 0;
                 if super_down {
-                    PRESSED.store(true, Ordering::SeqCst);
+                    let now = std::time::SystemTime::now()
+                        .duration_since(std::time::UNIX_EPOCH)
+                        .map(|d| d.as_millis() as u64)
+                        .unwrap_or(0);
+                    if now.saturating_sub(LAST_TRIGGER.load(Ordering::Relaxed)) > 250 {
+                        LAST_TRIGGER.store(now, Ordering::Relaxed);
+                        PRESSED.store(true, Ordering::SeqCst);
+                    }
                     // Swallow the key so the shell's Game Bar hotkey never sees it.
                     return LRESULT(1);
                 }
