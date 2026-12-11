@@ -1,29 +1,57 @@
-﻿windows	Build	癤?026-12-11T04:22:26.4790101Z ##[group]Run cargo build --release --locked
-windows	Build	2026-12-11T04:22:26.4790387Z ^[[36;1mcargo build --release --locked^[[0m
-windows	Build	2026-12-11T04:22:26.5366233Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
-windows	Build	2026-12-11T04:22:26.5366457Z env:
-windows	Build	2026-12-11T04:22:26.5366583Z   CARGO_TERM_COLOR: always
-windows	Build	2026-12-11T04:22:26.5366898Z   CARGO_INCREMENTAL: 0
-windows	Build	2026-12-11T04:22:26.5367027Z   CARGO_HOME: C:\Users\runneradmin\.cargo
-windows	Build	2026-12-11T04:22:26.5367176Z   CACHE_ON_FAILURE: true
-windows	Build	2026-12-11T04:22:26.5367311Z ##[endgroup]
-windows	Build	2026-12-11T04:22:27.7318810Z ^[[1m^[[92m    Updating^[[0m crates.io index
-windows	Build	2026-12-11T04:22:35.0886024Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
-windows	Build	2026-12-11T04:22:35.6305760Z ^[[1m^[[91merror^[[0m^[[1m^[[97m: visibility `pub` is not followed by an item^[[0m
-windows	Build	2026-12-11T04:22:35.6306290Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:42:1
-windows	Build	2026-12-11T04:22:35.6306563Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:22:35.6307213Z ^[[1m^[[96m42^[[0m ^[[1m^[[96m|^[[0m pub /// eframe keeps the window hidden until it has painted once; when the first paint never
-windows	Build	2026-12-11T04:22:35.6307617Z    ^[[1m^[[96m|^[[0m ^[[1m^[[91m^^^^[[0m ^[[1m^[[91mthe visibility^[[0m
-windows	Build	2026-12-11T04:22:35.6307803Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:22:35.6308042Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mhelp^[[0m: you likely meant to define an item, e.g., `pub fn foo() {}`
-windows	Build	2026-12-11T04:22:35.6308219Z 
-windows	Build	2026-12-11T04:22:35.6420756Z ^[[1m^[[91merror^[[0m^[[1m^[[97m: expected item, found doc comment `/// eframe keeps the window hidden until it has painted once; when the first paint never`^[[0m
-windows	Build	2026-12-11T04:22:35.6421198Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:42:5
-windows	Build	2026-12-11T04:22:35.6421417Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:22:35.6421795Z ^[[1m^[[96m42^[[0m ^[[1m^[[96m|^[[0m pub /// eframe keeps the window hidden until it has painted once; when the first paint never
-windows	Build	2026-12-11T04:22:35.6422209Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected item^[[0m
-windows	Build	2026-12-11T04:22:35.6422461Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:22:35.6422824Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: for a full list of items that can appear in modules, see <https://doc.rust-lang.org/reference/items.html>
-windows	Build	2026-12-11T04:22:35.6423079Z 
-windows	Build	2026-12-11T04:22:35.7976559Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 2 previous errors
-windows	Build	2026-12-11T04:22:35.9120148Z ##[error]Process completed with exit code 1.
+﻿windows	Build	癤?026-12-11T04:23:58.3569354Z ##[group]Run cargo build --release --locked
+windows	Build	2026-12-11T04:23:58.3569651Z ^[[36;1mcargo build --release --locked^[[0m
+windows	Build	2026-12-11T04:23:58.5271503Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Build	2026-12-11T04:23:58.5271741Z env:
+windows	Build	2026-12-11T04:23:58.5271868Z   CARGO_TERM_COLOR: always
+windows	Build	2026-12-11T04:23:58.5271999Z   CARGO_INCREMENTAL: 0
+windows	Build	2026-12-11T04:23:58.5272122Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Build	2026-12-11T04:23:58.5272270Z   CACHE_ON_FAILURE: true
+windows	Build	2026-12-11T04:23:58.5272395Z ##[endgroup]
+windows	Build	2026-12-11T04:23:59.6996641Z ^[[1m^[[92m    Updating^[[0m crates.io index
+windows	Build	2026-12-11T04:24:10.4036154Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
+windows	Build	2026-12-11T04:24:13.8342595Z ^[[1m^[[91merror[E0432]^[[0m^[[1m^[[97m: unresolved import `windows::Win32::Foundation::BOOL`^[[0m
+windows	Build	2026-12-11T04:24:13.8342986Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:46:42
+windows	Build	2026-12-11T04:24:13.8343185Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:24:13.8343478Z ^[[1m^[[96m46^[[0m ^[[1m^[[96m|^[[0m         use windows::Win32::Foundation::{BOOL, HWND, LPARAM, TRUE};
+windows	Build	2026-12-11T04:24:13.8343901Z    ^[[1m^[[96m|^[[0m                                          ^[[1m^[[91m^^^^^[[0m ^[[1m^[[91mno `BOOL` in `Win32::Foundation`^[[0m
+windows	Build	2026-12-11T04:24:13.8344070Z 
+windows	Build	2026-12-11T04:24:17.0411615Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated constant `global_hotkey::hotkey::Modifiers::SUPER`: marked as legacy in the spec, use META instead^[[0m
+windows	Build	2026-12-11T04:24:17.0412324Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:403:21
+windows	Build	2026-12-11T04:24:17.0412553Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:24:17.0412871Z ^[[1m^[[96m403^[[0m ^[[1m^[[96m|^[[0m         (Modifiers::SUPER, Code::KeyG, "Win+G"),
+windows	Build	2026-12-11T04:24:17.0413226Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-11T04:24:17.0413474Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:24:17.0413746Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(deprecated)]` on by default
+windows	Build	2026-12-11T04:24:17.0414019Z 
+windows	Build	2026-12-11T04:24:17.0414668Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated constant `global_hotkey::hotkey::Modifiers::SUPER`: marked as legacy in the spec, use META instead^[[0m
+windows	Build	2026-12-11T04:24:17.0415342Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:404:21
+windows	Build	2026-12-11T04:24:17.0415566Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:24:17.0415925Z ^[[1m^[[96m404^[[0m ^[[1m^[[96m|^[[0m         (Modifiers::SUPER | Modifiers::ALT, Code::KeyG, "Win+Alt+G"),
+windows	Build	2026-12-11T04:24:17.0416198Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-11T04:24:17.0416320Z 
+windows	Build	2026-12-11T04:24:18.3093642Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
+windows	Build	2026-12-11T04:24:18.3093993Z     ^[[1m^[[96m--> ^[[0msrc\main.rs:72:17
+windows	Build	2026-12-11T04:24:18.3094155Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:24:18.3094341Z ^[[1m^[[96m  70^[[0m ^[[1m^[[96m|^[[0m             let _ = SetWindowPos(
+windows	Build	2026-12-11T04:24:18.3094664Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[96m------------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
+windows	Build	2026-12-11T04:24:18.3095164Z ^[[1m^[[96m  71^[[0m ^[[1m^[[96m|^[[0m                 hwnd,
+windows	Build	2026-12-11T04:24:18.3095380Z ^[[1m^[[96m  72^[[0m ^[[1m^[[96m|^[[0m                 HWND_TOPMOST,
+windows	Build	2026-12-11T04:24:18.3095677Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[91m^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `Option<HWND>`, found `HWND`^[[0m
+windows	Build	2026-12-11T04:24:18.3095892Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:24:18.3096293Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
+windows	Build	2026-12-11T04:24:18.3096553Z               found struct `HWND`
+windows	Build	2026-12-11T04:24:18.3096717Z ^[[1m^[[92mnote^[[0m: function defined here
+windows	Build	2026-12-11T04:24:18.3097150Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2493:15
+windows	Build	2026-12-11T04:24:18.3097508Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:24:18.3097941Z ^[[1m^[[96m2493^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SetWindowPos(hwnd: super::super::Foundation::HWND, hwndinsertafter: Option<super::super::Foundation::HWND>, x: i32, ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-11T04:24:18.3098351Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-11T04:24:18.3100433Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
+windows	Build	2026-12-11T04:24:18.3100616Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:24:18.3100812Z ^[[1m^[[96m  72^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mSome(^[[0mHWND_TOPMOST^[[92m)^[[0m,
+windows	Build	2026-12-11T04:24:18.3101059Z      ^[[1m^[[96m|^[[0m                 ^[[92m+++++^[[0m            ^[[92m+^[[0m
+windows	Build	2026-12-11T04:24:18.3101184Z 
+windows	Build	2026-12-11T04:24:18.8765129Z ^[[1m^[[97mSome errors have detailed explanations: E0308, E0432.^[[0m
+windows	Build	2026-12-11T04:24:18.8765570Z ^[[1m^[[97mFor more information about an error, try `rustc --explain E0308`.^[[0m
+windows	Build	2026-12-11T04:24:18.9045686Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 2 warnings
+windows	Build	2026-12-11T04:24:18.9047239Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 2 previous errors; 2 warnings emitted
+windows	Build	2026-12-11T04:24:19.0000984Z ##[error]Process completed with exit code 1.
