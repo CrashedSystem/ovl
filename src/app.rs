@@ -254,7 +254,11 @@ impl Overlay {
         }
 
         if self.visible && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
-            self.set_visible(false, ctx);
+            if self.draft.is_some() {
+                self.draft = None;
+            } else {
+                self.set_visible(false, ctx);
+            }
         }
     }
 
