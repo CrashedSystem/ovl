@@ -260,6 +260,11 @@ impl Overlay {
             }
         }
 
+        if crate::hook::PRESSED.swap(false, std::sync::atomic::Ordering::SeqCst) {
+            crate::log_line("toggle (hook)");
+            self.set_visible(!self.visible, ctx);
+        }
+
         let mut refresh = false;
         if now.duration_since(self.last_poll) >= Duration::from_secs(1) {
             self.last_poll = now;
@@ -516,19 +521,22 @@ impl eframe::App for Overlay {
 }
 
 fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
-    let candidates: [(Modifiers, Code, &str); 4] = [
-        (Modifiers::META, Code::KeyG, "Win+G"),
-        (Modifiers::META | Modifiers::ALT, Code::KeyG, "Win+Alt+G"),
-        (Modifiers::ALT, Code::KeyG, "Alt+G"),
-        (Modifiers::CONTROL | Modifiers::ALT, Code::KeyG, "Ctrl+Alt+G"),
-    ];
-    for (modifiers, code, label) in candidates {
-        let hotkey = HotKey::new(Some(modifiers), code);
-        if manager.register(hotkey).is_ok() {
-            return (hotkey, label.to_string());
-        }
+    let win_g = HotKey::new(Some(Modifiers::META), Code::KeyG);
+    if manager.register(win_g).is_ok() {
+        return (win_g, "Win+G".to_string());
     }
-    panic!("전역 단축키를 하나도 등록하지 못했습니다");
+
+    // The shell still owns Win+G (Game Bar remnant), so claim it with a low-level hook.
+    crate::hook::install();
+
+    let backup = HotKey::new(Some(Modifiers::ALT), Code::KeyG);
+    if manager.register(backup).is_ok() {
+        crate::log_line("backup hotkey Alt+G registered");
+        return (backup, "Win+G".to_string());
+    }
+
+    crate::log_line("no hotkey registered, hook only");
+    (win_g, "Win+G".to_string())
 }
 
 fn install_fonts(ctx: &egui::Context) {

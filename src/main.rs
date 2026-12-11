@@ -4,6 +4,7 @@ mod app;
 mod audio;
 mod elevation;
 mod game;
+mod hook;
 mod launcher;
 mod perf;
 mod ui;
