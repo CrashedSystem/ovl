@@ -58,8 +58,8 @@ fn build_tray() -> Option<TrayState> {
     use muda::{Menu, MenuItem};
 
     let menu = Menu::new();
-    let open = MenuItem::with_id("open", "열기", true, None::<muda::Accelerator>);
-    let exit = MenuItem::with_id("exit", "종료", true, None::<muda::Accelerator>);
+    let open = MenuItem::with_id("open", "열기", true, None);
+    let exit = MenuItem::with_id("exit", "종료", true, None);
     let _ = menu.append(&open);
     let _ = menu.append(&exit);
 
@@ -487,8 +487,8 @@ impl eframe::App for Overlay {
 
 fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
     let candidates: [(Modifiers, Code, &str); 4] = [
-        (Modifiers::SUPER, Code::KeyG, "Win+G"),
-        (Modifiers::SUPER | Modifiers::ALT, Code::KeyG, "Win+Alt+G"),
+        (Modifiers::META, Code::KeyG, "Win+G"),
+        (Modifiers::META | Modifiers::ALT, Code::KeyG, "Win+Alt+G"),
         (Modifiers::ALT, Code::KeyG, "Alt+G"),
         (Modifiers::CONTROL | Modifiers::ALT, Code::KeyG, "Ctrl+Alt+G"),
     ];

@@ -1,57 +1,49 @@
-﻿windows	Build	癤?026-12-11T04:23:58.3569354Z ##[group]Run cargo build --release --locked
-windows	Build	2026-12-11T04:23:58.3569651Z ^[[36;1mcargo build --release --locked^[[0m
-windows	Build	2026-12-11T04:23:58.5271503Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
-windows	Build	2026-12-11T04:23:58.5271741Z env:
-windows	Build	2026-12-11T04:23:58.5271868Z   CARGO_TERM_COLOR: always
-windows	Build	2026-12-11T04:23:58.5271999Z   CARGO_INCREMENTAL: 0
-windows	Build	2026-12-11T04:23:58.5272122Z   CARGO_HOME: C:\Users\runneradmin\.cargo
-windows	Build	2026-12-11T04:23:58.5272270Z   CACHE_ON_FAILURE: true
-windows	Build	2026-12-11T04:23:58.5272395Z ##[endgroup]
-windows	Build	2026-12-11T04:23:59.6996641Z ^[[1m^[[92m    Updating^[[0m crates.io index
-windows	Build	2026-12-11T04:24:10.4036154Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
-windows	Build	2026-12-11T04:24:13.8342595Z ^[[1m^[[91merror[E0432]^[[0m^[[1m^[[97m: unresolved import `windows::Win32::Foundation::BOOL`^[[0m
-windows	Build	2026-12-11T04:24:13.8342986Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:46:42
-windows	Build	2026-12-11T04:24:13.8343185Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:24:13.8343478Z ^[[1m^[[96m46^[[0m ^[[1m^[[96m|^[[0m         use windows::Win32::Foundation::{BOOL, HWND, LPARAM, TRUE};
-windows	Build	2026-12-11T04:24:13.8343901Z    ^[[1m^[[96m|^[[0m                                          ^[[1m^[[91m^^^^^[[0m ^[[1m^[[91mno `BOOL` in `Win32::Foundation`^[[0m
-windows	Build	2026-12-11T04:24:13.8344070Z 
-windows	Build	2026-12-11T04:24:17.0411615Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated constant `global_hotkey::hotkey::Modifiers::SUPER`: marked as legacy in the spec, use META instead^[[0m
-windows	Build	2026-12-11T04:24:17.0412324Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:403:21
-windows	Build	2026-12-11T04:24:17.0412553Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:24:17.0412871Z ^[[1m^[[96m403^[[0m ^[[1m^[[96m|^[[0m         (Modifiers::SUPER, Code::KeyG, "Win+G"),
-windows	Build	2026-12-11T04:24:17.0413226Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[93m^^^^^^[[0m
-windows	Build	2026-12-11T04:24:17.0413474Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:24:17.0413746Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(deprecated)]` on by default
-windows	Build	2026-12-11T04:24:17.0414019Z 
-windows	Build	2026-12-11T04:24:17.0414668Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated constant `global_hotkey::hotkey::Modifiers::SUPER`: marked as legacy in the spec, use META instead^[[0m
-windows	Build	2026-12-11T04:24:17.0415342Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:404:21
-windows	Build	2026-12-11T04:24:17.0415566Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:24:17.0415925Z ^[[1m^[[96m404^[[0m ^[[1m^[[96m|^[[0m         (Modifiers::SUPER | Modifiers::ALT, Code::KeyG, "Win+Alt+G"),
-windows	Build	2026-12-11T04:24:17.0416198Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[93m^^^^^^[[0m
-windows	Build	2026-12-11T04:24:17.0416320Z 
-windows	Build	2026-12-11T04:24:18.3093642Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-11T04:24:18.3093993Z     ^[[1m^[[96m--> ^[[0msrc\main.rs:72:17
-windows	Build	2026-12-11T04:24:18.3094155Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:24:18.3094341Z ^[[1m^[[96m  70^[[0m ^[[1m^[[96m|^[[0m             let _ = SetWindowPos(
-windows	Build	2026-12-11T04:24:18.3094664Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[96m------------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-11T04:24:18.3095164Z ^[[1m^[[96m  71^[[0m ^[[1m^[[96m|^[[0m                 hwnd,
-windows	Build	2026-12-11T04:24:18.3095380Z ^[[1m^[[96m  72^[[0m ^[[1m^[[96m|^[[0m                 HWND_TOPMOST,
-windows	Build	2026-12-11T04:24:18.3095677Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[91m^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `Option<HWND>`, found `HWND`^[[0m
-windows	Build	2026-12-11T04:24:18.3095892Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:24:18.3096293Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-11T04:24:18.3096553Z               found struct `HWND`
-windows	Build	2026-12-11T04:24:18.3096717Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-11T04:24:18.3097150Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2493:15
-windows	Build	2026-12-11T04:24:18.3097508Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:24:18.3097941Z ^[[1m^[[96m2493^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SetWindowPos(hwnd: super::super::Foundation::HWND, hwndinsertafter: Option<super::super::Foundation::HWND>, x: i32, ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-11T04:24:18.3098351Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-11T04:24:18.3100433Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-11T04:24:18.3100616Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T04:24:18.3100812Z ^[[1m^[[96m  72^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mSome(^[[0mHWND_TOPMOST^[[92m)^[[0m,
-windows	Build	2026-12-11T04:24:18.3101059Z      ^[[1m^[[96m|^[[0m                 ^[[92m+++++^[[0m            ^[[92m+^[[0m
-windows	Build	2026-12-11T04:24:18.3101184Z 
-windows	Build	2026-12-11T04:24:18.8765129Z ^[[1m^[[97mSome errors have detailed explanations: E0308, E0432.^[[0m
-windows	Build	2026-12-11T04:24:18.8765570Z ^[[1m^[[97mFor more information about an error, try `rustc --explain E0308`.^[[0m
-windows	Build	2026-12-11T04:24:18.9045686Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 2 warnings
-windows	Build	2026-12-11T04:24:18.9047239Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 2 previous errors; 2 warnings emitted
-windows	Build	2026-12-11T04:24:19.0000984Z ##[error]Process completed with exit code 1.
+﻿windows	Build	癤?026-12-11T04:29:56.6885612Z ##[group]Run cargo build --release --locked
+windows	Build	2026-12-11T04:29:56.6886247Z ^[[36;1mcargo build --release --locked^[[0m
+windows	Build	2026-12-11T04:29:56.7451319Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Build	2026-12-11T04:29:56.7451868Z env:
+windows	Build	2026-12-11T04:29:56.7452164Z   CARGO_TERM_COLOR: always
+windows	Build	2026-12-11T04:29:56.7452523Z   CARGO_INCREMENTAL: 0
+windows	Build	2026-12-11T04:29:56.7452886Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Build	2026-12-11T04:29:56.7453325Z   CACHE_ON_FAILURE: true
+windows	Build	2026-12-11T04:29:56.7453679Z ##[endgroup]
+windows	Build	2026-12-11T04:29:57.9700319Z ^[[1m^[[92m    Updating^[[0m crates.io index
+windows	Build	2026-12-11T04:30:01.3925142Z ^[[1m^[[92m Downloading^[[0m crates ...
+windows	Build	2026-12-11T04:30:07.5729313Z ^[[1m^[[92m  Downloaded^[[0m muda v0.22.2
+windows	Build	2026-12-11T04:30:07.6206717Z ^[[1m^[[92m  Downloaded^[[0m tray-icon v0.28.0
+windows	Build	2026-12-11T04:30:08.1643676Z ^[[1m^[[92m   Compiling^[[0m windows-sys v0.61.2
+windows	Build	2026-12-11T04:30:08.1659866Z ^[[1m^[[92m   Compiling^[[0m muda v0.22.2
+windows	Build	2026-12-11T04:30:08.1672625Z ^[[1m^[[92m   Compiling^[[0m tray-icon v0.28.0
+windows	Build	2026-12-11T04:30:16.5917858Z ^[[1m^[[92m   Compiling^[[0m egui-winit v0.38.0
+windows	Build	2026-12-11T04:30:19.8770415Z ^[[1m^[[92m   Compiling^[[0m eframe v0.38.0
+windows	Build	2026-12-11T04:30:24.2655553Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
+windows	Build	2026-12-11T04:30:24.6496205Z ^[[1m^[[91merror[E0425]^[[0m^[[1m^[[97m: cannot find type `Accelerator` in crate `muda`^[[0m
+windows	Build	2026-12-11T04:30:24.6497364Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:61:67
+windows	Build	2026-12-11T04:30:24.6498380Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:30:24.6505765Z ^[[1m^[[96m61^[[0m ^[[1m^[[96m|^[[0m     let open = MenuItem::with_id("open", "?닿린", true, None::<muda::Accelerator>);
+windows	Build	2026-12-11T04:30:24.6506891Z    ^[[1m^[[96m|^[[0m                                                                     ^[[1m^[[91m^^^^^^^^^^^^[[0m ^[[1m^[[91mnot found in `muda`^[[0m
+windows	Build	2026-12-11T04:30:24.6507428Z 
+windows	Build	2026-12-11T04:30:24.6507849Z ^[[1m^[[91merror[E0425]^[[0m^[[1m^[[97m: cannot find type `Accelerator` in crate `muda`^[[0m
+windows	Build	2026-12-11T04:30:24.6508574Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:62:67
+windows	Build	2026-12-11T04:30:24.6509000Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:30:24.6509775Z ^[[1m^[[96m62^[[0m ^[[1m^[[96m|^[[0m     let exit = MenuItem::with_id("exit", "醫낅즺", true, None::<muda::Accelerator>);
+windows	Build	2026-12-11T04:30:24.6510563Z    ^[[1m^[[96m|^[[0m                                                                     ^[[1m^[[91m^^^^^^^^^^^^[[0m ^[[1m^[[91mnot found in `muda`^[[0m
+windows	Build	2026-12-11T04:30:24.6510961Z 
+windows	Build	2026-12-11T04:30:24.7871339Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated constant `global_hotkey::hotkey::Modifiers::SUPER`: marked as legacy in the spec, use META instead^[[0m
+windows	Build	2026-12-11T04:30:24.7872979Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:490:21
+windows	Build	2026-12-11T04:30:24.7873496Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:30:24.7874202Z ^[[1m^[[96m490^[[0m ^[[1m^[[96m|^[[0m         (Modifiers::SUPER, Code::KeyG, "Win+G"),
+windows	Build	2026-12-11T04:30:24.7874970Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-11T04:30:24.7875509Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:30:24.7876462Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(deprecated)]` on by default
+windows	Build	2026-12-11T04:30:24.7876974Z 
+windows	Build	2026-12-11T04:30:24.7878081Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: use of deprecated associated constant `global_hotkey::hotkey::Modifiers::SUPER`: marked as legacy in the spec, use META instead^[[0m
+windows	Build	2026-12-11T04:30:24.7879346Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:491:21
+windows	Build	2026-12-11T04:30:24.7879824Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-11T04:30:24.7880610Z ^[[1m^[[96m491^[[0m ^[[1m^[[96m|^[[0m         (Modifiers::SUPER | Modifiers::ALT, Code::KeyG, "Win+Alt+G"),
+windows	Build	2026-12-11T04:30:24.7881469Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-11T04:30:24.7881837Z 
+windows	Build	2026-12-11T04:30:25.1246674Z ^[[1m^[[97mFor more information about this error, try `rustc --explain E0425`.^[[0m
+windows	Build	2026-12-11T04:30:25.1527512Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 2 warnings
+windows	Build	2026-12-11T04:30:25.1530195Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 2 previous errors; 2 warnings emitted
+windows	Build	2026-12-11T04:30:25.3137597Z ##[error]Process completed with exit code 1.
