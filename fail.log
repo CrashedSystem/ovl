@@ -1,0 +1,88 @@
+﻿windows	Build	癤?026-12-12T11:02:04.9592506Z ##[group]Run cargo build --release --locked
+windows	Build	2026-12-12T11:02:04.9592864Z ^[[36;1mcargo build --release --locked^[[0m
+windows	Build	2026-12-12T11:02:04.9646200Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Build	2026-12-12T11:02:04.9646891Z env:
+windows	Build	2026-12-12T11:02:04.9647058Z   CARGO_TERM_COLOR: always
+windows	Build	2026-12-12T11:02:04.9647244Z   CARGO_INCREMENTAL: 0
+windows	Build	2026-12-12T11:02:04.9647422Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Build	2026-12-12T11:02:04.9647632Z   CACHE_ON_FAILURE: true
+windows	Build	2026-12-12T11:02:04.9647801Z ##[endgroup]
+windows	Build	2026-12-12T11:02:09.8407427Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
+windows	Build	2026-12-12T11:02:13.0186506Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `MB_ICONWARNING`, `MB_OK`, and `MessageBoxW`^[[0m
+windows	Build	2026-12-12T11:02:13.0187202Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:14:45
+windows	Build	2026-12-12T11:02:13.0187494Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:13.0188087Z ^[[1m^[[96m14^[[0m ^[[1m^[[96m|^[[0m     DestroyIcon, DrawIconEx, GetClientRect, MessageBoxW, SetForegroundWindow, SetWindowPos,
+windows	Build	2026-12-12T11:02:13.0189126Z    ^[[1m^[[96m|^[[0m                                             ^[[1m^[[93m^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:02:13.0189853Z ^[[1m^[[96m15^[[0m ^[[1m^[[96m|^[[0m     ShowWindow, DI_NORMAL, HWND_TOPMOST, MB_ICONWARNING, MB_OK, SWP_NOACTIVATE, SWP_NOMOVE,
+windows	Build	2026-12-12T11:02:13.0190370Z    ^[[1m^[[96m|^[[0m                                          ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-12T11:02:13.0190664Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:13.0191322Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T11:02:13.0191590Z 
+windows	Build	2026-12-12T11:02:13.0191945Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `Entry` and `Preset`^[[0m
+windows	Build	2026-12-12T11:02:13.0192353Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:20:29
+windows	Build	2026-12-12T11:02:13.0192641Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:13.0214048Z ^[[1m^[[96m20^[[0m ^[[1m^[[96m|^[[0m use crate::launcher::{self, Entry, Preset};
+windows	Build	2026-12-12T11:02:13.0214725Z    ^[[1m^[[96m|^[[0m                             ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^[[0m
+windows	Build	2026-12-12T11:02:13.0215070Z 
+windows	Build	2026-12-12T11:02:13.0250086Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `Interface`^[[0m
+windows	Build	2026-12-12T11:02:13.0250615Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:184:34
+windows	Build	2026-12-12T11:02:13.0250991Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:13.0251527Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m     use windows::core::{HSTRING, Interface};
+windows	Build	2026-12-12T11:02:13.0252100Z     ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:02:13.0252394Z 
+windows	Build	2026-12-12T11:02:13.0293844Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `GetWindowRect`, `HTCAPTION`, `SW_HIDE`, `SW_SHOW`, and `SetTimer`^[[0m
+windows	Build	2026-12-12T11:02:13.0295194Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:22:51
+windows	Build	2026-12-12T11:02:13.0295428Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:13.0295851Z ^[[1m^[[96m22^[[0m ^[[1m^[[96m|^[[0m     GetCursorPos, GetMessageW, GetWindowLongPtrW, GetWindowRect, LoadIconW, PostMessageW,
+windows	Build	2026-12-12T11:02:13.0296351Z    ^[[1m^[[96m|^[[0m                                                   ^[[1m^[[93m^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:02:13.0296899Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m     PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
+windows	Build	2026-12-12T11:02:13.0297475Z    ^[[1m^[[96m|^[[0m                                                                         ^[[1m^[[93m^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:02:13.0297993Z ^[[1m^[[96m24^[[0m ^[[1m^[[96m|^[[0m     TrackPopupMenu, TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA,
+windows	Build	2026-12-12T11:02:13.0298645Z ^[[1m^[[96m25^[[0m ^[[1m^[[96m|^[[0m     HTCAPTION, HTCLIENT, IDC_ARROW, IDI_APPLICATION, LoadCursorW, MF_STRING, SW_HIDE, SW_SHOW, TPM_RETURNCMD,
+windows	Build	2026-12-12T11:02:13.0299255Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^[[0m                                                                ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m
+windows	Build	2026-12-12T11:02:13.0299509Z 
+windows	Build	2026-12-12T11:02:17.7499143Z ^[[1m^[[91merror[E0599]^[[0m^[[1m^[[97m: no method named `on_click` found for mutable reference `&mut App` in the current scope^[[0m
+windows	Build	2026-12-12T11:02:17.7502069Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:233:21
+windows	Build	2026-12-12T11:02:17.7502315Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:17.7502592Z ^[[1m^[[96m233^[[0m ^[[1m^[[96m|^[[0m                 app.on_click(x, y);
+windows	Build	2026-12-12T11:02:17.7503078Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^^^^[[0m ^[[1m^[[91mmethod not found in `&mut App`^[[0m
+windows	Build	2026-12-12T11:02:17.7503412Z 
+windows	Build	2026-12-12T11:02:17.9729406Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `flow`^[[0m
+windows	Build	2026-12-12T11:02:17.9729986Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:291:25
+windows	Build	2026-12-12T11:02:17.9730345Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:17.9730976Z ^[[1m^[[96m291^[[0m ^[[1m^[[96m|^[[0m             Hit::Switch(flow, id) => {
+windows	Build	2026-12-12T11:02:17.9731816Z     ^[[1m^[[96m|^[[0m                         ^[[1m^[[93m^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_flow`^[[0m
+windows	Build	2026-12-12T11:02:17.9732463Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:17.9733023Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T11:02:17.9733515Z 
+windows	Build	2026-12-12T11:02:18.1353093Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unnecessary `unsafe` block^[[0m
+windows	Build	2026-12-12T11:02:18.1353514Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:111:13
+windows	Build	2026-12-12T11:02:18.1353755Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:18.1353968Z ^[[1m^[[96m 64^[[0m ^[[1m^[[96m|^[[0m     unsafe {
+windows	Build	2026-12-12T11:02:18.1354376Z     ^[[1m^[[96m|^[[0m     ^[[1m^[[96m------^[[0m ^[[1m^[[96mbecause it's nested under this `unsafe` block^[[0m
+windows	Build	2026-12-12T11:02:18.1354725Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:02:18.1354956Z ^[[1m^[[96m111^[[0m ^[[1m^[[96m|^[[0m             unsafe {
+windows	Build	2026-12-12T11:02:18.1355325Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^[[0m ^[[1m^[[93munnecessary `unsafe` block^[[0m
+windows	Build	2026-12-12T11:02:18.1355606Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:18.1355933Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T11:02:18.1356188Z 
+windows	Build	2026-12-12T11:02:18.1744161Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: variable does not need to be mutable^[[0m
+windows	Build	2026-12-12T11:02:18.1744575Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:122:13
+windows	Build	2026-12-12T11:02:18.1744808Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:18.1745063Z ^[[1m^[[96m122^[[0m ^[[1m^[[96m|^[[0m         let mut first = true;
+windows	Build	2026-12-12T11:02:18.1745390Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m----^[[0m^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-12T11:02:18.1745740Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:18.1746569Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96mhelp: remove this `mut`^[[0m
+windows	Build	2026-12-12T11:02:18.1747015Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:18.1747542Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T11:02:18.1748169Z 
+windows	Build	2026-12-12T11:02:18.1748405Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `first`^[[0m
+windows	Build	2026-12-12T11:02:18.1748809Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:122:13
+windows	Build	2026-12-12T11:02:18.1749111Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:02:18.1749460Z ^[[1m^[[96m122^[[0m ^[[1m^[[96m|^[[0m         let mut first = true;
+windows	Build	2026-12-12T11:02:18.1750115Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_first`^[[0m
+windows	Build	2026-12-12T11:02:18.1750561Z 
+windows	Build	2026-12-12T11:02:18.5259508Z ^[[1m^[[97mFor more information about this error, try `rustc --explain E0599`.^[[0m
+windows	Build	2026-12-12T11:02:18.5452672Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 8 warnings
+windows	Build	2026-12-12T11:02:18.5455492Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 1 previous error; 8 warnings emitted
+windows	Build	2026-12-12T11:02:18.6344518Z ##[error]Process completed with exit code 1.
