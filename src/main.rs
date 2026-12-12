@@ -22,7 +22,7 @@ fn main() -> eframe::Result {
 
     let options = eframe::NativeOptions {
         viewport: egui::ViewportBuilder::default()
-            .with_transparent(true)
+            .with_transparent(false)
             .with_decorations(false)
             .with_always_on_top()
             .with_taskbar(false)

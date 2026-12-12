@@ -10,34 +10,34 @@ pub const W: f32 = 340.0;
 pub const H_HUD: f32 = 34.0;
 
 pub fn accent() -> Color32 {
-    Color32::from_rgb(94, 234, 212)
+    Color32::from_rgb(0, 0, 128)
 }
 pub fn text() -> Color32 {
-    Color32::from_rgb(232, 234, 238)
+    Color32::from_rgb(0, 0, 0)
 }
 pub fn dim() -> Color32 {
-    Color32::from_rgb(148, 156, 168)
+    Color32::from_rgb(64, 64, 64)
 }
 pub fn faint() -> Color32 {
-    Color32::from_rgb(108, 116, 128)
+    Color32::from_rgb(96, 96, 96)
 }
 pub fn stroke_color() -> Color32 {
-    Color32::from_rgba_unmultiplied(255, 255, 255, 22)
+    Color32::from_rgb(64, 64, 64)
 }
 pub fn track() -> Color32 {
-    Color32::from_rgba_unmultiplied(255, 255, 255, 20)
+    Color32::from_rgb(168, 168, 168)
 }
 pub fn danger() -> Color32 {
-    Color32::from_rgb(248, 113, 113)
+    Color32::from_rgb(128, 0, 0)
 }
 pub fn surface_card() -> Color32 {
-    Color32::from_rgba_unmultiplied(14, 16, 21, 242)
+    Color32::from_rgb(192, 192, 192)
 }
 pub fn selected_bg() -> Color32 {
-    Color32::from_rgba_unmultiplied(94, 234, 212, 24)
+    Color32::from_rgb(0, 0, 128)
 }
 pub fn hover_bg() -> Color32 {
-    Color32::from_rgba_unmultiplied(255, 255, 255, 12)
+    Color32::from_rgb(208, 208, 208)
 }
 
 pub const ICON_CLOSE: &str = "\u{F36A}";
@@ -237,7 +237,7 @@ fn icon_picker(
                         egui::Button::new(icon(glyph, 15.0, if selected { accent() } else { dim() }))
                             .min_size(Vec2::splat(26.0))
                             .frame(selected)
-                            .corner_radius(CornerRadius::same(6));
+                            .corner_radius(CornerRadius::ZERO);
                     if selected {
                         button = button.fill(selected_bg());
                     }
@@ -409,8 +409,8 @@ fn section(ui: &mut egui::Ui, title: &str) -> egui::Response {
             ui.allocate_exact_size(Vec2::new(remaining.max(0.0), 1.0), egui::Sense::hover());
         ui.painter().rect_filled(
             rect,
-            CornerRadius::same(1),
-            Color32::from_rgba_unmultiplied(255, 255, 255, 12),
+            CornerRadius::ZERO,
+            Color32::from_rgb(128, 128, 128),
         );
         response
     })
@@ -432,7 +432,7 @@ fn hideable_row(ui: &mut egui::Ui, name: &str, selected: bool) -> (bool, bool) {
     };
     if background != Color32::TRANSPARENT {
         ui.painter()
-            .rect_filled(rect, CornerRadius::same(7), background);
+            .rect_filled(rect, CornerRadius::ZERO, background);
     }
     if selected {
         let bar = egui::Rect::from_min_size(
@@ -440,14 +440,14 @@ fn hideable_row(ui: &mut egui::Ui, name: &str, selected: bool) -> (bool, bool) {
             Vec2::new(2.5, 12.0),
         );
         ui.painter()
-            .rect_filled(bar, CornerRadius::same(2), accent());
+            .rect_filled(bar, CornerRadius::ZERO, accent());
     }
     ui.painter().text(
         rect.left_center() + Vec2::new(10.0, 0.0),
         Align2::LEFT_CENTER,
         short(name, 26),
         FontId::proportional(11.5),
-        if selected { accent() } else { text() },
+        if selected { Color32::WHITE } else { text() },
     );
     if selected {
         ui.painter().text(
@@ -455,7 +455,7 @@ fn hideable_row(ui: &mut egui::Ui, name: &str, selected: bool) -> (bool, bool) {
             Align2::RIGHT_CENTER,
             "기본",
             FontId::proportional(9.0),
-            accent(),
+            Color32::WHITE,
         );
     }
     let eye_color = if response.hovered() { dim() } else { faint() };
@@ -524,7 +524,7 @@ fn device_row(ui: &mut egui::Ui, name: &str, selected: bool, width: f32) -> bool
     };
     if background != Color32::TRANSPARENT {
         ui.painter()
-            .rect_filled(rect, CornerRadius::same(7), background);
+            .rect_filled(rect, CornerRadius::ZERO, background);
     }
     if selected {
         let bar = egui::Rect::from_min_size(
@@ -532,14 +532,14 @@ fn device_row(ui: &mut egui::Ui, name: &str, selected: bool, width: f32) -> bool
             Vec2::new(2.5, 12.0),
         );
         ui.painter()
-            .rect_filled(bar, CornerRadius::same(2), accent());
+            .rect_filled(bar, CornerRadius::ZERO, accent());
     }
     ui.painter().text(
         rect.left_center() + Vec2::new(10.0, 0.0),
         Align2::LEFT_CENTER,
         short(name, 28),
         FontId::proportional(11.5),
-        if selected { accent() } else { text() },
+        if selected { Color32::WHITE } else { text() },
     );
     if selected {
         ui.painter().text(
@@ -547,7 +547,7 @@ fn device_row(ui: &mut egui::Ui, name: &str, selected: bool, width: f32) -> bool
             Align2::RIGHT_CENTER,
             "기본",
             FontId::proportional(9.0),
-            accent(),
+            Color32::WHITE,
         );
     }
     response.clicked()
@@ -561,13 +561,13 @@ fn meter_text(ui: &mut egui::Ui, label: &str, shown: String, value: Option<f32>)
         });
     });
     let (rect, _) = ui.allocate_exact_size(Vec2::new(ui.available_width(), 4.0), egui::Sense::hover());
-    ui.painter().rect_filled(rect, CornerRadius::same(2), track());
+    ui.painter().rect_filled(rect, CornerRadius::ZERO, track());
     if let Some(value) = value {
         let width = rect.width() * (value / 100.0).clamp(0.0, 1.0);
         if width > 1.0 {
             let filled = egui::Rect::from_min_size(rect.min, Vec2::new(width, rect.height()));
             ui.painter()
-                .rect_filled(filled, CornerRadius::same(2), accent());
+                .rect_filled(filled, CornerRadius::ZERO, accent());
         }
     }
 }
@@ -593,15 +593,15 @@ fn preset_tile(ui: &mut egui::Ui, preset: &Preset, size: f32) -> bool {
     let background = if response.hovered() {
         hover_bg()
     } else {
-        Color32::from_rgba_unmultiplied(255, 255, 255, 10)
+        Color32::from_rgb(200, 200, 200)
     };
     ui.painter()
-        .rect_filled(rect, CornerRadius::same(12), background);
+        .rect_filled(rect, CornerRadius::ZERO, background);
     if response.hovered() {
         ui.painter().rect_stroke(
             rect,
-            CornerRadius::same(12),
-            Stroke::new(1.0, Color32::from_rgba_unmultiplied(94, 234, 212, 90)),
+            CornerRadius::ZERO,
+            Stroke::new(1.0, Color32::from_rgb(0, 0, 128)),
             egui::StrokeKind::Inside,
         );
     }
@@ -647,15 +647,15 @@ fn launcher_tile(ui: &mut egui::Ui, entry: &Entry, size: f32) -> bool {
     let background = if response.hovered() {
         hover_bg()
     } else {
-        Color32::from_rgba_unmultiplied(255, 255, 255, 10)
+        Color32::from_rgb(200, 200, 200)
     };
     ui.painter()
-        .rect_filled(rect, CornerRadius::same(12), background);
+        .rect_filled(rect, CornerRadius::ZERO, background);
     if response.hovered() {
         ui.painter().rect_stroke(
             rect,
-            CornerRadius::same(12),
-            Stroke::new(1.0, Color32::from_rgba_unmultiplied(94, 234, 212, 90)),
+            CornerRadius::ZERO,
+            Stroke::new(1.0, Color32::from_rgb(0, 0, 128)),
             egui::StrokeKind::Inside,
         );
     }
@@ -694,13 +694,13 @@ fn add_tile(ui: &mut egui::Ui, size: f32, label: &str) -> bool {
         ui.allocate_exact_size(Vec2::splat(size), egui::Sense::click());
     ui.painter().rect_filled(
         rect,
-        CornerRadius::same(12),
-        Color32::from_rgba_unmultiplied(255, 255, 255, 5),
+        CornerRadius::ZERO,
+        Color32::from_rgb(200, 200, 200),
     );
     ui.painter().rect_stroke(
         rect,
-        CornerRadius::same(12),
-        Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, 28)),
+        CornerRadius::ZERO,
+        Stroke::new(1.0, Color32::from_rgb(128, 128, 128)),
         egui::StrokeKind::Inside,
     );
     ui.painter().text(
@@ -744,10 +744,10 @@ fn launcher_row(
     let background = if response.hovered() {
         hover_bg()
     } else {
-        Color32::from_rgba_unmultiplied(255, 255, 255, 8)
+        Color32::from_rgb(128, 128, 128)
     };
     ui.painter()
-        .rect_filled(rect, CornerRadius::same(8), background);
+        .rect_filled(rect, CornerRadius::ZERO, background);
 
     let icon_center = rect.left_center() + Vec2::new(16.0, 0.0);
     if !paint_icon_image(ui, icon_center, 18.0, &entry.icon) {
@@ -817,13 +817,13 @@ fn add_row(ui: &mut egui::Ui, label: &str) -> bool {
         ui.allocate_exact_size(Vec2::new(ui.available_width(), 30.0), egui::Sense::click());
     ui.painter().rect_filled(
         rect,
-        CornerRadius::same(8),
+        CornerRadius::ZERO,
         Color32::from_rgba_unmultiplied(255, 255, 255, 4),
     );
     ui.painter().rect_stroke(
         rect,
-        CornerRadius::same(8),
-        Stroke::new(1.0, Color32::from_rgba_unmultiplied(255, 255, 255, 28)),
+        CornerRadius::ZERO,
+        Stroke::new(1.0, Color32::from_rgb(128, 128, 128)),
         egui::StrokeKind::Inside,
     );
     ui.painter().text(
@@ -961,8 +961,8 @@ pub fn card(
                 if ui
                     .add(
                         egui::Button::new(RichText::new(label).size(9.5).color(text()))
-                            .fill(Color32::from_rgba_unmultiplied(255, 255, 255, 14))
-                            .corner_radius(CornerRadius::same(6)),
+                            .fill(Color32::from_rgb(160, 160, 160))
+                            .corner_radius(CornerRadius::ZERO),
                     )
                     .clicked()
                 {

@@ -271,25 +271,21 @@ impl Overlay {
             self.set_visible(!self.visible, ctx);
         }
 
-        let mut refresh = false;
         if now.duration_since(self.last_poll) >= Duration::from_secs(1) {
             self.last_poll = now;
             self.cpu_pct = self.cpu.percent();
-            refresh = true;
         }
 
-        if now.duration_since(self.last_gpu) >= Duration::from_secs(2) {
+        let gpu_interval = if self.visible { 3 } else { 10 };
+        if now.duration_since(self.last_gpu) >= Duration::from_secs(gpu_interval) {
             self.last_gpu = now;
             self.gpu_pct = self.gpu.percent();
             self.ram = crate::perf::memory();
         }
 
-        if now.duration_since(self.last_audio) >= Duration::from_secs(5) {
+        let audio_interval = if self.visible { 5 } else { 30 };
+        if now.duration_since(self.last_audio) >= Duration::from_secs(audio_interval) {
             self.last_audio = now;
-            refresh = true;
-        }
-
-        if refresh {
             self.refresh_audio();
         }
 
@@ -669,7 +665,7 @@ impl eframe::App for Overlay {
             crate::log_line("logic first");
         }
         self.poll(ctx);
-        ctx.request_repaint_after(Duration::from_millis(if self.visible { 16 } else { 50 }));
+        ctx.request_repaint_after(Duration::from_millis(if self.visible { 100 } else { 200 }));
     }
 
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
@@ -691,26 +687,32 @@ fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
 
 fn install_fonts(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
-    fonts.font_data.insert(
-        "pretendard".to_owned(),
-        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-            "../assets/Pretendard-Regular.ttf"
-        ))),
-    );
+    for path in [
+        r"C:\Windows\Fonts\malgun.ttf",
+        r"C:\Windows\Fonts\segoeui.ttf",
+    ] {
+        let Ok(bytes) = std::fs::read(path) else {
+            continue;
+        };
+        fonts.font_data.insert(
+            "system".to_owned(),
+            std::sync::Arc::new(egui::FontData::from_owned(bytes)),
+        );
+        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+            fonts
+                .families
+                .entry(family)
+                .or_default()
+                .insert(0, "system".to_owned());
+        }
+        break;
+    }
     fonts.font_data.insert(
         "fluent".to_owned(),
         std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
             "../assets/FluentSystemIcons-Regular.ttf"
         ))),
     );
-
-    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-        fonts
-            .families
-            .entry(family)
-            .or_default()
-            .insert(0, "pretendard".to_owned());
-    }
     fonts.families.insert(
         egui::FontFamily::Name("icons".into()),
         vec!["fluent".to_owned()],
@@ -720,9 +722,10 @@ fn install_fonts(ctx: &egui::Context) {
 
 fn install_style(ctx: &egui::Context) {
     ctx.all_styles_mut(|style| {
-        style.visuals.panel_fill = egui::Color32::TRANSPARENT;
-        style.visuals.window_fill = egui::Color32::TRANSPARENT;
-        style.spacing.item_spacing = egui::vec2(6.0, 5.0);
-        style.spacing.button_padding = egui::vec2(7.0, 3.0);
+        style.visuals = egui::Visuals::light();
+        style.visuals.panel_fill = crate::ui::surface_card();
+        style.visuals.window_fill = crate::ui::surface_card();
+        style.spacing.item_spacing = egui::vec2(6.0, 4.0);
+        style.spacing.button_padding = egui::vec2(6.0, 2.0);
     });
 }

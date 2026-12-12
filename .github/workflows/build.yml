@@ -45,8 +45,22 @@ jobs:
           path: dist/ovl-x64.zip
           if-no-files-found: error
 
+      - name: Installer
+        shell: pwsh
+        run: |
+          choco install nsis -y --no-progress
+          & "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer\ovl.nsi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ovl-setup
+          path: dist/ovl-setup.exe
+          if-no-files-found: error
+
       - name: Release
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v3.0.5
         with:
-          files: dist/ovl-x64.zip
+          files: |
+            dist/ovl-x64.zip
+            dist/ovl-setup.exe
