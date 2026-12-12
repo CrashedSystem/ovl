@@ -12,6 +12,7 @@ use std::sync::atomic::Ordering;
 use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::Graphics::Gdi::HDC;
 use windows::Win32::System::Threading::CreateMutexW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows::Win32::UI::Shell::{
@@ -35,6 +36,8 @@ const ID_TRAY_OPEN: usize = 9001;
 const ID_TRAY_EXIT: usize = 9002;
 const TIMER_ID: usize = 1;
 const WM_TICK: u32 = WM_APP + 5;
+const WM_TEST_CLICK: u32 = WM_APP + 7;
+const WM_PRINTCLIENT: u32 = 0x0318;
 
 static mut WIDE_TMP: [u16; 1024] = [0; 1024];
 
@@ -261,6 +264,21 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_NCHITTEST => LRESULT(HTCLIENT as isize),
+        WM_PRINTCLIENT => {
+            if let Some(app) = app {
+                app.render(HDC(wparam.0 as *mut core::ffi::c_void));
+            }
+            LRESULT(0)
+        }
+        WM_TEST_CLICK => {
+            if let Some(app) = app {
+                let x = (lparam.0 & 0xFFFF) as i16 as i32;
+                let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
+                app.begin_press(x, y);
+                app.end_press(x, y);
+            }
+            LRESULT(0)
+        }
         WM_SETCURSOR => {
             let _ = windows::Win32::UI::WindowsAndMessaging::SetCursor(Some(
                 LoadCursorW(None, IDC_ARROW).unwrap_or_default(),

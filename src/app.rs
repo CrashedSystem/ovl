@@ -432,6 +432,13 @@ impl App {
         unsafe {
             let mut ps = PAINTSTRUCT::default();
             let hdc = BeginPaint(self.hwnd, &mut ps);
+            self.render(hdc);
+            EndPaint(self.hwnd, &mut ps);
+        }
+    }
+
+    pub fn render(&mut self, hdc: HDC) {
+        unsafe {
             let mut client = RECT::default();
             GetClientRect(self.hwnd, &mut client);
             let width = client.right;
@@ -463,7 +470,6 @@ impl App {
             SelectObject(mem, old);
             DeleteObject(HGDIOBJ(bmp.0));
             DeleteDC(mem);
-            EndPaint(self.hwnd, &mut ps);
 
             if self.content_height != y.max(60) {
                 self.content_height = y.max(60);
