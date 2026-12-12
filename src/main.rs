@@ -102,7 +102,8 @@ fn main() {
         hook::install();
         log_line("start");
 
-        SetTimer(Some(hwnd), TIMER_ID, 250, None);
+        let timer = SetTimer(Some(hwnd), TIMER_ID, 250, None);
+        log_line(&format!("timer={timer} ptr={ptr:p}"));
 
         let mut message = MSG::default();
         while GetMessageW(&mut message, None, 0, 0).as_bool() {
@@ -154,6 +155,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_ERASEBKGND => LRESULT(1),
         WM_TIMER => {
+            log_line("wm_timer");
             if let Some(app) = app {
                 if hook::PRESSED.load(Ordering::SeqCst) {
                     log_line("timer sees press");
