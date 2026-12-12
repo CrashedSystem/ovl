@@ -238,9 +238,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_NCHITTEST => LRESULT(HTCLIENT as isize),
         WM_SETCURSOR => {
-            let _ = windows::Win32::UI::WindowsAndMessaging::SetCursor(
+            let _ = windows::Win32::UI::WindowsAndMessaging::SetCursor(Some(
                 windows::Win32::UI::WindowsAndMessaging::LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
-            );
+            ));
             LRESULT(1)
         }
         hook::WM_MOUSE_EVENT => {
