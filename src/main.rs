@@ -33,6 +33,7 @@ pub const WM_TRAY: u32 = WM_APP + 1;
 const ID_TRAY_OPEN: usize = 9001;
 const ID_TRAY_EXIT: usize = 9002;
 const TIMER_ID: usize = 1;
+const WM_TICK: u32 = WM_APP + 5;
 
 static mut WIDE_TMP: [u16; 1024] = [0; 1024];
 
@@ -102,8 +103,18 @@ fn main() {
         hook::install();
         log_line("start");
 
-        let timer = SetTimer(Some(hwnd), TIMER_ID, 250, None);
-        log_line(&format!("timer={timer} ptr={ptr:p}"));
+        let tick_hwnd = hwnd.0 as isize;
+        std::thread::spawn(move || loop {
+            std::thread::sleep(std::time::Duration::from_millis(250));
+            unsafe {
+                let _ = PostMessageW(
+                    Some(HWND(tick_hwnd as *mut core::ffi::c_void)),
+                    WM_TICK,
+                    WPARAM(0),
+                    LPARAM(0),
+                );
+            }
+        });
 
         let mut message = MSG::default();
         let mut first = true;
@@ -164,7 +175,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_ERASEBKGND => LRESULT(1),
-        WM_TIMER => {
+        WM_TIMER | WM_TICK => {
             log_line("wm_timer");
             if let Some(app) = app {
                 if hook::PRESSED.load(Ordering::SeqCst) {
