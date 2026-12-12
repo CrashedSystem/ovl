@@ -1,4 +1,4 @@
-#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+﻿#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod app;
 mod audio;
@@ -64,6 +64,7 @@ pub fn log_line(message: &str) {
 }
 
 fn main() {
+    let test_mode = std::env::args().any(|a| a == "--test");
     unsafe {
         let _ = CreateMutexW(None, true, w!("Local\\ovl_single_instance"));
         if windows::Win32::Foundation::GetLastError()
@@ -104,9 +105,19 @@ fn main() {
         let ptr = &mut *state as *mut App;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, ptr as isize);
 
-        create_tray(hwnd);
-        hook::install();
-        log_line("BUILDMARK-3");
+        if test_mode {
+            state.visible = true;
+            app::VISIBLE.store(true, Ordering::SeqCst);
+            let app = &mut *ptr;
+            let dc = GetDC(Some(hwnd));
+            app.render(dc);
+            let _ = ReleaseDC(Some(hwnd), dc);
+            log_line("test mode");
+        } else {
+            create_tray(hwnd);
+            hook::install();
+        }
+        log_line("BUILDMARK-4");
 
         let tick_hwnd = hwnd.0 as isize;
         std::thread::spawn(move || loop {
@@ -325,8 +336,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
 
 unsafe fn show_tray_menu(hwnd: HWND) {
     let Ok(menu) = CreatePopupMenu() else { return };
-    let _ = AppendMenuW(menu, MF_STRING, ID_TRAY_OPEN, w!("열기"));
-    let _ = AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, w!("종료"));
+    let _ = AppendMenuW(menu, MF_STRING, ID_TRAY_OPEN, w!("?닿린"));
+    let _ = AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, w!("醫낅즺"));
     let mut point = POINT { x: 0, y: 0 };
     let _ = GetCursorPos(&mut point);
     let _ = SetForegroundWindow(hwnd);
@@ -345,4 +356,5 @@ unsafe fn show_tray_menu(hwnd: HWND) {
     }
     let _ = DestroyMenu(menu);
 }
+
 
