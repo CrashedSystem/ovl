@@ -101,7 +101,7 @@ fn main() {
 
         create_tray(hwnd);
         hook::install();
-        log_line("BUILDMARK-2");
+        log_line("BUILDMARK-3");
 
         let tick_hwnd = hwnd.0 as isize;
         std::thread::spawn(move || loop {

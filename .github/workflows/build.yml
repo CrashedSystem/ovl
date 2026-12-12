@@ -39,7 +39,16 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
-          Copy-Item target\release\ovl.exe dist\ovl.exe
+          $exe = Get-ChildItem target -Recurse -Filter ovl.exe |
+            Where-Object { $_.FullName -match 'release' } |
+            Sort-Object LastWriteTime -Descending |
+            Select-Object -First 1
+          if (-not $exe) { throw "ovl.exe not found under target" }
+          Write-Host "using $($exe.FullName) $($exe.Length) bytes $($exe.LastWriteTime)"
+          Copy-Item $exe.FullName dist\ovl.exe -Force
+          $bytes = [System.IO.File]::ReadAllBytes("dist\ovl.exe")
+          $text = [System.Text.Encoding]::ASCII.GetString($bytes)
+          if (-not $text.Contains("BUILDMARK-3")) { throw "stale binary: build marker missing" }
           Compress-Archive dist\ovl.exe dist\ovl-x64.zip -Force
 
       - uses: actions/upload-artifact@v7
