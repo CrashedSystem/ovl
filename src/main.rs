@@ -124,6 +124,9 @@ fn main() {
                 first = false;
                 log_line(&format!("getmessage first={}", result.0));
             }
+            if message.message != WM_TICK || message.time % 8 == 0 {
+                log_line(&format!("msg {}", message.message));
+            }
             if !result.as_bool() {
                 log_line(&format!("loop end {}", result.0));
                 break;
