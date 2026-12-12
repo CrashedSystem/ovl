@@ -120,13 +120,7 @@ fn main() {
         let mut first = true;
         loop {
             let result = GetMessageW(&mut message, None, 0, 0);
-            if first {
-                first = false;
-                log_line(&format!("getmessage first={}", result.0));
-            }
-            if message.message != WM_TICK || message.time % 8 == 0 {
-                log_line(&format!("msg {}", message.message));
-            }
+
             if !result.as_bool() {
                 log_line(&format!("loop end {}", result.0));
                 break;
@@ -188,11 +182,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_ERASEBKGND => LRESULT(1),
         WM_TIMER | WM_TICK => {
-            log_line("wm_timer");
             if let Some(app) = app {
-                if hook::PRESSED.load(Ordering::SeqCst) {
-                    log_line("timer sees press");
-                }
                 app.poll();
                 if hook::PRESSED.swap(false, Ordering::SeqCst) {
                     app.toggle();

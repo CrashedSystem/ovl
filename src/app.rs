@@ -295,9 +295,9 @@ impl App {
             }
             Hit::ToggleHidden => self.show_hidden = !self.show_hidden,
             Hit::AddEntry => self.entry_dialog(None),
-            Hit::EditEntries => self.entry_dialog(Some(usize::MAX)),
+            Hit::EditEntries => crate::dialogs::show_entry_list(self),
             Hit::AddPreset => self.preset_dialog(None),
-            Hit::EditPresets => self.preset_dialog(Some(usize::MAX)),
+            Hit::EditPresets => crate::dialogs::show_preset_list(self),
             Hit::ToggleDrag => {}
         }
         unsafe {
@@ -756,6 +756,10 @@ fn draw_icon(hdc: HDC, path: &str, x: i32, y: i32, size: i32) {
             let _ = DestroyIcon(icon);
         }
     }
+}
+
+pub fn refresh(app: &mut App) {
+    app.refresh_audio();
 }
 
 pub fn truncate(value: &str, limit: usize) -> String {

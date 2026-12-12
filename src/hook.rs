@@ -28,7 +28,6 @@ unsafe extern "system" fn callback(code: i32, wparam: WPARAM, lparam: LPARAM) ->
                     if now.saturating_sub(LAST_TRIGGER.load(Ordering::Relaxed)) > 250 {
                         LAST_TRIGGER.store(now, Ordering::Relaxed);
                         PRESSED.store(true, Ordering::SeqCst);
-                        crate::log_line("hook key");
                     }
                     // Swallow the key so the shell's Game Bar hotkey never sees it.
                     return LRESULT(1);
