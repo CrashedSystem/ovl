@@ -103,7 +103,6 @@ fn main() {
 
         create_tray(hwnd);
         hook::install();
-        hook::install_mouse(hwnd);
         log_line("BUILDMARK-3");
 
         let tick_hwnd = hwnd.0 as isize;
@@ -130,16 +129,7 @@ fn main() {
                 log_line(&format!("loop end {}", result.0));
                 break;
             }
-            if message.message == WM_TICK {
-                let app = &mut *(ptr as *mut App);
-                app.poll();
-                if hook::PRESSED.swap(false, Ordering::SeqCst) {
-                    app.toggle();
-                }
-                app.on_timer();
 
-                continue;
-            }
             let dialog = dialogs::active();
             if !dialog.is_invalid() && IsDialogMessageW(dialog, &message).as_bool() {
                 continue;
@@ -198,6 +188,29 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     app.toggle();
                 }
                 app.on_timer();
+                if app.visible {
+                    let down = (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0;
+                    let mut point = POINT { x: 0, y: 0 };
+                    if GetCursorPos(&mut point).is_ok() {
+                        let mut client = point;
+                        if windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut client).as_bool()
+                            && client.x >= 0
+                            && client.y >= 0
+                            && client.x < app::WIDTH_PUB
+                            && client.y < app.content_height
+                        {
+                            if down && !app.mouse_down {
+                                app.begin_press(client.x, client.y);
+                            } else if down && app.mouse_down {
+                                app.mouse_move(client.x, client.y);
+                            }
+                        }
+                    }
+                    if !down && app.mouse_down {
+                        app.end_press(-1, -1);
+                    }
+                    app.mouse_down = down;
+                }
             }
             LRESULT(0)
         }
