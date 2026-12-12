@@ -90,6 +90,7 @@ pub struct App {
     br_black: windows::Win32::Graphics::Gdi::HBRUSH,
     br_track: windows::Win32::Graphics::Gdi::HBRUSH,
     pub content_height: i32,
+    client_width: i32,
     last_paint: Instant,
     vol_render_rect: Option<RECT>,
     vol_capture_rect: Option<RECT>,
@@ -146,6 +147,7 @@ impl App {
                 br_black: CreateSolidBrush(COLORREF(BLACK)),
                 br_track: CreateSolidBrush(COLORREF(0xA0A0A0)),
                 content_height: 200,
+                client_width: 460,
                 last_paint: Instant::now(),
                 vol_render_rect: None,
                 vol_capture_rect: None,
@@ -433,6 +435,7 @@ impl App {
             let mut client = RECT::default();
             GetClientRect(self.hwnd, &mut client);
             let width = client.right;
+            self.client_width = width;
             let height = client.bottom;
 
             let mem = CreateCompatibleDC(Some(hdc));
@@ -480,9 +483,30 @@ impl App {
         unsafe {
             SelectObject(hdc, HGDIOBJ(if bold { self.font_bold.0 } else { self.font.0 }));
             SetTextColor(hdc, COLORREF(color));
-            let mut wide = crate::to_wide(value);
-            let mut rect = RECT { left: x, top: y, right: x + 600, bottom: y + 16 };
+            let text = self.fit_text(hdc, value, self.client_width - x - 8);
+            let mut wide = crate::to_wide(&text);
+            let mut rect = RECT { left: x, top: y, right: self.client_width - 4, bottom: y + 16 };
             DrawTextW(hdc, &mut wide, &mut rect as *mut _, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+        }
+    }
+
+    fn fit_text(&self, hdc: HDC, value: &str, max: i32) -> String {
+        if max <= 10 {
+            return String::new();
+        }
+        let mut chars: Vec<char> = value.chars().collect();
+        loop {
+            let candidate: String = chars.iter().collect();
+            let text = crate::to_wide(&candidate);
+            let mut size = windows::Win32::Foundation::SIZE::default();
+            unsafe {
+                SelectObject(hdc, HGDIOBJ(self.font.0));
+                let _ = windows::Win32::Graphics::Gdi::GetTextExtentPoint32W(hdc, &text[..text.len() - 1], &mut size);
+            }
+            if size.cx <= max || chars.len() <= 1 {
+                return candidate;
+            }
+            chars.pop();
         }
     }
 
