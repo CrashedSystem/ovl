@@ -107,7 +107,8 @@ fn main() {
 
         let tick_hwnd = hwnd.0 as isize;
         std::thread::spawn(move || loop {
-            std::thread::sleep(std::time::Duration::from_millis(10));
+            let delay = if app::VISIBLE.load(Ordering::Relaxed) { 10 } else { 150 };
+            std::thread::sleep(std::time::Duration::from_millis(delay));
             unsafe {
                 let _ = PostMessageW(
                     Some(HWND(tick_hwnd as *mut core::ffi::c_void)),
@@ -135,7 +136,11 @@ fn main() {
                     app.toggle();
                 }
                 app.on_timer();
-                // WM_LBUTTONDOWN is unreliable in this window, so poll the button at 10ms.
+                // WM_LBUTTONDOWN is unreliable in this window, so poll the button while visible.
+                if !app.visible {
+                    last_down = false;
+                    continue;
+                }
                 let down = (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0;
                 let mut point = POINT { x: 0, y: 0 };
                 if GetCursorPos(&mut point).is_ok() {

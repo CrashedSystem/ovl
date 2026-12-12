@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
 use windows::core::{w, PCWSTR};
@@ -31,6 +32,7 @@ const NAVY: u32 = 0x800000;
 const GRAY: u32 = 0x808080;
 
 pub const WIDTH_PUB: i32 = 460;
+pub static VISIBLE: AtomicBool = AtomicBool::new(false);
 const WIDTH: i32 = WIDTH_PUB;
 const ROW: i32 = 18;
 
@@ -218,6 +220,7 @@ impl App {
 
     pub fn toggle(&mut self) {
         self.visible = !self.visible;
+        VISIBLE.store(self.visible, Ordering::Relaxed);
         unsafe {
             if self.visible {
                 let h = self.content_height;
