@@ -106,7 +106,17 @@ fn main() {
         log_line(&format!("timer={timer} ptr={ptr:p}"));
 
         let mut message = MSG::default();
-        while GetMessageW(&mut message, None, 0, 0).as_bool() {
+        let mut first = true;
+        loop {
+            let result = GetMessageW(&mut message, None, 0, 0);
+            if first {
+                first = false;
+                log_line(&format!("getmessage first={}", result.0));
+            }
+            if !result.as_bool() {
+                log_line(&format!("loop end {}", result.0));
+                break;
+            }
             TranslateMessage(&message);
             DispatchMessageW(&message);
         }
