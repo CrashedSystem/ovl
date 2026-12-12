@@ -1,39 +1,39 @@
-﻿windows	Installer	癤?026-12-12T09:25:45.4905014Z ##[group]Run choco install nsis -y --no-progress
-windows	Installer	2026-12-12T09:25:45.4905504Z ^[[36;1mchoco install nsis -y --no-progress^[[0m
-windows	Installer	2026-12-12T09:25:45.4905926Z ^[[36;1m& "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer\ovl.nsi^[[0m
-windows	Installer	2026-12-12T09:25:45.4973895Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
-windows	Installer	2026-12-12T09:25:45.4974257Z env:
-windows	Installer	2026-12-12T09:25:45.4974443Z   CARGO_TERM_COLOR: always
-windows	Installer	2026-12-12T09:25:45.4974675Z   CARGO_INCREMENTAL: 0
-windows	Installer	2026-12-12T09:25:45.4974901Z   CARGO_HOME: C:\Users\runneradmin\.cargo
-windows	Installer	2026-12-12T09:25:45.4975174Z   CACHE_ON_FAILURE: true
-windows	Installer	2026-12-12T09:25:45.4975404Z ##[endgroup]
-windows	Installer	2026-12-12T09:25:48.7260943Z Chocolatey v2.7.5
-windows	Installer	2026-12-12T09:25:49.0118363Z Installing the following packages:
-windows	Installer	2026-12-12T09:25:49.0124124Z nsis
-windows	Installer	2026-12-12T09:25:49.0127845Z By installing, you accept licenses for the packages.
-windows	Installer	2026-12-12T09:25:52.6838371Z Downloading package from source 'https://community.chocolatey.org/api/v2/'
-windows	Installer	2026-12-12T09:25:53.2124569Z 
-windows	Installer	2026-12-12T09:25:53.2125118Z nsis.install v3.13.0 [Approved]
-windows	Installer	2026-12-12T09:25:53.2384268Z nsis.install package files install completed. Performing other installation steps.
-windows	Installer	2026-12-12T09:25:56.1728781Z Installing nsis.install...
-windows	Installer	2026-12-12T09:25:57.9436741Z nsis.install has been installed.
-windows	Installer	2026-12-12T09:25:58.0950092Z   nsis.install can be automatically uninstalled.
-windows	Installer	2026-12-12T09:25:58.2075635Z  The install of nsis.install was successful.
-windows	Installer	2026-12-12T09:25:58.2082390Z   Deployed to 'C:\Program Files (x86)\NSIS'
-windows	Installer	2026-12-12T09:25:58.2302540Z Downloading package from source 'https://community.chocolatey.org/api/v2/'
-windows	Installer	2026-12-12T09:25:58.4023902Z 
-windows	Installer	2026-12-12T09:25:58.4024442Z nsis v3.13.0 [Approved]
-windows	Installer	2026-12-12T09:25:58.4040222Z nsis package files install completed. Performing other installation steps.
-windows	Installer	2026-12-12T09:25:58.5799472Z  The install of nsis was successful.
-windows	Installer	2026-12-12T09:25:58.5802706Z   Deployed to 'C:\ProgramData\chocolatey\lib\nsis'
-windows	Installer	2026-12-12T09:25:58.6007448Z 
-windows	Installer	2026-12-12T09:25:58.6008047Z Chocolatey installed 2/2 packages. 
-windows	Installer	2026-12-12T09:25:58.6008855Z  See the log for details (C:\ProgramData\chocolatey\logs\chocolatey.log).
-windows	Installer	2026-12-12T09:25:58.7287069Z Processing config: C:\Program Files (x86)\NSIS\nsisconf.nsh
-windows	Installer	2026-12-12T09:25:58.7436448Z Processing script file: "installer\ovl.nsi" (ACP)
-windows	Installer	2026-12-12T09:25:58.8789557Z File: "target\release\ovl.exe" -> no files found.
-windows	Installer	2026-12-12T09:25:58.8790356Z Usage: File [/nonfatal] [/a] ([/r] [/x filespec [...]] filespec [...] |
-windows	Installer	2026-12-12T09:25:58.8790940Z    /oname=outfile one_file_only)
-windows	Installer	2026-12-12T09:25:58.8791328Z Error in script "installer\ovl.nsi" on line 24 -- aborting creation process
-windows	Installer	2026-12-12T09:25:58.9805250Z ##[error]Process completed with exit code 1.
+﻿windows	Installer	癤?026-12-12T09:29:11.1897608Z ##[group]Run choco install nsis -y --no-progress
+windows	Installer	2026-12-12T09:29:11.1898096Z ^[[36;1mchoco install nsis -y --no-progress^[[0m
+windows	Installer	2026-12-12T09:29:11.1898519Z ^[[36;1m& "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer\ovl.nsi^[[0m
+windows	Installer	2026-12-12T09:29:11.1964393Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Installer	2026-12-12T09:29:11.1964759Z env:
+windows	Installer	2026-12-12T09:29:11.1964954Z   CARGO_TERM_COLOR: always
+windows	Installer	2026-12-12T09:29:11.1965186Z   CARGO_INCREMENTAL: 0
+windows	Installer	2026-12-12T09:29:11.1965436Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Installer	2026-12-12T09:29:11.1965700Z   CACHE_ON_FAILURE: true
+windows	Installer	2026-12-12T09:29:11.1965910Z ##[endgroup]
+windows	Installer	2026-12-12T09:29:13.8606510Z Chocolatey v2.7.5
+windows	Installer	2026-12-12T09:29:14.1094809Z Installing the following packages:
+windows	Installer	2026-12-12T09:29:14.1100031Z nsis
+windows	Installer	2026-12-12T09:29:14.1103705Z By installing, you accept licenses for the packages.
+windows	Installer	2026-12-12T09:29:17.1995916Z Downloading package from source 'https://community.chocolatey.org/api/v2/'
+windows	Installer	2026-12-12T09:29:17.5980077Z 
+windows	Installer	2026-12-12T09:29:17.5980589Z nsis.install v3.13.0 [Approved]
+windows	Installer	2026-12-12T09:29:17.6218970Z nsis.install package files install completed. Performing other installation steps.
+windows	Installer	2026-12-12T09:29:20.0641495Z Installing nsis.install...
+windows	Installer	2026-12-12T09:29:21.3459135Z nsis.install has been installed.
+windows	Installer	2026-12-12T09:29:21.4905878Z   nsis.install can be automatically uninstalled.
+windows	Installer	2026-12-12T09:29:21.5989087Z  The install of nsis.install was successful.
+windows	Installer	2026-12-12T09:29:21.5992040Z   Deployed to 'C:\Program Files (x86)\NSIS'
+windows	Installer	2026-12-12T09:29:21.6126280Z Downloading package from source 'https://community.chocolatey.org/api/v2/'
+windows	Installer	2026-12-12T09:29:21.7214111Z 
+windows	Installer	2026-12-12T09:29:21.7214533Z nsis v3.13.0 [Approved]
+windows	Installer	2026-12-12T09:29:21.7230496Z nsis package files install completed. Performing other installation steps.
+windows	Installer	2026-12-12T09:29:21.9331935Z  The install of nsis was successful.
+windows	Installer	2026-12-12T09:29:21.9335118Z   Deployed to 'C:\ProgramData\chocolatey\lib\nsis'
+windows	Installer	2026-12-12T09:29:21.9523817Z 
+windows	Installer	2026-12-12T09:29:21.9524098Z Chocolatey installed 2/2 packages. 
+windows	Installer	2026-12-12T09:29:21.9524826Z  See the log for details (C:\ProgramData\chocolatey\logs\chocolatey.log).
+windows	Installer	2026-12-12T09:29:22.0668593Z Processing config: C:\Program Files (x86)\NSIS\nsisconf.nsh
+windows	Installer	2026-12-12T09:29:22.0801574Z Processing script file: "installer\ovl.nsi" (ACP)
+windows	Installer	2026-12-12T09:29:22.2105409Z File: "D:\a\ovl\ovl\installer\installer..\target\release\ovl.exe" -> no files found.
+windows	Installer	2026-12-12T09:29:22.2106097Z Usage: File [/nonfatal] [/a] ([/r] [/x filespec [...]] filespec [...] |
+windows	Installer	2026-12-12T09:29:22.2106495Z    /oname=outfile one_file_only)
+windows	Installer	2026-12-12T09:29:22.2106882Z Error in script "installer\ovl.nsi" on line 24 -- aborting creation process
+windows	Installer	2026-12-12T09:29:22.3191883Z ##[error]Process completed with exit code 1.
