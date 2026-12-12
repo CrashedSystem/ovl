@@ -1,243 +1,593 @@
-﻿windows	Build	癤?026-12-12T10:10:05.7774208Z ##[group]Run cargo build --release --locked
-windows	Build	2026-12-12T10:10:05.7774645Z ^[[36;1mcargo build --release --locked^[[0m
-windows	Build	2026-12-12T10:10:05.8427477Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
-windows	Build	2026-12-12T10:10:05.8427999Z env:
-windows	Build	2026-12-12T10:10:05.8428270Z   CARGO_TERM_COLOR: always
-windows	Build	2026-12-12T10:10:05.8428591Z   CARGO_INCREMENTAL: 0
-windows	Build	2026-12-12T10:10:05.8428908Z   CARGO_HOME: C:\Users\runneradmin\.cargo
-windows	Build	2026-12-12T10:10:05.8429301Z   CACHE_ON_FAILURE: true
-windows	Build	2026-12-12T10:10:05.8429613Z ##[endgroup]
-windows	Build	2026-12-12T10:10:07.1387333Z ^[[1m^[[92m    Updating^[[0m crates.io index
-windows	Build	2026-12-12T10:10:11.0169551Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
-windows	Build	2026-12-12T10:10:14.1254067Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `HWND_TOPMOST`, `MB_ICONWARNING`, `MB_OK`, `MessageBoxW`, and `SWP_NOACTIVATE`^[[0m
-windows	Build	2026-12-12T10:10:14.1255113Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:14:45
-windows	Build	2026-12-12T10:10:14.1255803Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:14.1256782Z ^[[1m^[[96m14^[[0m ^[[1m^[[96m|^[[0m     DestroyIcon, DrawIconEx, GetClientRect, MessageBoxW, SetForegroundWindow, SetWindowPos,
-windows	Build	2026-12-12T10:10:14.1257824Z    ^[[1m^[[96m|^[[0m                                             ^[[1m^[[93m^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T10:10:14.1258731Z ^[[1m^[[96m15^[[0m ^[[1m^[[96m|^[[0m     ShowWindow, DI_NORMAL, HWND_TOPMOST, MB_ICONWARNING, MB_OK, SWP_NOACTIVATE, SWP_NOMOVE,
-windows	Build	2026-12-12T10:10:14.1259788Z    ^[[1m^[[96m|^[[0m                            ^[[1m^[[93m^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T10:10:14.1260402Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:14.1260983Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-windows	Build	2026-12-12T10:10:14.1261489Z 
-windows	Build	2026-12-12T10:10:14.1302030Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `Entry` and `Preset`^[[0m
-windows	Build	2026-12-12T10:10:14.1302892Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:20:29
-windows	Build	2026-12-12T10:10:14.1303417Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:14.1309874Z ^[[1m^[[96m20^[[0m ^[[1m^[[96m|^[[0m use crate::launcher::{self, Entry, Preset};
-windows	Build	2026-12-12T10:10:14.1310817Z    ^[[1m^[[96m|^[[0m                             ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^[[0m
-windows	Build	2026-12-12T10:10:14.1311328Z 
-windows	Build	2026-12-12T10:10:14.1322947Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `Interface`^[[0m
-windows	Build	2026-12-12T10:10:14.1324265Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:184:34
-windows	Build	2026-12-12T10:10:14.1325216Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:14.1325771Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m     use windows::core::{HSTRING, Interface};
-windows	Build	2026-12-12T10:10:14.1326356Z     ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T10:10:14.1326674Z 
-windows	Build	2026-12-12T10:10:14.1370981Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `SW_HIDE`, `SW_SHOW`, and `SetTimer`^[[0m
-windows	Build	2026-12-12T10:10:14.1371671Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:22:73
-windows	Build	2026-12-12T10:10:14.1371971Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:14.1372638Z ^[[1m^[[96m22^[[0m ^[[1m^[[96m|^[[0m     PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
-windows	Build	2026-12-12T10:10:14.1373503Z    ^[[1m^[[96m|^[[0m                                                                         ^[[1m^[[93m^^^^^^^^^[[0m
-windows	Build	2026-12-12T10:10:14.1374282Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m     TrackPopupMenu, TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA,
-windows	Build	2026-12-12T10:10:14.1375487Z ^[[1m^[[96m24^[[0m ^[[1m^[[96m|^[[0m     HTCAPTION, HTCLIENT, IDI_APPLICATION, MF_STRING, SW_HIDE, SW_SHOW, TPM_RETURNCMD,
-windows	Build	2026-12-12T10:10:14.1376237Z    ^[[1m^[[96m|^[[0m                                                      ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m
-windows	Build	2026-12-12T10:10:14.1377427Z 
-windows	Build	2026-12-12T10:10:18.7509624Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T10:10:18.7510378Z     ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:79:36
-windows	Build	2026-12-12T10:10:18.7510891Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:18.7511863Z ^[[1m^[[96m  79^[[0m ^[[1m^[[96m|^[[0m             let _ = SetWindowTextW(Some(control), &windows::core::HSTRING::from(value));
-windows	Build	2026-12-12T10:10:18.7516709Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[96m--------------^[[0m ^[[1m^[[91m^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HWND`, found `Option<HWND>`^[[0m
-windows	Build	2026-12-12T10:10:18.7517679Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:18.7518519Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T10:10:18.7519241Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:18.7519752Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected struct `HWND`
-windows	Build	2026-12-12T10:10:18.7520715Z                   found enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T10:10:18.7521595Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T10:10:18.7522856Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2508:15
-windows	Build	2026-12-12T10:10:18.7523970Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:18.7524952Z ^[[1m^[[96m2508^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SetWindowTextW<P1>(hwnd: super::super::Foundation::HWND, lpstring: P1) -> windows_core::Result<()>
-windows	Build	2026-12-12T10:10:18.7525972Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T10:10:18.7526272Z 
-windows	Build	2026-12-12T10:10:18.7532406Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T10:10:18.7533096Z     ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:87:39
-windows	Build	2026-12-12T10:10:18.7533477Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:18.7534342Z ^[[1m^[[96m  87^[[0m ^[[1m^[[96m|^[[0m     let len = unsafe { GetWindowTextW(Some(control), &mut buffer) };
-windows	Build	2026-12-12T10:10:18.7535280Z      ^[[1m^[[96m|^[[0m                        ^[[1m^[[96m--------------^[[0m ^[[1m^[[91m^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HWND`, found `Option<HWND>`^[[0m
-windows	Build	2026-12-12T10:10:18.7536290Z      ^[[1m^[[96m|^[[0m                        ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:18.7536853Z      ^[[1m^[[96m|^[[0m                        ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T10:10:18.7537330Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:18.7537705Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected struct `HWND`
-windows	Build	2026-12-12T10:10:18.7538427Z                   found enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T10:10:18.7538993Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T10:10:18.7539986Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:1300:15
-windows	Build	2026-12-12T10:10:18.7540879Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:18.7541649Z ^[[1m^[[96m1300^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn GetWindowTextW(hwnd: super::super::Foundation::HWND, lpstring: &mut [u16]) -> i32 {
-windows	Build	2026-12-12T10:10:18.7542406Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T10:10:18.7542660Z 
-windows	Build	2026-12-12T10:10:19.2850685Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `flow`^[[0m
-windows	Build	2026-12-12T10:10:19.2851426Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:259:25
-windows	Build	2026-12-12T10:10:19.2851790Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.2852375Z ^[[1m^[[96m259^[[0m ^[[1m^[[96m|^[[0m             Hit::Switch(flow, id) => {
-windows	Build	2026-12-12T10:10:19.2853231Z     ^[[1m^[[96m|^[[0m                         ^[[1m^[[93m^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_flow`^[[0m
-windows	Build	2026-12-12T10:10:19.2853890Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.2854768Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
-windows	Build	2026-12-12T10:10:19.2855263Z 
-windows	Build	2026-12-12T10:10:19.3735104Z ^[[1m^[[91merror[E0133]^[[0m^[[1m^[[97m: call to unsafe function `Box::<T>::from_raw` is unsafe and requires unsafe function or block^[[0m
-windows	Build	2026-12-12T10:10:19.3737021Z    ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:228:10
-windows	Build	2026-12-12T10:10:19.3737660Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.3739074Z ^[[1m^[[96m228^[[0m ^[[1m^[[96m|^[[0m     drop(Box::from_raw(state.as_mut() as *mut State));
-windows	Build	2026-12-12T10:10:19.3740480Z     ^[[1m^[[96m|^[[0m          ^[[1m^[[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mcall to unsafe function^[[0m
-windows	Build	2026-12-12T10:10:19.3742797Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.3743971Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: consult the function's documentation for information on how to avoid undefined behavior
-windows	Build	2026-12-12T10:10:19.3744761Z 
-windows	Build	2026-12-12T10:10:19.4966603Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unnecessary `unsafe` block^[[0m
-windows	Build	2026-12-12T10:10:19.4967293Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:109:13
-windows	Build	2026-12-12T10:10:19.4967651Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.4967973Z ^[[1m^[[96m 63^[[0m ^[[1m^[[96m|^[[0m     unsafe {
-windows	Build	2026-12-12T10:10:19.4968611Z     ^[[1m^[[96m|^[[0m     ^[[1m^[[96m------^[[0m ^[[1m^[[96mbecause it's nested under this `unsafe` block^[[0m
-windows	Build	2026-12-12T10:10:19.4969180Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.4969516Z ^[[1m^[[96m109^[[0m ^[[1m^[[96m|^[[0m             unsafe {
-windows	Build	2026-12-12T10:10:19.4970075Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^[[0m ^[[1m^[[93munnecessary `unsafe` block^[[0m
-windows	Build	2026-12-12T10:10:19.4970558Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.4971121Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
-windows	Build	2026-12-12T10:10:19.4971614Z 
-windows	Build	2026-12-12T10:10:19.5147575Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: variable does not need to be mutable^[[0m
-windows	Build	2026-12-12T10:10:19.5148255Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:120:13
-windows	Build	2026-12-12T10:10:19.5148645Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5149206Z ^[[1m^[[96m120^[[0m ^[[1m^[[96m|^[[0m         let mut first = true;
-windows	Build	2026-12-12T10:10:19.5150541Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m----^[[0m^[[1m^[[93m^^^^^^[[0m
-windows	Build	2026-12-12T10:10:19.5151375Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5152256Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96mhelp: remove this `mut`^[[0m
-windows	Build	2026-12-12T10:10:19.5153006Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5153784Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
-windows	Build	2026-12-12T10:10:19.5154463Z 
-windows	Build	2026-12-12T10:10:19.5154892Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `first`^[[0m
-windows	Build	2026-12-12T10:10:19.5155586Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:120:13
-windows	Build	2026-12-12T10:10:19.5156090Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5156574Z ^[[1m^[[96m120^[[0m ^[[1m^[[96m|^[[0m         let mut first = true;
-windows	Build	2026-12-12T10:10:19.5157613Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_first`^[[0m
-windows	Build	2026-12-12T10:10:19.5158287Z 
-windows	Build	2026-12-12T10:10:19.5384469Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5385640Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:184:9
-windows	Build	2026-12-12T10:10:19.5386757Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5387802Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5389184Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5389981Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m         WM_TIMER | WM_TICK => {
-windows	Build	2026-12-12T10:10:19.5391379Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5392515Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5393593Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
-windows	Build	2026-12-12T10:10:19.5394740Z 
-windows	Build	2026-12-12T10:10:19.5395087Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5395679Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:194:9
-windows	Build	2026-12-12T10:10:19.5396140Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5397254Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5398519Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5399746Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5400253Z ^[[1m^[[96m194^[[0m ^[[1m^[[96m|^[[0m         WM_LBUTTONDOWN => {
-windows	Build	2026-12-12T10:10:19.5401060Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5401547Z 
-windows	Build	2026-12-12T10:10:19.5401856Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5402473Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:202:9
-windows	Build	2026-12-12T10:10:19.5403285Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5404630Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5405580Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5406232Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5406699Z ^[[1m^[[96m202^[[0m ^[[1m^[[96m|^[[0m         WM_MOUSEMOVE => {
-windows	Build	2026-12-12T10:10:19.5407437Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5407915Z 
-windows	Build	2026-12-12T10:10:19.5408214Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5408838Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:210:9
-windows	Build	2026-12-12T10:10:19.5409310Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5409862Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5410672Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5411609Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5412119Z ^[[1m^[[96m210^[[0m ^[[1m^[[96m|^[[0m         WM_LBUTTONUP => {
-windows	Build	2026-12-12T10:10:19.5412932Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5413425Z 
-windows	Build	2026-12-12T10:10:19.5413746Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5414367Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:216:9
-windows	Build	2026-12-12T10:10:19.5414832Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5415389Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5416202Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5416831Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5417289Z ^[[1m^[[96m216^[[0m ^[[1m^[[96m|^[[0m         WM_MOUSEWHEEL => {
-windows	Build	2026-12-12T10:10:19.5418023Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5418436Z 
-windows	Build	2026-12-12T10:10:19.5418715Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5419276Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:227:9
-windows	Build	2026-12-12T10:10:19.5419719Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5420253Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5421067Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5421710Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5422172Z ^[[1m^[[96m227^[[0m ^[[1m^[[96m|^[[0m         WM_NCHITTEST => {
-windows	Build	2026-12-12T10:10:19.5424142Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5424657Z 
-windows	Build	2026-12-12T10:10:19.5425009Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5425567Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:238:9
-windows	Build	2026-12-12T10:10:19.5425978Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5426489Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5427303Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5428340Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5428791Z ^[[1m^[[96m238^[[0m ^[[1m^[[96m|^[[0m         WM_TRAY => {
-windows	Build	2026-12-12T10:10:19.5429449Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5429898Z 
-windows	Build	2026-12-12T10:10:19.5430201Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5430787Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:249:9
-windows	Build	2026-12-12T10:10:19.5431242Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5431757Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5433025Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5433849Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5434427Z ^[[1m^[[96m249^[[0m ^[[1m^[[96m|^[[0m         WM_COMMAND => {
-windows	Build	2026-12-12T10:10:19.5448289Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5448761Z 
-windows	Build	2026-12-12T10:10:19.5449387Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5450005Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:262:9
-windows	Build	2026-12-12T10:10:19.5450432Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5450958Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5451792Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5452367Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5452661Z ^[[1m^[[96m262^[[0m ^[[1m^[[96m|^[[0m         WM_CLOSE => {
-windows	Build	2026-12-12T10:10:19.5453087Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5453362Z 
-windows	Build	2026-12-12T10:10:19.5453552Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5453901Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:266:9
-windows	Build	2026-12-12T10:10:19.5454170Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5454519Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5454988Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
-windows	Build	2026-12-12T10:10:19.5455349Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5455613Z ^[[1m^[[96m266^[[0m ^[[1m^[[96m|^[[0m         WM_DESTROY => {
-windows	Build	2026-12-12T10:10:19.5456028Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5456283Z 
-windows	Build	2026-12-12T10:10:19.5456456Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
-windows	Build	2026-12-12T10:10:19.5456793Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:271:9
-windows	Build	2026-12-12T10:10:19.5457049Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5457400Z ^[[1m^[[96m271^[[0m ^[[1m^[[96m|^[[0m         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
-windows	Build	2026-12-12T10:10:19.5457883Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^[[0m ^[[1m^[[93mno value can reach this^[[0m
-windows	Build	2026-12-12T10:10:19.5458219Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5458570Z ^[[1m^[[92mnote^[[0m: multiple earlier patterns match some of the same values
-windows	Build	2026-12-12T10:10:19.5458975Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:271:9
-windows	Build	2026-12-12T10:10:19.5459238Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5459506Z ^[[1m^[[96m173^[[0m ^[[1m^[[96m|^[[0m         WM_PAINT => {
-windows	Build	2026-12-12T10:10:19.5459949Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m--------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
-windows	Build	2026-12-12T10:10:19.5460338Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5460643Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5461139Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
-windows	Build	2026-12-12T10:10:19.5461526Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T10:10:19.5461876Z ^[[1m^[[96m271^[[0m ^[[1m^[[96m|^[[0m         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
-windows	Build	2026-12-12T10:10:19.5462393Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[92m^^[[0m ^[[1m^[[92mcollectively making this unreachable^[[0m
-windows	Build	2026-12-12T10:10:19.5462677Z 
-windows	Build	2026-12-12T10:10:19.5462902Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `WM_ERASEBKGND`^[[0m
-windows	Build	2026-12-12T10:10:19.5463283Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:183:9
-windows	Build	2026-12-12T10:10:19.5463548Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5463846Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
-windows	Build	2026-12-12T10:10:19.5464500Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_WM_ERASEBKGND`^[[0m
-windows	Build	2026-12-12T10:10:19.5464928Z 
-windows	Build	2026-12-12T10:10:19.5465102Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `x`^[[0m
-windows	Build	2026-12-12T10:10:19.5465438Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:228:17
-windows	Build	2026-12-12T10:10:19.5465701Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T10:10:19.5466034Z ^[[1m^[[96m228^[[0m ^[[1m^[[96m|^[[0m             let x = (lparam.0 & 0xFFFF) as i16 as i32;
-windows	Build	2026-12-12T10:10:19.5466834Z     ^[[1m^[[96m|^[[0m                 ^[[1m^[[93m^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_x`^[[0m
-windows	Build	2026-12-12T10:10:19.5467206Z 
-windows	Build	2026-12-12T10:10:19.7020793Z ^[[1m^[[97mSome errors have detailed explanations: E0133, E0308.^[[0m
-windows	Build	2026-12-12T10:10:19.7021719Z ^[[1m^[[97mFor more information about an error, try `rustc --explain E0133`.^[[0m
-windows	Build	2026-12-12T10:10:19.7251480Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 21 warnings
-windows	Build	2026-12-12T10:10:19.7253304Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 3 previous errors; 21 warnings emitted
-windows	Build	2026-12-12T10:10:19.8515063Z ##[error]Process completed with exit code 1.
+﻿windows	Build	癤?026-12-12T10:11:22.6806899Z ##[group]Run cargo build --release --locked
+windows	Build	2026-12-12T10:11:22.6807337Z ^[[36;1mcargo build --release --locked^[[0m
+windows	Build	2026-12-12T10:11:22.7495819Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Build	2026-12-12T10:11:22.7496335Z env:
+windows	Build	2026-12-12T10:11:22.7496597Z   CARGO_TERM_COLOR: always
+windows	Build	2026-12-12T10:11:22.7496973Z   CARGO_INCREMENTAL: 0
+windows	Build	2026-12-12T10:11:22.7497891Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Build	2026-12-12T10:11:22.7498375Z   CACHE_ON_FAILURE: true
+windows	Build	2026-12-12T10:11:22.7498673Z ##[endgroup]
+windows	Build	2026-12-12T10:11:23.9720901Z ^[[1m^[[92m    Updating^[[0m crates.io index
+windows	Build	2026-12-12T10:11:27.7584142Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
+windows	Build	2026-12-12T10:11:30.8196741Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `HWND_TOPMOST`, `MB_ICONWARNING`, `MB_OK`, `MessageBoxW`, and `SWP_NOACTIVATE`^[[0m
+windows	Build	2026-12-12T10:11:30.8197659Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:14:45
+windows	Build	2026-12-12T10:11:30.8198011Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:30.8198694Z ^[[1m^[[96m14^[[0m ^[[1m^[[96m|^[[0m     DestroyIcon, DrawIconEx, GetClientRect, MessageBoxW, SetForegroundWindow, SetWindowPos,
+windows	Build	2026-12-12T10:11:30.8199573Z    ^[[1m^[[96m|^[[0m                                             ^[[1m^[[93m^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:30.8200373Z ^[[1m^[[96m15^[[0m ^[[1m^[[96m|^[[0m     ShowWindow, DI_NORMAL, HWND_TOPMOST, MB_ICONWARNING, MB_OK, SWP_NOACTIVATE, SWP_NOMOVE,
+windows	Build	2026-12-12T10:11:30.8201322Z    ^[[1m^[[96m|^[[0m                            ^[[1m^[[93m^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:30.8201906Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:30.8202435Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T10:11:30.8226932Z 
+windows	Build	2026-12-12T10:11:30.8227619Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `Entry` and `Preset`^[[0m
+windows	Build	2026-12-12T10:11:30.8228238Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:20:29
+windows	Build	2026-12-12T10:11:30.8228914Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:30.8233738Z ^[[1m^[[96m20^[[0m ^[[1m^[[96m|^[[0m use crate::launcher::{self, Entry, Preset};
+windows	Build	2026-12-12T10:11:30.8234313Z    ^[[1m^[[96m|^[[0m                             ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:30.8234600Z 
+windows	Build	2026-12-12T10:11:30.8234822Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `Interface`^[[0m
+windows	Build	2026-12-12T10:11:30.8235232Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:184:34
+windows	Build	2026-12-12T10:11:30.8235533Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:30.8235951Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m     use windows::core::{HSTRING, Interface};
+windows	Build	2026-12-12T10:11:30.8236435Z     ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:30.8236678Z 
+windows	Build	2026-12-12T10:11:30.8236966Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `SW_HIDE`, `SW_SHOW`, and `SetTimer`^[[0m
+windows	Build	2026-12-12T10:11:30.8237440Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:22:73
+windows	Build	2026-12-12T10:11:30.8237728Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:30.8238355Z ^[[1m^[[96m22^[[0m ^[[1m^[[96m|^[[0m     PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
+windows	Build	2026-12-12T10:11:30.8239140Z    ^[[1m^[[96m|^[[0m                                                                         ^[[1m^[[93m^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:30.8239880Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m     TrackPopupMenu, TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA,
+windows	Build	2026-12-12T10:11:30.8240749Z ^[[1m^[[96m24^[[0m ^[[1m^[[96m|^[[0m     HTCAPTION, HTCLIENT, IDI_APPLICATION, MF_STRING, SW_HIDE, SW_SHOW, TPM_RETURNCMD,
+windows	Build	2026-12-12T10:11:30.8241438Z    ^[[1m^[[96m|^[[0m                                                      ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:30.8242615Z 
+windows	Build	2026-12-12T10:11:34.8926992Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `flow`^[[0m
+windows	Build	2026-12-12T10:11:34.8927759Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:259:25
+windows	Build	2026-12-12T10:11:34.8928151Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:34.8928737Z ^[[1m^[[96m259^[[0m ^[[1m^[[96m|^[[0m             Hit::Switch(flow, id) => {
+windows	Build	2026-12-12T10:11:34.8929627Z     ^[[1m^[[96m|^[[0m                         ^[[1m^[[93m^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_flow`^[[0m
+windows	Build	2026-12-12T10:11:34.8933305Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:34.8933939Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T10:11:34.8934448Z 
+windows	Build	2026-12-12T10:11:35.0903872Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unnecessary `unsafe` block^[[0m
+windows	Build	2026-12-12T10:11:35.0904498Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:109:13
+windows	Build	2026-12-12T10:11:35.0904892Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.0905258Z ^[[1m^[[96m 63^[[0m ^[[1m^[[96m|^[[0m     unsafe {
+windows	Build	2026-12-12T10:11:35.0905905Z     ^[[1m^[[96m|^[[0m     ^[[1m^[[96m------^[[0m ^[[1m^[[96mbecause it's nested under this `unsafe` block^[[0m
+windows	Build	2026-12-12T10:11:35.0906481Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.0906981Z ^[[1m^[[96m109^[[0m ^[[1m^[[96m|^[[0m             unsafe {
+windows	Build	2026-12-12T10:11:35.0907653Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^[[0m ^[[1m^[[93munnecessary `unsafe` block^[[0m
+windows	Build	2026-12-12T10:11:35.0908164Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.0908772Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_unsafe)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T10:11:35.1042883Z 
+windows	Build	2026-12-12T10:11:35.1043630Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: variable does not need to be mutable^[[0m
+windows	Build	2026-12-12T10:11:35.1044318Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:120:13
+windows	Build	2026-12-12T10:11:35.1044672Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1045060Z ^[[1m^[[96m120^[[0m ^[[1m^[[96m|^[[0m         let mut first = true;
+windows	Build	2026-12-12T10:11:35.1046122Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m----^[[0m^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1046588Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1047044Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96mhelp: remove this `mut`^[[0m
+windows	Build	2026-12-12T10:11:35.1047461Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1048241Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T10:11:35.1049339Z 
+windows	Build	2026-12-12T10:11:35.1049901Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `first`^[[0m
+windows	Build	2026-12-12T10:11:35.1050761Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:120:13
+windows	Build	2026-12-12T10:11:35.1051282Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1051856Z ^[[1m^[[96m120^[[0m ^[[1m^[[96m|^[[0m         let mut first = true;
+windows	Build	2026-12-12T10:11:35.1052945Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_first`^[[0m
+windows	Build	2026-12-12T10:11:35.1053701Z 
+windows	Build	2026-12-12T10:11:35.1414609Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1415533Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:184:9
+windows	Build	2026-12-12T10:11:35.1416621Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1417392Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1419178Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1420915Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m         WM_TIMER | WM_TICK => {
+windows	Build	2026-12-12T10:11:35.1421770Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1423231Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1424628Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T10:11:35.1425592Z 
+windows	Build	2026-12-12T10:11:35.1426018Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1426684Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:194:9
+windows	Build	2026-12-12T10:11:35.1427666Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1428172Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1429410Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1429975Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1430345Z ^[[1m^[[96m194^[[0m ^[[1m^[[96m|^[[0m         WM_LBUTTONDOWN => {
+windows	Build	2026-12-12T10:11:35.1430922Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1431558Z 
+windows	Build	2026-12-12T10:11:35.1431793Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1433181Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:202:9
+windows	Build	2026-12-12T10:11:35.1433457Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1433786Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1434254Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1434625Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1434909Z ^[[1m^[[96m202^[[0m ^[[1m^[[96m|^[[0m         WM_MOUSEMOVE => {
+windows	Build	2026-12-12T10:11:35.1435343Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1435608Z 
+windows	Build	2026-12-12T10:11:35.1435816Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1436158Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:210:9
+windows	Build	2026-12-12T10:11:35.1436422Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1436725Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1437170Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1437523Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1437796Z ^[[1m^[[96m210^[[0m ^[[1m^[[96m|^[[0m         WM_LBUTTONUP => {
+windows	Build	2026-12-12T10:11:35.1438202Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1438458Z 
+windows	Build	2026-12-12T10:11:35.1438618Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1438948Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:216:9
+windows	Build	2026-12-12T10:11:35.1439207Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1439501Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1439930Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1440530Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1440829Z ^[[1m^[[96m216^[[0m ^[[1m^[[96m|^[[0m         WM_MOUSEWHEEL => {
+windows	Build	2026-12-12T10:11:35.1441456Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1441810Z 
+windows	Build	2026-12-12T10:11:35.1441991Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1442325Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:227:9
+windows	Build	2026-12-12T10:11:35.1442581Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1442874Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1443310Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1443651Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1443912Z ^[[1m^[[96m227^[[0m ^[[1m^[[96m|^[[0m         WM_NCHITTEST => {
+windows	Build	2026-12-12T10:11:35.1444322Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1444579Z 
+windows	Build	2026-12-12T10:11:35.1444742Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1445066Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:238:9
+windows	Build	2026-12-12T10:11:35.1445322Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1445609Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1446054Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1447385Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1447808Z ^[[1m^[[96m238^[[0m ^[[1m^[[96m|^[[0m         WM_TRAY => {
+windows	Build	2026-12-12T10:11:35.1448414Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1448676Z 
+windows	Build	2026-12-12T10:11:35.1448855Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1449194Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:249:9
+windows	Build	2026-12-12T10:11:35.1449676Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1449985Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1450433Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1450780Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1451038Z ^[[1m^[[96m249^[[0m ^[[1m^[[96m|^[[0m         WM_COMMAND => {
+windows	Build	2026-12-12T10:11:35.1451443Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1451829Z 
+windows	Build	2026-12-12T10:11:35.1452008Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1452332Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:262:9
+windows	Build	2026-12-12T10:11:35.1452588Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1452880Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1453320Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1453659Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1453916Z ^[[1m^[[96m262^[[0m ^[[1m^[[96m|^[[0m         WM_CLOSE => {
+windows	Build	2026-12-12T10:11:35.1454306Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1454560Z 
+windows	Build	2026-12-12T10:11:35.1454722Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1455040Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:266:9
+windows	Build	2026-12-12T10:11:35.1455293Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1455585Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1456032Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T10:11:35.1456368Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1456626Z ^[[1m^[[96m266^[[0m ^[[1m^[[96m|^[[0m         WM_DESTROY => {
+windows	Build	2026-12-12T10:11:35.1457020Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1457273Z 
+windows	Build	2026-12-12T10:11:35.1469439Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T10:11:35.1470151Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:271:9
+windows	Build	2026-12-12T10:11:35.1470618Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1471228Z ^[[1m^[[96m271^[[0m ^[[1m^[[96m|^[[0m         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+windows	Build	2026-12-12T10:11:35.1472077Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T10:11:35.1472674Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1473268Z ^[[1m^[[92mnote^[[0m: multiple earlier patterns match some of the same values
+windows	Build	2026-12-12T10:11:35.1473981Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:271:9
+windows	Build	2026-12-12T10:11:35.1474591Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1475175Z ^[[1m^[[96m173^[[0m ^[[1m^[[96m|^[[0m         WM_PAINT => {
+windows	Build	2026-12-12T10:11:35.1476018Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m--------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
+windows	Build	2026-12-12T10:11:35.1476794Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1477395Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1478393Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
+windows	Build	2026-12-12T10:11:35.1479154Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1479933Z ^[[1m^[[96m271^[[0m ^[[1m^[[96m|^[[0m         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+windows	Build	2026-12-12T10:11:35.1481636Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[92m^^[[0m ^[[1m^[[92mcollectively making this unreachable^[[0m
+windows	Build	2026-12-12T10:11:35.1482216Z 
+windows	Build	2026-12-12T10:11:35.1488985Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `WM_ERASEBKGND`^[[0m
+windows	Build	2026-12-12T10:11:35.1503158Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:183:9
+windows	Build	2026-12-12T10:11:35.1503749Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1504357Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.1505089Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_WM_ERASEBKGND`^[[0m
+windows	Build	2026-12-12T10:11:35.1505527Z 
+windows	Build	2026-12-12T10:11:35.1505715Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `x`^[[0m
+windows	Build	2026-12-12T10:11:35.1506076Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:228:17
+windows	Build	2026-12-12T10:11:35.1506631Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1507009Z ^[[1m^[[96m228^[[0m ^[[1m^[[96m|^[[0m             let x = (lparam.0 & 0xFFFF) as i16 as i32;
+windows	Build	2026-12-12T10:11:35.1507659Z     ^[[1m^[[96m|^[[0m                 ^[[1m^[[93m^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_x`^[[0m
+windows	Build	2026-12-12T10:11:35.1508027Z 
+windows	Build	2026-12-12T10:11:35.1802138Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: constant `TIMER_ID` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1803417Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:35:7
+windows	Build	2026-12-12T10:11:35.1804000Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1804812Z ^[[1m^[[96m35^[[0m ^[[1m^[[96m|^[[0m const TIMER_ID: usize = 1;
+windows	Build	2026-12-12T10:11:35.1806045Z    ^[[1m^[[96m|^[[0m       ^[[1m^[[93m^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1807088Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1808212Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T10:11:35.1808694Z 
+windows	Build	2026-12-12T10:11:35.1808985Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: static `WIDE_TMP` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1809496Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:38:12
+windows	Build	2026-12-12T10:11:35.1809837Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1810279Z ^[[1m^[[96m38^[[0m ^[[1m^[[96m|^[[0m static mut WIDE_TMP: [u16; 1024] = [0; 1024];
+windows	Build	2026-12-12T10:11:35.1810790Z    ^[[1m^[[96m|^[[0m            ^[[1m^[[93m^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1811042Z 
+windows	Build	2026-12-12T10:11:35.1811425Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: constant `ID_TRAY_OPEN` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1811926Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:23:11
+windows	Build	2026-12-12T10:11:35.1812264Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1812648Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m pub const ID_TRAY_OPEN: usize = 9001;
+windows	Build	2026-12-12T10:11:35.1813089Z    ^[[1m^[[96m|^[[0m           ^[[1m^[[93m^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1813290Z 
+windows	Build	2026-12-12T10:11:35.1813499Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: constant `ID_TRAY_EXIT` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1813879Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:24:11
+windows	Build	2026-12-12T10:11:35.1814131Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1814429Z ^[[1m^[[96m24^[[0m ^[[1m^[[96m|^[[0m pub const ID_TRAY_EXIT: usize = 9002;
+windows	Build	2026-12-12T10:11:35.1814804Z    ^[[1m^[[96m|^[[0m           ^[[1m^[[93m^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1814996Z 
+windows	Build	2026-12-12T10:11:35.1815190Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: constant `DARK` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1815542Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:27:7
+windows	Build	2026-12-12T10:11:35.1815788Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1816056Z ^[[1m^[[96m27^[[0m ^[[1m^[[96m|^[[0m const DARK: u32 = 0x404040;
+windows	Build	2026-12-12T10:11:35.1816396Z    ^[[1m^[[96m|^[[0m       ^[[1m^[[93m^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1816563Z 
+windows	Build	2026-12-12T10:11:35.1816752Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: constant `ROW` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1817101Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:35:7
+windows	Build	2026-12-12T10:11:35.1817345Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1817601Z ^[[1m^[[96m35^[[0m ^[[1m^[[96m|^[[0m const ROW: i32 = 18;
+windows	Build	2026-12-12T10:11:35.1817914Z    ^[[1m^[[96m|^[[0m       ^[[1m^[[93m^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1818081Z 
+windows	Build	2026-12-12T10:11:35.1891131Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: variant `ToggleDrag` is never constructed^[[0m
+windows	Build	2026-12-12T10:11:35.1892563Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:53:5
+windows	Build	2026-12-12T10:11:35.1893875Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1894450Z ^[[1m^[[96m38^[[0m ^[[1m^[[96m|^[[0m pub enum Hit {
+windows	Build	2026-12-12T10:11:35.1895194Z    ^[[1m^[[96m|^[[0m          ^[[1m^[[96m---^[[0m ^[[1m^[[96mvariant in this enum^[[0m
+windows	Build	2026-12-12T10:11:35.1895954Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1896480Z ^[[1m^[[96m53^[[0m ^[[1m^[[96m|^[[0m     ToggleDrag,
+windows	Build	2026-12-12T10:11:35.1896981Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1898473Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1899754Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `Hit` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+windows	Build	2026-12-12T10:11:35.1900938Z 
+windows	Build	2026-12-12T10:11:35.1901754Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: field `tray` is never read^[[0m
+windows	Build	2026-12-12T10:11:35.1902842Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:91:5
+windows	Build	2026-12-12T10:11:35.1903526Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1904253Z ^[[1m^[[96m56^[[0m ^[[1m^[[96m|^[[0m pub struct App {
+windows	Build	2026-12-12T10:11:35.1904920Z    ^[[1m^[[96m|^[[0m            ^[[1m^[[96m---^[[0m ^[[1m^[[96mfield in this struct^[[0m
+windows	Build	2026-12-12T10:11:35.1905297Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1906200Z ^[[1m^[[96m91^[[0m ^[[1m^[[96m|^[[0m     tray: bool,
+windows	Build	2026-12-12T10:11:35.1906933Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1907246Z 
+windows	Build	2026-12-12T10:11:35.1907686Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: function `master_volume` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1909292Z    ^[[1m^[[96m--> ^[[0msrc\audio.rs:203:8
+windows	Build	2026-12-12T10:11:35.1909595Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1909972Z ^[[1m^[[96m203^[[0m ^[[1m^[[96m|^[[0m pub fn master_volume() -> Option<(f32, bool)> {
+windows	Build	2026-12-12T10:11:35.1910404Z     ^[[1m^[[96m|^[[0m        ^[[1m^[[93m^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1910612Z 
+windows	Build	2026-12-12T10:11:35.1910854Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: function `set_master_volume` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1911263Z    ^[[1m^[[96m--> ^[[0msrc\audio.rs:207:8
+windows	Build	2026-12-12T10:11:35.1911543Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1911853Z ^[[1m^[[96m207^[[0m ^[[1m^[[96m|^[[0m pub fn set_master_volume(level: f32) {
+windows	Build	2026-12-12T10:11:35.1912291Z     ^[[1m^[[96m|^[[0m        ^[[1m^[[93m^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1912491Z 
+windows	Build	2026-12-12T10:11:35.1912709Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: associated function `new` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1913131Z   ^[[1m^[[96m--> ^[[0msrc\launcher.rs:24:12
+windows	Build	2026-12-12T10:11:35.1913404Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1913644Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m impl Entry {
+windows	Build	2026-12-12T10:11:35.1914094Z    ^[[1m^[[96m|^[[0m ^[[1m^[[96m----------^[[0m ^[[1m^[[96massociated function in this implementation^[[0m
+windows	Build	2026-12-12T10:11:35.1914580Z ^[[1m^[[96m24^[[0m ^[[1m^[[96m|^[[0m     pub fn new(id: u64) -> Self {
+windows	Build	2026-12-12T10:11:35.1914945Z    ^[[1m^[[96m|^[[0m            ^[[1m^[[93m^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1915117Z 
+windows	Build	2026-12-12T10:11:35.1915315Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: method `next_id` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1915687Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:118:12
+windows	Build	2026-12-12T10:11:35.1915955Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1916450Z ^[[1m^[[96m 95^[[0m ^[[1m^[[96m|^[[0m impl Config {
+windows	Build	2026-12-12T10:11:35.1917103Z     ^[[1m^[[96m|^[[0m ^[[1m^[[96m-----------^[[0m ^[[1m^[[96mmethod in this implementation^[[0m
+windows	Build	2026-12-12T10:11:35.1917492Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1917826Z ^[[1m^[[96m118^[[0m ^[[1m^[[96m|^[[0m     pub fn next_id(&self) -> u64 {
+windows	Build	2026-12-12T10:11:35.1918201Z     ^[[1m^[[96m|^[[0m            ^[[1m^[[93m^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1918395Z 
+windows	Build	2026-12-12T10:11:35.1918622Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: function `icon_rgba` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1918998Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:183:8
+windows	Build	2026-12-12T10:11:35.1919273Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1919707Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m pub fn icon_rgba(path: &str, size: u32) -> Option<(Vec<u8>, u32, u32)> {
+windows	Build	2026-12-12T10:11:35.1920175Z     ^[[1m^[[96m|^[[0m        ^[[1m^[[93m^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1920364Z 
+windows	Build	2026-12-12T10:11:35.1920582Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: function `memory_percent` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1920980Z   ^[[1m^[[96m--> ^[[0msrc\perf.rs:43:8
+windows	Build	2026-12-12T10:11:35.1921236Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1921544Z ^[[1m^[[96m43^[[0m ^[[1m^[[96m|^[[0m pub fn memory_percent() -> Option<f32> {
+windows	Build	2026-12-12T10:11:35.1921923Z    ^[[1m^[[96m|^[[0m        ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1922115Z 
+windows	Build	2026-12-12T10:11:35.1922326Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: struct `Frame` is never constructed^[[0m
+windows	Build	2026-12-12T10:11:35.1922706Z    ^[[1m^[[96m--> ^[[0msrc\perf.rs:180:12
+windows	Build	2026-12-12T10:11:35.1922966Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1923211Z ^[[1m^[[96m180^[[0m ^[[1m^[[96m|^[[0m pub struct Frame {
+windows	Build	2026-12-12T10:11:35.1923541Z     ^[[1m^[[96m|^[[0m            ^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1923720Z 
+windows	Build	2026-12-12T10:11:35.1923926Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: struct `Rtss` is never constructed^[[0m
+windows	Build	2026-12-12T10:11:35.1924305Z    ^[[1m^[[96m--> ^[[0msrc\perf.rs:186:12
+windows	Build	2026-12-12T10:11:35.1924742Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1925006Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m pub struct Rtss {
+windows	Build	2026-12-12T10:11:35.1925331Z     ^[[1m^[[96m|^[[0m            ^[[1m^[[93m^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1925509Z 
+windows	Build	2026-12-12T10:11:35.1925732Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: constant `RTSS_SIGNATURE` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1926121Z    ^[[1m^[[96m--> ^[[0msrc\perf.rs:191:7
+windows	Build	2026-12-12T10:11:35.1926379Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1926712Z ^[[1m^[[96m191^[[0m ^[[1m^[[96m|^[[0m const RTSS_SIGNATURE: u32 = 0x5353_5452; // "RTSS"
+windows	Build	2026-12-12T10:11:35.1927228Z     ^[[1m^[[96m|^[[0m       ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1927420Z 
+windows	Build	2026-12-12T10:11:35.1927616Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: function `read_u32` is never used^[[0m
+windows	Build	2026-12-12T10:11:35.1927989Z    ^[[1m^[[96m--> ^[[0msrc\perf.rs:193:11
+windows	Build	2026-12-12T10:11:35.1928243Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1928613Z ^[[1m^[[96m193^[[0m ^[[1m^[[96m|^[[0m unsafe fn read_u32(base: *const u8, offset: usize) -> u32 {
+windows	Build	2026-12-12T10:11:35.1929051Z     ^[[1m^[[96m|^[[0m           ^[[1m^[[93m^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1929240Z 
+windows	Build	2026-12-12T10:11:35.1929538Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: associated items `new`, `ensure`, and `sample` are never used^[[0m
+windows	Build	2026-12-12T10:11:35.1929990Z    ^[[1m^[[96m--> ^[[0msrc\perf.rs:198:12
+windows	Build	2026-12-12T10:11:35.1930246Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.1930476Z ^[[1m^[[96m197^[[0m ^[[1m^[[96m|^[[0m impl Rtss {
+windows	Build	2026-12-12T10:11:35.1930914Z     ^[[1m^[[96m|^[[0m ^[[1m^[[96m---------^[[0m ^[[1m^[[96massociated items in this implementation^[[0m
+windows	Build	2026-12-12T10:11:35.1931377Z ^[[1m^[[96m198^[[0m ^[[1m^[[96m|^[[0m     pub fn new() -> Self {
+windows	Build	2026-12-12T10:11:35.1931711Z     ^[[1m^[[96m|^[[0m            ^[[1m^[[93m^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1931984Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1932252Z ^[[1m^[[96m205^[[0m ^[[1m^[[96m|^[[0m     fn ensure(&mut self) {
+windows	Build	2026-12-12T10:11:35.1932581Z     ^[[1m^[[96m|^[[0m        ^[[1m^[[93m^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1932844Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T10:11:35.1933194Z ^[[1m^[[96m228^[[0m ^[[1m^[[96m|^[[0m     pub fn sample(&mut self, pid: u32) -> Option<Frame> {
+windows	Build	2026-12-12T10:11:35.1933625Z     ^[[1m^[[96m|^[[0m            ^[[1m^[[93m^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.1933803Z 
+windows	Build	2026-12-12T10:11:35.3990574Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.3991334Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:137:13
+windows	Build	2026-12-12T10:11:35.3991717Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.3992167Z ^[[1m^[[96m137^[[0m ^[[1m^[[96m|^[[0m             TranslateMessage(&message);
+windows	Build	2026-12-12T10:11:35.3992757Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.3993169Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.3993738Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_must_use)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T10:11:35.3994455Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.3994901Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.3995352Z ^[[1m^[[96m137^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mTranslateMessage(&message);
+windows	Build	2026-12-12T10:11:35.3995900Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.3996147Z 
+windows	Build	2026-12-12T10:11:35.4117889Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: variable `WM_ERASEBKGND` should have a snake case name^[[0m
+windows	Build	2026-12-12T10:11:35.4118747Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:183:9
+windows	Build	2026-12-12T10:11:35.4119120Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4119531Z ^[[1m^[[96m183^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T10:11:35.4120350Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mhelp: convert the identifier to snake case: `wm_erasebkgnd`^[[0m
+windows	Build	2026-12-12T10:11:35.4120957Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4121790Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+windows	Build	2026-12-12T10:11:35.4122310Z 
+windows	Build	2026-12-12T10:11:35.4252326Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `Result` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4253742Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:220:17
+windows	Build	2026-12-12T10:11:35.4254738Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4255928Z ^[[1m^[[96m220^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m/^[[0m                 SetWindowPos(self.hwnd,
+windows	Build	2026-12-12T10:11:35.4258059Z ^[[1m^[[96m221^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                     Some(windows::Win32::UI::WindowsAndMessaging::HWND_TOPMOST),
+windows	Build	2026-12-12T10:11:35.4259564Z ^[[1m^[[96m222^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                     0,
+windows	Build	2026-12-12T10:11:35.4260450Z ^[[1m^[[96m223^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                     0,
+windows	Build	2026-12-12T10:11:35.4261402Z ^[[1m^[[96m...^[[0m   ^[[1m^[[93m|^[[0m
+windows	Build	2026-12-12T10:11:35.4262552Z ^[[1m^[[96m226^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                     SWP_NOMOVE | windows::Win32::UI::WindowsAndMessaging::SWP_NOACTIVATE,
+windows	Build	2026-12-12T10:11:35.4263402Z ^[[1m^[[96m227^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                 );
+windows	Build	2026-12-12T10:11:35.4263924Z     ^[[1m^[[96m|^[[0m ^[[1m^[[93m|_________________^^[[0m
+windows	Build	2026-12-12T10:11:35.4264423Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4265884Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: this `Result` may be an `Err` variant, which should be handled
+windows	Build	2026-12-12T10:11:35.4267190Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4268047Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4268675Z ^[[1m^[[96m220^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mlet _ = ^[[0mSetWindowPos(self.hwnd,
+windows	Build	2026-12-12T10:11:35.4269741Z     ^[[1m^[[96m|^[[0m                 ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4270008Z 
+windows	Build	2026-12-12T10:11:35.4270241Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4270744Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:228:17
+windows	Build	2026-12-12T10:11:35.4271983Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4272630Z ^[[1m^[[96m228^[[0m ^[[1m^[[96m|^[[0m                 ShowWindow(self.hwnd, SW_SHOW);
+windows	Build	2026-12-12T10:11:35.4273201Z     ^[[1m^[[96m|^[[0m                 ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4273841Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4274226Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4274597Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4275619Z ^[[1m^[[96m228^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mlet _ = ^[[0mShowWindow(self.hwnd, SW_SHOW);
+windows	Build	2026-12-12T10:11:35.4276813Z     ^[[1m^[[96m|^[[0m                 ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4277534Z 
+windows	Build	2026-12-12T10:11:35.4277858Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4278270Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:229:17
+windows	Build	2026-12-12T10:11:35.4278562Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4278915Z ^[[1m^[[96m229^[[0m ^[[1m^[[96m|^[[0m                 SetForegroundWindow(self.hwnd);
+windows	Build	2026-12-12T10:11:35.4279374Z     ^[[1m^[[96m|^[[0m                 ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4279696Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4280227Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4280600Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4281168Z ^[[1m^[[96m229^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mlet _ = ^[[0mSetForegroundWindow(self.hwnd);
+windows	Build	2026-12-12T10:11:35.4281632Z     ^[[1m^[[96m|^[[0m                 ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4281835Z 
+windows	Build	2026-12-12T10:11:35.4282036Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4282411Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:231:17
+windows	Build	2026-12-12T10:11:35.4282671Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4283220Z ^[[1m^[[96m231^[[0m ^[[1m^[[96m|^[[0m                 ShowWindow(self.hwnd, windows::Win32::UI::WindowsAndMessaging::SW_HIDE);
+windows	Build	2026-12-12T10:11:35.4283872Z     ^[[1m^[[96m|^[[0m                 ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4284269Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4284588Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4284927Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4285486Z ^[[1m^[[96m231^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mlet _ = ^[[0mShowWindow(self.hwnd, windows::Win32::UI::WindowsAndMessaging::SW_HIDE);
+windows	Build	2026-12-12T10:11:35.4286256Z     ^[[1m^[[96m|^[[0m                 ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4286444Z 
+windows	Build	2026-12-12T10:11:35.4286657Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4287037Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:234:13
+windows	Build	2026-12-12T10:11:35.4287320Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4287696Z ^[[1m^[[96m234^[[0m ^[[1m^[[96m|^[[0m             InvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4288199Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4288674Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4289588Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4290313Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4290949Z ^[[1m^[[96m234^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mInvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4291455Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4291658Z 
+windows	Build	2026-12-12T10:11:35.4291898Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4292295Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:242:17
+windows	Build	2026-12-12T10:11:35.4292576Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4292956Z ^[[1m^[[96m242^[[0m ^[[1m^[[96m|^[[0m                 InvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4293486Z     ^[[1m^[[96m|^[[0m                 ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4293842Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4294488Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4294876Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4295308Z ^[[1m^[[96m242^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mlet _ = ^[[0mInvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4295781Z     ^[[1m^[[96m|^[[0m                 ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4296168Z 
+windows	Build	2026-12-12T10:11:35.4296383Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4296760Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:304:13
+windows	Build	2026-12-12T10:11:35.4297029Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4297384Z ^[[1m^[[96m304^[[0m ^[[1m^[[96m|^[[0m             InvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4297856Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4298194Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4298508Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4298852Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4299256Z ^[[1m^[[96m304^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mInvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4299720Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4299916Z 
+windows	Build	2026-12-12T10:11:35.4300257Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4300736Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:358:17
+windows	Build	2026-12-12T10:11:35.4301006Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4301361Z ^[[1m^[[96m358^[[0m ^[[1m^[[96m|^[[0m                 InvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4301865Z     ^[[1m^[[96m|^[[0m                 ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4302205Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4302504Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4302837Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4303249Z ^[[1m^[[96m358^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mlet _ = ^[[0mInvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4303722Z     ^[[1m^[[96m|^[[0m                 ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4303914Z 
+windows	Build	2026-12-12T10:11:35.4304111Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4304485Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:376:25
+windows	Build	2026-12-12T10:11:35.4304741Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4305112Z ^[[1m^[[96m376^[[0m ^[[1m^[[96m|^[[0m                         InvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4306648Z     ^[[1m^[[96m|^[[0m                         ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4307031Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4307357Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4307694Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4308121Z ^[[1m^[[96m376^[[0m ^[[1m^[[96m| ^[[0m                        ^[[92mlet _ = ^[[0mInvalidateRect(Some(self.hwnd), None, false);
+windows	Build	2026-12-12T10:11:35.4308632Z     ^[[1m^[[96m|^[[0m                         ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4309323Z 
+windows	Build	2026-12-12T10:11:35.4309565Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `Result` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4309955Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:407:13
+windows	Build	2026-12-12T10:11:35.4310220Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4310574Z ^[[1m^[[96m407^[[0m ^[[1m^[[96m|^[[0m             GetClientRect(self.hwnd, &mut client);
+windows	Build	2026-12-12T10:11:35.4311029Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4311360Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4311753Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: this `Result` may be an `Err` variant, which should be handled
+windows	Build	2026-12-12T10:11:35.4312278Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4312611Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4312972Z ^[[1m^[[96m407^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mGetClientRect(self.hwnd, &mut client);
+windows	Build	2026-12-12T10:11:35.4313400Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4313592Z 
+windows	Build	2026-12-12T10:11:35.4313822Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `Result` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4314193Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:432:13
+windows	Build	2026-12-12T10:11:35.4314449Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4314856Z ^[[1m^[[96m432^[[0m ^[[1m^[[96m|^[[0m             BitBlt(hdc, 0, 0, width, height, Some(mem), 0, 0, SRCCOPY);
+windows	Build	2026-12-12T10:11:35.4315401Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4315766Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4316402Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: this `Result` may be an `Err` variant, which should be handled
+windows	Build	2026-12-12T10:11:35.4316958Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4317300Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4317764Z ^[[1m^[[96m432^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mBitBlt(hdc, 0, 0, width, height, Some(mem), 0, 0, SRCCOPY);
+windows	Build	2026-12-12T10:11:35.4318273Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4318458Z 
+windows	Build	2026-12-12T10:11:35.4318660Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4319025Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:434:13
+windows	Build	2026-12-12T10:11:35.4319289Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4319609Z ^[[1m^[[96m434^[[0m ^[[1m^[[96m|^[[0m             DeleteObject(HGDIOBJ(bmp.0));
+windows	Build	2026-12-12T10:11:35.4320035Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4320520Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4320893Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4321240Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4321588Z ^[[1m^[[96m434^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mDeleteObject(HGDIOBJ(bmp.0));
+windows	Build	2026-12-12T10:11:35.4321999Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4322188Z 
+windows	Build	2026-12-12T10:11:35.4322383Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4322742Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:435:13
+windows	Build	2026-12-12T10:11:35.4322992Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4323261Z ^[[1m^[[96m435^[[0m ^[[1m^[[96m|^[[0m             DeleteDC(mem);
+windows	Build	2026-12-12T10:11:35.4323609Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4323888Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4324174Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4324501Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4324946Z ^[[1m^[[96m435^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mDeleteDC(mem);
+windows	Build	2026-12-12T10:11:35.4325326Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4325504Z 
+windows	Build	2026-12-12T10:11:35.4325699Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4326073Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:436:13
+windows	Build	2026-12-12T10:11:35.4326331Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4326637Z ^[[1m^[[96m436^[[0m ^[[1m^[[96m|^[[0m             EndPaint(self.hwnd, &mut ps);
+windows	Build	2026-12-12T10:11:35.4327150Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4327463Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4327762Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4328085Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4328430Z ^[[1m^[[96m436^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mEndPaint(self.hwnd, &mut ps);
+windows	Build	2026-12-12T10:11:35.4328844Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4329026Z 
+windows	Build	2026-12-12T10:11:35.4329229Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `Result` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4329591Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:440:17
+windows	Build	2026-12-12T10:11:35.4329842Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4330177Z ^[[1m^[[96m440^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m/^[[0m                 SetWindowPos(self.hwnd,
+windows	Build	2026-12-12T10:11:35.4330627Z ^[[1m^[[96m441^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                     None,
+windows	Build	2026-12-12T10:11:35.4331027Z ^[[1m^[[96m442^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                     0,
+windows	Build	2026-12-12T10:11:35.4331416Z ^[[1m^[[96m443^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                     0,
+windows	Build	2026-12-12T10:11:35.4331754Z ^[[1m^[[96m...^[[0m   ^[[1m^[[93m|^[[0m
+windows	Build	2026-12-12T10:11:35.4332441Z ^[[1m^[[96m446^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                     SWP_NOMOVE | SWP_NOZORDER | windows::Win32::UI::WindowsAndMessaging::SWP_NOACTIVATE,
+windows	Build	2026-12-12T10:11:35.4333051Z ^[[1m^[[96m447^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[93m|^[[0m                 );
+windows	Build	2026-12-12T10:11:35.4333402Z     ^[[1m^[[96m|^[[0m ^[[1m^[[93m|_________________^^[[0m
+windows	Build	2026-12-12T10:11:35.4333685Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4334069Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: this `Result` may be an `Err` variant, which should be handled
+windows	Build	2026-12-12T10:11:35.4334575Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4334906Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4335574Z ^[[1m^[[96m440^[[0m ^[[1m^[[96m| ^[[0m                ^[[92mlet _ = ^[[0mSetWindowPos(self.hwnd,
+windows	Build	2026-12-12T10:11:35.4335997Z     ^[[1m^[[96m|^[[0m                 ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4336182Z 
+windows	Build	2026-12-12T10:11:35.4336557Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused `BOOL` that must be used^[[0m
+windows	Build	2026-12-12T10:11:35.4336938Z    ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:220:13
+windows	Build	2026-12-12T10:11:35.4337206Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4337509Z ^[[1m^[[96m220^[[0m ^[[1m^[[96m|^[[0m             TranslateMessage(&message);
+windows	Build	2026-12-12T10:11:35.4337913Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4338221Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4338521Z ^[[1m^[[96mhelp^[[0m: use `let _ = ...` to ignore the resulting value
+windows	Build	2026-12-12T10:11:35.4338850Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4339179Z ^[[1m^[[96m220^[[0m ^[[1m^[[96m| ^[[0m            ^[[92mlet _ = ^[[0mTranslateMessage(&message);
+windows	Build	2026-12-12T10:11:35.4339578Z     ^[[1m^[[96m|^[[0m             ^[[92m+++++++^[[0m
+windows	Build	2026-12-12T10:11:35.4339763Z 
+windows	Build	2026-12-12T10:11:35.4386097Z ^[[1m^[[91merror^[[0m^[[1m^[[97m: implicit autoref creates a reference to the dereference of a raw pointer^[[0m
+windows	Build	2026-12-12T10:11:35.4387306Z    ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:263:46
+windows	Build	2026-12-12T10:11:35.4387728Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4388334Z ^[[1m^[[96m263^[[0m ^[[1m^[[96m|^[[0m                         if let Some(entry) = (*state.app).config.entries.get(index) {
+windows	Build	2026-12-12T10:11:35.4389897Z     ^[[1m^[[96m|^[[0m                                              ^[[1m^[[91m^^^[[0m^[[1m^[[96m---------^[[0m^[[1m^[[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4390986Z     ^[[1m^[[96m|^[[0m                                                ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4391819Z     ^[[1m^[[96m|^[[0m                                                ^[[1m^[[96mthis raw pointer has type `*mut App`^[[0m
+windows	Build	2026-12-12T10:11:35.4392450Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4393314Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: creating a reference requires the pointer target to be valid and imposes aliasing requirements
+windows	Build	2026-12-12T10:11:35.4394610Z ^[[1m^[[92mnote^[[0m: autoref is being applied to this expression, resulting in: `&[launcher::Entry]`
+windows	Build	2026-12-12T10:11:35.4395572Z    ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:263:46
+windows	Build	2026-12-12T10:11:35.4396006Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4396658Z ^[[1m^[[96m263^[[0m ^[[1m^[[96m|^[[0m                         if let Some(entry) = (*state.app).config.entries.get(index) {
+windows	Build	2026-12-12T10:11:35.4397958Z     ^[[1m^[[96m|^[[0m                                              ^[[1m^[[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4398646Z ^[[1m^[[92mnote^[[0m: method calls to `get` require a reference
+windows	Build	2026-12-12T10:11:35.4399554Z    ^[[1m^[[96m--> ^[[0m/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\slice\mod.rs:574:4
+windows	Build	2026-12-12T10:11:35.4400536Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[deny(dangerous_implicit_autorefs)]` on by default
+windows	Build	2026-12-12T10:11:35.4401611Z ^[[1m^[[96mhelp^[[0m: try using a raw pointer method instead; or if this reference is intentional, make it explicit
+windows	Build	2026-12-12T10:11:35.4402414Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4403188Z ^[[1m^[[96m263^[[0m ^[[1m^[[96m| ^[[0m                        if let Some(entry) = ^[[92m(&^[[0m(*state.app).config.entries^[[92m)^[[0m.get(index) {
+windows	Build	2026-12-12T10:11:35.4404164Z     ^[[1m^[[96m|^[[0m                                              ^[[92m++^[[0m                           ^[[92m+^[[0m
+windows	Build	2026-12-12T10:11:35.4404630Z 
+windows	Build	2026-12-12T10:11:35.4405176Z ^[[1m^[[91merror^[[0m^[[1m^[[97m: implicit autoref creates a reference to the dereference of a raw pointer^[[0m
+windows	Build	2026-12-12T10:11:35.4405982Z    ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:297:47
+windows	Build	2026-12-12T10:11:35.4406427Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4407101Z ^[[1m^[[96m297^[[0m ^[[1m^[[96m|^[[0m                         if let Some(preset) = (*state.app).config.presets.get(index) {
+windows	Build	2026-12-12T10:11:35.4408141Z     ^[[1m^[[96m|^[[0m                                               ^[[1m^[[91m^^^[[0m^[[1m^[[96m---------^[[0m^[[1m^[[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4408966Z     ^[[1m^[[96m|^[[0m                                                 ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4409836Z     ^[[1m^[[96m|^[[0m                                                 ^[[1m^[[96mthis raw pointer has type `*mut App`^[[0m
+windows	Build	2026-12-12T10:11:35.4410300Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4410849Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: creating a reference requires the pointer target to be valid and imposes aliasing requirements
+windows	Build	2026-12-12T10:11:35.4411573Z ^[[1m^[[92mnote^[[0m: autoref is being applied to this expression, resulting in: `&[Preset]`
+windows	Build	2026-12-12T10:11:35.4412034Z    ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:297:47
+windows	Build	2026-12-12T10:11:35.4412309Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4412737Z ^[[1m^[[96m297^[[0m ^[[1m^[[96m|^[[0m                         if let Some(preset) = (*state.app).config.presets.get(index) {
+windows	Build	2026-12-12T10:11:35.4413690Z     ^[[1m^[[96m|^[[0m                                               ^[[1m^[[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T10:11:35.4414154Z ^[[1m^[[92mnote^[[0m: method calls to `get` require a reference
+windows	Build	2026-12-12T10:11:35.4415468Z    ^[[1m^[[96m--> ^[[0m/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\slice\mod.rs:574:4
+windows	Build	2026-12-12T10:11:35.4416401Z ^[[1m^[[96mhelp^[[0m: try using a raw pointer method instead; or if this reference is intentional, make it explicit
+windows	Build	2026-12-12T10:11:35.4416974Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T10:11:35.4417486Z ^[[1m^[[96m297^[[0m ^[[1m^[[96m| ^[[0m                        if let Some(preset) = ^[[92m(&^[[0m(*state.app).config.presets^[[92m)^[[0m.get(index) {
+windows	Build	2026-12-12T10:11:35.4418133Z     ^[[1m^[[96m|^[[0m                                               ^[[92m++^[[0m                           ^[[92m+^[[0m
+windows	Build	2026-12-12T10:11:35.4418607Z 
+windows	Build	2026-12-12T10:11:35.5793165Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 58 warnings
+windows	Build	2026-12-12T10:11:35.5796491Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 2 previous errors; 58 warnings emitted
+windows	Build	2026-12-12T10:11:35.6984402Z ##[error]Process completed with exit code 1.

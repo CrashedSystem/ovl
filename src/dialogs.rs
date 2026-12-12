@@ -260,7 +260,8 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
                     create("BUTTON", "취소", WS_CHILD | WS_VISIBLE | WS_TABSTOP, 290, 146, 72, 24, hwnd, ID_CANCEL);
 
                     if let Some(index) = state.index {
-                        if let Some(entry) = (*state.app).config.entries.get(index) {
+                        let app = &*state.app;
+                        if let Some(entry) = app.config.entries.get(index) {
                             set_text(hwnd, ID_NAME, &entry.label);
                             set_text(hwnd, ID_TARGET, &entry.target);
                             set_text(hwnd, ID_ICON, &entry.icon);
@@ -294,7 +295,8 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
                     }
 
                     if let Some(index) = state.index {
-                        if let Some(preset) = (*state.app).config.presets.get(index) {
+                        let app = &*state.app;
+                        if let Some(preset) = app.config.presets.get(index) {
                             set_text(hwnd, ID_NAME, &preset.name);
                             let render_index = preset
                                 .render
