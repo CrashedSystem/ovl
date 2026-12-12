@@ -260,6 +260,9 @@ impl App {
             .map(|(_, hit)| hit.clone());
         let Some(hit) = hit else {
             crate::log_line("click: no hit");
+            for (rect, _) in self.hits.iter().take(30) {
+                crate::log_line(&format!("  rect {} {} {} {}", rect.left, rect.top, rect.right, rect.bottom));
+            }
             return;
         };
         crate::log_line(&format!("hit {:?}", std::mem::discriminant(&hit)));
