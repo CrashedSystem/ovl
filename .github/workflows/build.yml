@@ -29,6 +29,9 @@ jobs:
           shared-key: msvc
           cache-on-failure: true
 
+      - name: Clean package
+        run: cargo clean -p ovl
+
       - name: Build
         run: cargo build --release --locked
 
