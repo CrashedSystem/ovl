@@ -265,6 +265,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_NCHITTEST => LRESULT(HTCLIENT as isize),
         WM_PRINTCLIENT => {
+            log_line("printclient");
             if let Some(app) = app {
                 app.render(HDC(wparam.0 as *mut core::ffi::c_void));
             }
