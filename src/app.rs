@@ -20,7 +20,6 @@ use crate::audio::{self, Device, Flow};
 use crate::launcher::{self, Entry, Preset};
 use crate::perf::{CpuSampler, GpuSampler, Memory};
 
-pub const WM_TRAY: u32 = WM_APP + 1;
 pub const ID_TRAY_OPEN: usize = 9001;
 pub const ID_TRAY_EXIT: usize = 9002;
 
@@ -97,12 +96,12 @@ impl App {
         unsafe {
             let font = CreateFontW(
                 -13, 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET,
-                OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
+                OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH.0,
                 w!("Gulim"),
             );
             let font_bold = CreateFontW(
                 -13, 0, 0, 0, 700, 0, 0, 0, DEFAULT_CHARSET,
-                OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
+                OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH.0,
                 w!("Gulim"),
             );
             let (volume, muted) = audio::volume(Flow::Render).unwrap_or((0.5, false));
@@ -218,8 +217,7 @@ impl App {
         unsafe {
             if self.visible {
                 let h = self.content_height;
-                SetWindowPos(
-                    Some(self.hwnd),
+                SetWindowPos(self.hwnd,
                     Some(windows::Win32::UI::WindowsAndMessaging::HWND_TOPMOST),
                     0,
                     0,
@@ -439,8 +437,7 @@ impl App {
 
             if self.content_height != y.max(60) {
                 self.content_height = y.max(60);
-                SetWindowPos(
-                    Some(self.hwnd),
+                SetWindowPos(self.hwnd,
                     None,
                     0,
                     0,

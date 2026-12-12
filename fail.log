@@ -1,768 +1,259 @@
-﻿windows	Build	癤?026-12-12T09:40:09.5186080Z ##[group]Run cargo build --release --locked
-windows	Build	2026-12-12T09:40:09.5186475Z ^[[36;1mcargo build --release --locked^[[0m
-windows	Build	2026-12-12T09:40:09.5737784Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
-windows	Build	2026-12-12T09:40:09.5738101Z env:
-windows	Build	2026-12-12T09:40:09.5738284Z   CARGO_TERM_COLOR: always
-windows	Build	2026-12-12T09:40:09.5738485Z   CARGO_INCREMENTAL: 0
-windows	Build	2026-12-12T09:40:09.5738906Z   CARGO_HOME: C:\Users\runneradmin\.cargo
-windows	Build	2026-12-12T09:40:09.5739309Z   CACHE_ON_FAILURE: true
-windows	Build	2026-12-12T09:40:09.5739510Z ##[endgroup]
-windows	Build	2026-12-12T09:40:11.2462602Z ^[[1m^[[92m    Updating^[[0m crates.io index
-windows	Build	2026-12-12T09:40:14.1627184Z ^[[1m^[[92m   Compiling^[[0m proc-macro2 v1.0.107
-windows	Build	2026-12-12T09:40:14.1710785Z ^[[1m^[[92m   Compiling^[[0m quote v1.0.47
-windows	Build	2026-12-12T09:40:27.1404815Z ^[[1m^[[92m   Compiling^[[0m syn v2.0.119
-windows	Build	2026-12-12T09:40:27.1405376Z ^[[1m^[[92m   Compiling^[[0m syn v3.0.10
-windows	Build	2026-12-12T09:40:29.0951531Z ^[[1m^[[92m   Compiling^[[0m serde_derive v1.0.230
-windows	Build	2026-12-12T09:40:30.1555940Z ^[[1m^[[92m   Compiling^[[0m windows-interface v0.101.0
-windows	Build	2026-12-12T09:40:30.1556933Z ^[[1m^[[92m   Compiling^[[0m windows-implement v0.101.0
-windows	Build	2026-12-12T09:40:30.9422286Z ^[[1m^[[92m   Compiling^[[0m windows-core v0.101.0
-windows	Build	2026-12-12T09:40:31.7118700Z ^[[1m^[[92m   Compiling^[[0m windows-time v0.101.0
-windows	Build	2026-12-12T09:40:31.7843626Z ^[[1m^[[92m   Compiling^[[0m windows-collections v0.101.0
-windows	Build	2026-12-12T09:40:32.0653353Z ^[[1m^[[92m   Compiling^[[0m windows-reference v0.101.0
-windows	Build	2026-12-12T09:40:32.2793240Z ^[[1m^[[92m   Compiling^[[0m windows-future v0.101.0
-windows	Build	2026-12-12T09:40:32.3164424Z ^[[1m^[[92m   Compiling^[[0m windows-numerics v0.101.0
-windows	Build	2026-12-12T09:40:32.4685081Z ^[[1m^[[92m   Compiling^[[0m serde v1.0.230
-windows	Build	2026-12-12T09:40:32.8487803Z ^[[1m^[[92m   Compiling^[[0m windows v0.101.0
-windows	Build	2026-12-12T09:40:52.6813129Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
-windows	Build	2026-12-12T09:40:52.9370741Z ^[[1m^[[91merror[E0432]^[[0m^[[1m^[[97m: unresolved import `windows::Win32::Graphics::Gdi::GetClientRect`^[[0m
-windows	Build	2026-12-12T09:40:52.9371305Z  ^[[1m^[[96m--> ^[[0msrc\app.rs:8:5
-windows	Build	2026-12-12T09:40:52.9371568Z   ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9372024Z ^[[1m^[[96m8^[[0m ^[[1m^[[96m|^[[0m     GetClientRect, GetTextColor, InvalidateRect, SelectObject, SetBkColor, SetBkMode, SetTextColor,
-windows	Build	2026-12-12T09:40:52.9372718Z   ^[[1m^[[96m|^[[0m     ^[[1m^[[91m^^^^^^^^^^^^^^[[0m ^[[1m^[[91mno `GetClientRect` in `Win32::Graphics::Gdi`^[[0m
-windows	Build	2026-12-12T09:40:52.9372965Z 
-windows	Build	2026-12-12T09:40:52.9499003Z ^[[1m^[[91merror[E0432]^[[0m^[[1m^[[97m: unresolved import `windows::Win32::UI::WindowsAndMessaging::UpdateWindow`^[[0m
-windows	Build	2026-12-12T09:40:52.9499626Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:23:84
-windows	Build	2026-12-12T09:40:52.9499866Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9500493Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m     SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage, UpdateWindow,
-windows	Build	2026-12-12T09:40:52.9501507Z    ^[[1m^[[96m|^[[0m                                                                                    ^[[1m^[[91m^^^^^^^^^^^^^[[0m ^[[1m^[[91mno `UpdateWindow` in `Win32::UI::WindowsAndMessaging`^[[0m
-windows	Build	2026-12-12T09:40:52.9501965Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9502202Z ^[[1m^[[96mhelp^[[0m: a similar name exists in the module
-windows	Build	2026-12-12T09:40:52.9502530Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9503046Z ^[[1m^[[96m23^[[0m ^[[91m- ^[[0m    SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage, ^[[91mUpdateWindow^[[0m,
-windows	Build	2026-12-12T09:40:52.9503743Z ^[[1m^[[96m23^[[0m ^[[92m+ ^[[0m    SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage, ^[[92mAnimateWindow^[[0m,
-windows	Build	2026-12-12T09:40:52.9504184Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9504286Z 
-windows	Build	2026-12-12T09:40:52.9504594Z ^[[1m^[[91merror[E0432]^[[0m^[[1m^[[97m: unresolved import `windows::Win32::Media::Audio::Endpoints`^[[0m
-windows	Build	2026-12-12T09:40:52.9504969Z  ^[[1m^[[96m--> ^[[0msrc\audio.rs:5:35
-windows	Build	2026-12-12T09:40:52.9505186Z   ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9505532Z ^[[1m^[[96m5^[[0m ^[[1m^[[96m|^[[0m use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
-windows	Build	2026-12-12T09:40:52.9506015Z   ^[[1m^[[96m|^[[0m                                   ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mcould not find `Endpoints` in `Audio`^[[0m
-windows	Build	2026-12-12T09:40:52.9508598Z   ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9508851Z ^[[1m^[[92mnote^[[0m: found an item that was configured out
-windows	Build	2026-12-12T09:40:52.9509460Z  ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Media\Audio\mod.rs:8:9
-windows	Build	2026-12-12T09:40:52.9510492Z   ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9510783Z ^[[1m^[[96m7^[[0m ^[[1m^[[96m|^[[0m #[cfg(feature = "Win32_Media_Audio_Endpoints")]
-windows	Build	2026-12-12T09:40:52.9511347Z   ^[[1m^[[96m|^[[0m       ^[[1m^[[96m---------------------------------------^[[0m ^[[1m^[[96mthe item is gated behind the `Win32_Media_Audio_Endpoints` feature^[[0m
-windows	Build	2026-12-12T09:40:52.9511818Z ^[[1m^[[96m8^[[0m ^[[1m^[[96m|^[[0m pub mod Endpoints;
-windows	Build	2026-12-12T09:40:52.9512085Z   ^[[1m^[[96m|^[[0m         ^[[1m^[[92m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:52.9512236Z 
-windows	Build	2026-12-12T09:40:52.9512622Z ^[[1m^[[91merror[E0432]^[[0m^[[1m^[[97m: unresolved import `windows::Win32::UI::WindowsAndMessaging::UpdateWindow`^[[0m
-windows	Build	2026-12-12T09:40:52.9513036Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:23:5
-windows	Build	2026-12-12T09:40:52.9513250Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9513662Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m     UpdateWindow, MSG, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_APP, WM_CLOSE, WM_COMMAND, WM_DESTROY,
-windows	Build	2026-12-12T09:40:52.9514274Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[91m^^^^^^^^^^^^^[[0m ^[[1m^[[91mno `UpdateWindow` in `Win32::UI::WindowsAndMessaging`^[[0m
-windows	Build	2026-12-12T09:40:52.9514614Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9514846Z ^[[1m^[[96mhelp^[[0m: a similar name exists in the module
-windows	Build	2026-12-12T09:40:52.9515100Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9515638Z ^[[1m^[[96m23^[[0m ^[[91m- ^[[0m    ^[[91mUpdateWindow^[[0m, MSG, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_APP, WM_CLOSE, WM_COMMAND, WM_DESTROY,
-windows	Build	2026-12-12T09:40:52.9516646Z ^[[1m^[[96m23^[[0m ^[[92m+ ^[[0m    ^[[92mAnimateWindow^[[0m, MSG, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_APP, WM_CLOSE, WM_COMMAND, WM_DESTROY,
-windows	Build	2026-12-12T09:40:52.9517239Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:52.9517340Z 
-windows	Build	2026-12-12T09:40:53.0619174Z ^[[1m^[[91merror[E0433]^[[0m^[[1m^[[97m: cannot find `WindowsAndMessaging` in `Win32`^[[0m
-windows	Build	2026-12-12T09:40:53.0619875Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:203:37
-windows	Build	2026-12-12T09:40:53.0620222Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0621004Z ^[[1m^[[96m203^[[0m ^[[1m^[[96m|^[[0m             let _ = windows::Win32::WindowsAndMessaging::GetWindowRect(hwnd, &mut rect);
-windows	Build	2026-12-12T09:40:53.0621950Z     ^[[1m^[[96m|^[[0m                                     ^[[1m^[[91m^^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mcould not find `WindowsAndMessaging` in `Win32`^[[0m
-windows	Build	2026-12-12T09:40:53.0622227Z 
-windows	Build	2026-12-12T09:40:53.0866092Z ^[[1m^[[91merror[E0433]^[[0m^[[1m^[[97m: cannot find module or crate `perf` in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0866560Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:219:24
-windows	Build	2026-12-12T09:40:53.0866793Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0867202Z ^[[1m^[[96m219^[[0m ^[[1m^[[96m|^[[0m             self.ram = perf::memory();
-windows	Build	2026-12-12T09:40:53.0867664Z     ^[[1m^[[96m|^[[0m                        ^[[1m^[[91m^^^^^[[0m ^[[1m^[[91muse of unresolved module or unlinked crate `perf`^[[0m
-windows	Build	2026-12-12T09:40:53.0868078Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0868453Z ^[[1m^[[96mhelp^[[0m: to make use of source file src\perf.rs, use `mod perf` in this file to declare the module
-windows	Build	2026-12-12T09:40:53.0868838Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:3:1
-windows	Build	2026-12-12T09:40:53.0869052Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0869264Z ^[[1m^[[96m  3^[[0m ^[[92m+ mod perf;^[[0m
-windows	Build	2026-12-12T09:40:53.0869484Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0869708Z ^[[1m^[[96mhelp^[[0m: consider importing this module
-windows	Build	2026-12-12T09:40:53.0869960Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0870204Z ^[[1m^[[96m  1^[[0m ^[[92m+ use crate::perf;^[[0m
-windows	Build	2026-12-12T09:40:53.0870438Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0870526Z 
-windows	Build	2026-12-12T09:40:53.0908442Z ^[[1m^[[91merror[E0425]^[[0m^[[1m^[[97m: cannot find value `SWP_NOMOVE` in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0908854Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:240:21
-windows	Build	2026-12-12T09:40:53.0909085Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0910528Z ^[[1m^[[96m240^[[0m ^[[1m^[[96m|^[[0m                     SWP_NOMOVE | windows::Win32::UI::WindowsAndMessaging::SWP_NOACTIVATE,
-windows	Build	2026-12-12T09:40:53.0911034Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^^^^^^[[0m ^[[1m^[[91mnot found in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0911394Z 
-windows	Build	2026-12-12T09:40:53.0913959Z ^[[1m^[[91merror[E0425]^[[0m^[[1m^[[97m: cannot find value `SWP_NOMOVE` in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0914660Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:461:21
-windows	Build	2026-12-12T09:40:53.0914903Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0915427Z ^[[1m^[[96m461^[[0m ^[[1m^[[96m|^[[0m                     SWP_NOMOVE | SWP_NOZORDER | windows::Win32::UI::WindowsAndMessaging::SWP_NOACTIVATE,
-windows	Build	2026-12-12T09:40:53.0915986Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^^^^^^[[0m ^[[1m^[[91mnot found in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0916206Z 
-windows	Build	2026-12-12T09:40:53.0916424Z ^[[1m^[[91merror[E0425]^[[0m^[[1m^[[97m: cannot find value `HTCAPTION` in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0916766Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:206:32
-windows	Build	2026-12-12T09:40:53.0917002Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0917282Z ^[[1m^[[96m206^[[0m ^[[1m^[[96m|^[[0m                 return LRESULT(HTCAPTION as isize);
-windows	Build	2026-12-12T09:40:53.0917695Z     ^[[1m^[[96m|^[[0m                                ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mnot found in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0917917Z 
-windows	Build	2026-12-12T09:40:53.0966108Z ^[[1m^[[91merror[E0422]^[[0m^[[1m^[[97m: cannot find struct, variant or union type `POINT` in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0966725Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:251:21
-windows	Build	2026-12-12T09:40:53.0967019Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.0967390Z ^[[1m^[[96m251^[[0m ^[[1m^[[96m|^[[0m     let mut point = POINT { x: 0, y: 0 };
-windows	Build	2026-12-12T09:40:53.0967922Z     ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^[[0m ^[[1m^[[91mnot found in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.0968214Z 
-windows	Build	2026-12-12T09:40:53.1535199Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `LPARAM`, `LRESULT`, `POINT`, and `WPARAM`^[[0m
-windows	Build	2026-12-12T09:40:53.1536559Z  ^[[1m^[[96m--> ^[[0msrc\app.rs:4:50
-windows	Build	2026-12-12T09:40:53.1536973Z   ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1537976Z ^[[1m^[[96m4^[[0m ^[[1m^[[96m|^[[0m use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
-windows	Build	2026-12-12T09:40:53.1539532Z   ^[[1m^[[96m|^[[0m                                                  ^[[1m^[[93m^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^[[0m        ^[[1m^[[93m^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1539972Z   ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1540314Z   ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-windows	Build	2026-12-12T09:40:53.1540609Z 
-windows	Build	2026-12-12T09:40:53.1540888Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `FF_DONTCARE`, `GetBkMode`, `GetTextColor`, and `SetBkColor`^[[0m
-windows	Build	2026-12-12T09:40:53.1541312Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:7:78
-windows	Build	2026-12-12T09:40:53.1541524Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1541919Z ^[[1m^[[96m 7^[[0m ^[[1m^[[96m|^[[0m     CreateSolidBrush, DeleteDC, DeleteObject, DrawTextW, EndPaint, FillRect, GetBkMode,
-windows	Build	2026-12-12T09:40:53.1542670Z    ^[[1m^[[96m|^[[0m                                                                              ^[[1m^[[93m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1543586Z ^[[1m^[[96m 8^[[0m ^[[1m^[[96m|^[[0m     GetClientRect, GetTextColor, InvalidateRect, SelectObject, SetBkColor, SetBkMode, SetTextColor,
-windows	Build	2026-12-12T09:40:53.1544501Z    ^[[1m^[[96m|^[[0m                    ^[[1m^[[93m^^^^^^^^^^^^^[[0m                                ^[[1m^[[93m^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1545380Z ^[[1m^[[96m 9^[[0m ^[[1m^[[96m|^[[0m     CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH, DEFAULT_QUALITY, DT_CENTER, DT_LEFT,
-windows	Build	2026-12-12T09:40:53.1546375Z ^[[1m^[[96m10^[[0m ^[[1m^[[96m|^[[0m     DT_SINGLELINE, DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, HDC, HFONT, OUT_DEFAULT_PRECIS,
-windows	Build	2026-12-12T09:40:53.1547365Z    ^[[1m^[[96m|^[[0m                                ^[[1m^[[93m^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1548134Z 
-windows	Build	2026-12-12T09:40:53.1548957Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `windows::Win32::System::LibraryLoader::GetModuleHandleW`^[[0m
-windows	Build	2026-12-12T09:40:53.1549980Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:13:5
-windows	Build	2026-12-12T09:40:53.1550346Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1550956Z ^[[1m^[[96m13^[[0m ^[[1m^[[96m|^[[0m use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-windows	Build	2026-12-12T09:40:53.1551646Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1552169Z 
-windows	Build	2026-12-12T09:40:53.1552700Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `windows::Win32::UI::Input::KeyboardAndMouse::GetKeyState`^[[0m
-windows	Build	2026-12-12T09:40:53.1553590Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:14:5
-windows	Build	2026-12-12T09:40:53.1553946Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1554498Z ^[[1m^[[96m14^[[0m ^[[1m^[[96m|^[[0m use windows::Win32::UI::Input::KeyboardAndMouse::GetKeyState;
-windows	Build	2026-12-12T09:40:53.1555182Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1555516Z 
-windows	Build	2026-12-12T09:40:53.1556158Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `NIF_ICON`, `NIF_MESSAGE`, `NIF_TIP`, `NIM_ADD`, `NIM_DELETE`, `NOTIFYICONDATAW`, and `Shell_NotifyIconW`^[[0m
-windows	Build	2026-12-12T09:40:53.1556992Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:16:21
-windows	Build	2026-12-12T09:40:53.1557334Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1558006Z ^[[1m^[[96m16^[[0m ^[[1m^[[96m|^[[0m     ExtractIconExW, Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE,
-windows	Build	2026-12-12T09:40:53.1559121Z    ^[[1m^[[96m|^[[0m                     ^[[1m^[[93m^^^^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1559854Z ^[[1m^[[96m17^[[0m ^[[1m^[[96m|^[[0m     NOTIFYICONDATAW,
-windows	Build	2026-12-12T09:40:53.1560294Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1560543Z 
-windows	Build	2026-12-12T09:40:53.1564536Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `AppendMenuW`, `CREATESTRUCTW`, `CS_HREDRAW`, `CS_VREDRAW`, `CW_USEDEFAULT`, `CreatePopupMenu`, `CreateWindowExW`, `DefWindowProcW`, `DestroyMenu`, `DispatchMessageW`, `GWLP_USERDATA`, `GetCursorPos`, `GetMessageW`, `GetWindowLongPtrW`, `HMENU`, `HTCAPTION`, `HTCLIENT`, `IDI_APPLICATION`, `KillTimer`, `LoadIconW`, `MF_STRING`, `PostMessageW`, `RegisterClassW`, `SendMessageW`, `SetTimer`, `SetWindowLongPtrW`, `TPM_RIGHTBUTTON`, `TrackPopupMenu`, `TranslateMessage`, `WM_CLOSE`, `WM_COMMAND`, `WM_CREATE`, `WM_DESTROY`, `WM_ERASEBKGND`, `WM_LBUTTONDOWN`, `WM_LBUTTONUP`, `WM_MOUSEMOVE`, `WM_NCHITTEST`, `WM_PAINT`, `WM_RBUTTONUP`, `WM_TIMER`, `WNDCLASSW`, `WS_EX_TOOLWINDOW`, `WS_EX_TOPMOST`, and `WS_POPUP`^[[0m
-windows	Build	2026-12-12T09:40:53.1567261Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:20:5
-windows	Build	2026-12-12T09:40:53.1567492Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1567918Z ^[[1m^[[96m20^[[0m ^[[1m^[[96m|^[[0m     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyMenu,
-windows	Build	2026-12-12T09:40:53.1569896Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m               ^[[1m^[[93m^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1571450Z ^[[1m^[[96m21^[[0m ^[[1m^[[96m|^[[0m     DispatchMessageW, DrawIconEx, GetCursorPos, GetMessageW, GetWindowLongPtrW, KillTimer,
-windows	Build	2026-12-12T09:40:53.1572290Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^^[[0m              ^[[1m^[[93m^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1572941Z ^[[1m^[[96m22^[[0m ^[[1m^[[96m|^[[0m     LoadIconW, PostMessageW, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer,
-windows	Build	2026-12-12T09:40:53.1588848Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^[[0m                       ^[[1m^[[93m^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1589783Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m     SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage, UpdateWindow,
-windows	Build	2026-12-12T09:40:53.1590601Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^^^[[0m                            ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1591691Z ^[[1m^[[96m24^[[0m ^[[1m^[[96m|^[[0m     CREATESTRUCTW, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, DI_NORMAL, GWLP_USERDATA, HMENU,
-windows	Build	2026-12-12T09:40:53.1592631Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^[[0m             ^[[1m^[[93m^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1594941Z ^[[1m^[[96m25^[[0m ^[[1m^[[96m|^[[0m     IDI_APPLICATION, MF_STRING, SWP_NOZORDER, SW_SHOW, TPM_RIGHTBUTTON, WM_APP, WM_CLOSE,
-windows	Build	2026-12-12T09:40:53.1595923Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^[[0m                         ^[[1m^[[93m^^^^^^^^^^^^^^^^[[0m          ^[[1m^[[93m^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1596889Z ^[[1m^[[96m26^[[0m ^[[1m^[[96m|^[[0m     WM_COMMAND, WM_CREATE, WM_DESTROY, WM_ERASEBKGND, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
-windows	Build	2026-12-12T09:40:53.1597981Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1598934Z ^[[1m^[[96m27^[[0m ^[[1m^[[96m|^[[0m     WM_NCHITTEST, WM_PAINT, WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_EX_TOOLWINDOW,
-windows	Build	2026-12-12T09:40:53.1599891Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1600385Z ^[[1m^[[96m28^[[0m ^[[1m^[[96m|^[[0m     WS_EX_TOPMOST, WS_POPUP, HTCLIENT, HTCAPTION,
-windows	Build	2026-12-12T09:40:53.1600799Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1601030Z 
-windows	Build	2026-12-12T09:40:53.1601224Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `Entry` and `Preset`^[[0m
-windows	Build	2026-12-12T09:40:53.1601537Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:32:29
-windows	Build	2026-12-12T09:40:53.1601748Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1602097Z ^[[1m^[[96m32^[[0m ^[[1m^[[96m|^[[0m use crate::launcher::{self, Entry, Preset};
-windows	Build	2026-12-12T09:40:53.1602454Z    ^[[1m^[[96m|^[[0m                             ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1602639Z 
-windows	Build	2026-12-12T09:40:53.1602827Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `Interface`^[[0m
-windows	Build	2026-12-12T09:40:53.1603120Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:184:34
-windows	Build	2026-12-12T09:40:53.1603342Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1603654Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m     use windows::core::{HSTRING, Interface};
-windows	Build	2026-12-12T09:40:53.1603993Z     ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1604171Z 
-windows	Build	2026-12-12T09:40:53.1604330Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `PCWSTR`^[[0m
-windows	Build	2026-12-12T09:40:53.1604609Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:12:24
-windows	Build	2026-12-12T09:40:53.1604828Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1605105Z ^[[1m^[[96m12^[[0m ^[[1m^[[96m|^[[0m use windows::core::{w, PCWSTR};
-windows	Build	2026-12-12T09:40:53.1605420Z    ^[[1m^[[96m|^[[0m                        ^[[1m^[[93m^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1605588Z 
-windows	Build	2026-12-12T09:40:53.1605735Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `HINSTANCE`^[[0m
-windows	Build	2026-12-12T09:40:53.1606015Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:13:34
-windows	Build	2026-12-12T09:40:53.1606220Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1606592Z ^[[1m^[[96m13^[[0m ^[[1m^[[96m|^[[0m use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
-windows	Build	2026-12-12T09:40:53.1607186Z    ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1607373Z 
-windows	Build	2026-12-12T09:40:53.1607615Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `SW_HIDE`, `SW_SHOW`, and `ShowWindow`^[[0m
-windows	Build	2026-12-12T09:40:53.1607963Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:22:55
-windows	Build	2026-12-12T09:40:53.1608175Z    ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.1608601Z ^[[1m^[[96m22^[[0m ^[[1m^[[96m|^[[0m     SetForegroundWindow, SetTimer, SetWindowLongPtrW, ShowWindow, TrackPopupMenu, TranslateMessage,
-windows	Build	2026-12-12T09:40:53.1609129Z    ^[[1m^[[96m|^[[0m                                                       ^[[1m^[[93m^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1610289Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.1610524Z ^[[1m^[[96m27^[[0m ^[[1m^[[96m|^[[0m     SW_HIDE, SW_SHOW, WM_NULL,
-windows	Build	2026-12-12T09:40:53.1610834Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.1610991Z 
-windows	Build	2026-12-12T09:40:53.5602070Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.5602480Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:112:75
-windows	Build	2026-12-12T09:40:53.5602965Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.5603235Z ^[[1m^[[96m110^[[0m ^[[1m^[[96m|^[[0m             let font = CreateFontW(
-windows	Build	2026-12-12T09:40:53.5603688Z     ^[[1m^[[96m|^[[0m                        ^[[1m^[[96m-----------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.5604188Z ^[[1m^[[96m111^[[0m ^[[1m^[[96m|^[[0m                 -13, 0, 0, 0, FW_NORMAL.0 as i32, 0, 0, 0, DEFAULT_CHARSET,
-windows	Build	2026-12-12T09:40:53.5604713Z ^[[1m^[[96m112^[[0m ^[[1m^[[96m|^[[0m                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
-windows	Build	2026-12-12T09:40:53.5605281Z     ^[[1m^[[96m|^[[0m                                                                           ^[[1m^[[91m^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `u32`, found `FONT_PITCH`^[[0m
-windows	Build	2026-12-12T09:40:53.5605654Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.5605873Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.5606454Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:335:15
-windows	Build	2026-12-12T09:40:53.5606948Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.5607846Z ^[[1m^[[96m335^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn CreateFontW<P13>(cheight: i32, cwidth: i32, cescapement: i32, corientation: i32, cweight: i32, bitalic: u32, bunderli^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.5608458Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.5608616Z 
-windows	Build	2026-12-12T09:40:53.5617405Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.5617785Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:117:75
-windows	Build	2026-12-12T09:40:53.5618024Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.5618328Z ^[[1m^[[96m115^[[0m ^[[1m^[[96m|^[[0m             let font_bold = CreateFontW(
-windows	Build	2026-12-12T09:40:53.5618786Z     ^[[1m^[[96m|^[[0m                             ^[[1m^[[96m-----------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.5619273Z ^[[1m^[[96m116^[[0m ^[[1m^[[96m|^[[0m                 -13, 0, 0, 0, FW_BOLD.0 as i32, 0, 0, 0, DEFAULT_CHARSET,
-windows	Build	2026-12-12T09:40:53.5619771Z ^[[1m^[[96m117^[[0m ^[[1m^[[96m|^[[0m                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
-windows	Build	2026-12-12T09:40:53.5620329Z     ^[[1m^[[96m|^[[0m                                                                           ^[[1m^[[91m^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `u32`, found `FONT_PITCH`^[[0m
-windows	Build	2026-12-12T09:40:53.5620684Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.5620892Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.5621467Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:335:15
-windows	Build	2026-12-12T09:40:53.5621948Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.5622480Z ^[[1m^[[96m335^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn CreateFontW<P13>(cheight: i32, cwidth: i32, cescapement: i32, corientation: i32, cweight: i32, bitalic: u32, bunderli^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.5623034Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.5623395Z 
-windows	Build	2026-12-12T09:40:53.6135673Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6136097Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:248:28
-windows	Build	2026-12-12T09:40:53.6136336Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6136639Z ^[[1m^[[96m 248^[[0m ^[[1m^[[96m|^[[0m             InvalidateRect(self.hwnd, None, false);
-windows	Build	2026-12-12T09:40:53.6137136Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m--------------^[[0m ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `Option<HWND>`, found `HWND`^[[0m
-windows	Build	2026-12-12T09:40:53.6137521Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6138089Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6138649Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6139175Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.6139532Z               found struct `HWND`
-windows	Build	2026-12-12T09:40:53.6139943Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6140529Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1504:15
-windows	Build	2026-12-12T09:40:53.6141018Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6141632Z ^[[1m^[[96m1504^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn InvalidateRect(hwnd: Option<super::super::Foundation::HWND>, lprect: Option<*const super::super::Foundation::RECT>, ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.6142226Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6142545Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.6142814Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6143165Z ^[[1m^[[96m 248^[[0m ^[[1m^[[96m| ^[[0m            InvalidateRect(^[[92mSome(^[[0mself.hwnd^[[92m)^[[0m, None, false);
-windows	Build	2026-12-12T09:40:53.6143575Z      ^[[1m^[[96m|^[[0m                            ^[[92m+++++^[[0m         ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.6143747Z 
-windows	Build	2026-12-12T09:40:53.6151194Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6151643Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:256:32
-windows	Build	2026-12-12T09:40:53.6151985Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6152386Z ^[[1m^[[96m 256^[[0m ^[[1m^[[96m|^[[0m                 InvalidateRect(self.hwnd, None, false);
-windows	Build	2026-12-12T09:40:53.6153057Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96m--------------^[[0m ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `Option<HWND>`, found `HWND`^[[0m
-windows	Build	2026-12-12T09:40:53.6153594Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6154064Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6154406Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6154841Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.6155206Z               found struct `HWND`
-windows	Build	2026-12-12T09:40:53.6155448Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6156026Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1504:15
-windows	Build	2026-12-12T09:40:53.6156513Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6157107Z ^[[1m^[[96m1504^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn InvalidateRect(hwnd: Option<super::super::Foundation::HWND>, lprect: Option<*const super::super::Foundation::RECT>, ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.6157687Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6158305Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.6158553Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6158901Z ^[[1m^[[96m 256^[[0m ^[[1m^[[96m| ^[[0m                InvalidateRect(^[[92mSome(^[[0mself.hwnd^[[92m)^[[0m, None, false);
-windows	Build	2026-12-12T09:40:53.6159315Z      ^[[1m^[[96m|^[[0m                                ^[[92m+++++^[[0m         ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.6159491Z 
-windows	Build	2026-12-12T09:40:53.6185443Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6185764Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:318:28
-windows	Build	2026-12-12T09:40:53.6186000Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6186275Z ^[[1m^[[96m 318^[[0m ^[[1m^[[96m|^[[0m             InvalidateRect(self.hwnd, None, false);
-windows	Build	2026-12-12T09:40:53.6186756Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m--------------^[[0m ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `Option<HWND>`, found `HWND`^[[0m
-windows	Build	2026-12-12T09:40:53.6187134Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6187453Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6187730Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6188380Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.6188731Z               found struct `HWND`
-windows	Build	2026-12-12T09:40:53.6188978Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6189542Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1504:15
-windows	Build	2026-12-12T09:40:53.6190175Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6190763Z ^[[1m^[[96m1504^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn InvalidateRect(hwnd: Option<super::super::Foundation::HWND>, lprect: Option<*const super::super::Foundation::RECT>, ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.6191369Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6191679Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.6191929Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6192267Z ^[[1m^[[96m 318^[[0m ^[[1m^[[96m| ^[[0m            InvalidateRect(^[[92mSome(^[[0mself.hwnd^[[92m)^[[0m, None, false);
-windows	Build	2026-12-12T09:40:53.6192689Z      ^[[1m^[[96m|^[[0m                            ^[[92m+++++^[[0m         ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.6192863Z 
-windows	Build	2026-12-12T09:40:53.6226036Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6226365Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:351:21
-windows	Build	2026-12-12T09:40:53.6226604Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6226981Z ^[[1m^[[96m 350^[[0m ^[[1m^[[96m|^[[0m                 windows::Win32::UI::WindowsAndMessaging::MessageBoxW(
-windows	Build	2026-12-12T09:40:53.6227553Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96m----------------------------------------------------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6228020Z ^[[1m^[[96m 351^[[0m ^[[1m^[[96m|^[[0m                     self.hwnd,
-windows	Build	2026-12-12T09:40:53.6228416Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `Option<HWND>`, found `HWND`^[[0m
-windows	Build	2026-12-12T09:40:53.6228730Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6229152Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.6229510Z               found struct `HWND`
-windows	Build	2026-12-12T09:40:53.6229746Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6230347Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:1726:15
-windows	Build	2026-12-12T09:40:53.6230867Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6231505Z ^[[1m^[[96m1726^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn MessageBoxW<P1, P2>(hwnd: Option<super::super::Foundation::HWND>, lptext: P1, lpcaption: P2, utype: MESSAGEBOX_STYLE^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.6232076Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6232382Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.6232632Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6232911Z ^[[1m^[[96m 351^[[0m ^[[1m^[[96m| ^[[0m                    ^[[92mSome(^[[0mself.hwnd^[[92m)^[[0m,
-windows	Build	2026-12-12T09:40:53.6233264Z      ^[[1m^[[96m|^[[0m                     ^[[92m+++++^[[0m         ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.6233444Z 
-windows	Build	2026-12-12T09:40:53.6720677Z ^[[1m^[[91merror[E0599]^[[0m^[[1m^[[97m: no method named `width` found for struct `RECT` in the current scope^[[0m
-windows	Build	2026-12-12T09:40:53.6721433Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:363:54
-windows	Build	2026-12-12T09:40:53.6721749Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6722264Z ^[[1m^[[96m363^[[0m ^[[1m^[[96m|^[[0m             let ratio = ((x - row.left) as f32 / row.width() as f32).clamp(0.0, 1.0);
-windows	Build	2026-12-12T09:40:53.6723025Z     ^[[1m^[[96m|^[[0m                                                      ^[[1m^[[91m^^^^^^[[0m ^[[1m^[[91mmethod not found in `RECT`^[[0m
-windows	Build	2026-12-12T09:40:53.6723420Z 
-windows	Build	2026-12-12T09:40:53.6736343Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6736837Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:372:32
-windows	Build	2026-12-12T09:40:53.6737161Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6737892Z ^[[1m^[[96m 372^[[0m ^[[1m^[[96m|^[[0m                 InvalidateRect(self.hwnd, None, false);
-windows	Build	2026-12-12T09:40:53.6739195Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96m--------------^[[0m ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `Option<HWND>`, found `HWND`^[[0m
-windows	Build	2026-12-12T09:40:53.6739890Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6740692Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6741206Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6742025Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.6742651Z               found struct `HWND`
-windows	Build	2026-12-12T09:40:53.6743047Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6744062Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1504:15
-windows	Build	2026-12-12T09:40:53.6744943Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6745996Z ^[[1m^[[96m1504^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn InvalidateRect(hwnd: Option<super::super::Foundation::HWND>, lprect: Option<*const super::super::Foundation::RECT>, ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.6747027Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6747541Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.6747976Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6748557Z ^[[1m^[[96m 372^[[0m ^[[1m^[[96m| ^[[0m                InvalidateRect(^[[92mSome(^[[0mself.hwnd^[[92m)^[[0m, None, false);
-windows	Build	2026-12-12T09:40:53.6749270Z      ^[[1m^[[96m|^[[0m                                ^[[92m+++++^[[0m         ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.6749584Z 
-windows	Build	2026-12-12T09:40:53.6755154Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6755667Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:390:40
-windows	Build	2026-12-12T09:40:53.6756020Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6756490Z ^[[1m^[[96m 390^[[0m ^[[1m^[[96m|^[[0m                         InvalidateRect(self.hwnd, None, false);
-windows	Build	2026-12-12T09:40:53.6757353Z      ^[[1m^[[96m|^[[0m                         ^[[1m^[[96m--------------^[[0m ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `Option<HWND>`, found `HWND`^[[0m
-windows	Build	2026-12-12T09:40:53.6758030Z      ^[[1m^[[96m|^[[0m                         ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6758598Z      ^[[1m^[[96m|^[[0m                         ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6759102Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6759790Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.6760386Z               found struct `HWND`
-windows	Build	2026-12-12T09:40:53.6760762Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6761723Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1504:15
-windows	Build	2026-12-12T09:40:53.6762570Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6763559Z ^[[1m^[[96m1504^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn InvalidateRect(hwnd: Option<super::super::Foundation::HWND>, lprect: Option<*const super::super::Foundation::RECT>, ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.6764538Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6765027Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.6765440Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6766013Z ^[[1m^[[96m 390^[[0m ^[[1m^[[96m| ^[[0m                        InvalidateRect(^[[92mSome(^[[0mself.hwnd^[[92m)^[[0m, None, false);
-windows	Build	2026-12-12T09:40:53.6766734Z      ^[[1m^[[96m|^[[0m                                        ^[[92m+++++^[[0m         ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.6767059Z 
-windows	Build	2026-12-12T09:40:53.6769326Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6769790Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:425:42
-windows	Build	2026-12-12T09:40:53.6770144Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6770584Z ^[[1m^[[96m425^[[0m ^[[1m^[[96m|^[[0m             let mem = CreateCompatibleDC(hdc);
-windows	Build	2026-12-12T09:40:53.6772606Z     ^[[1m^[[96m|^[[0m                       ^[[1m^[[96m------------------^[[0m ^[[1m^[[91m^^^^[[0m ^[[1m^[[91mexpected `Option<HDC>`, found `HDC`^[[0m
-windows	Build	2026-12-12T09:40:53.6773286Z     ^[[1m^[[96m|^[[0m                       ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6773852Z     ^[[1m^[[96m|^[[0m                       ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6774950Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6775646Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHDC^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.6776231Z              found struct `HDC`
-windows	Build	2026-12-12T09:40:53.6776595Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6777544Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:216:15
-windows	Build	2026-12-12T09:40:53.6778372Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6778872Z ^[[1m^[[96m216^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn CreateCompatibleDC(hdc: Option<HDC>) -> HDC {
-windows	Build	2026-12-12T09:40:53.6779509Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6780002Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.6780408Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6780920Z ^[[1m^[[96m425^[[0m ^[[1m^[[96m| ^[[0m            let mem = CreateCompatibleDC(^[[92mSome(^[[0mhdc^[[92m)^[[0m);
-windows	Build	2026-12-12T09:40:53.6781605Z     ^[[1m^[[96m|^[[0m                                          ^[[92m+++++^[[0m   ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.6781921Z 
-windows	Build	2026-12-12T09:40:53.6822183Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6822671Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:427:41
-windows	Build	2026-12-12T09:40:53.6823022Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6823466Z ^[[1m^[[96m 427^[[0m ^[[1m^[[96m|^[[0m             let old = SelectObject(mem, bmp);
-windows	Build	2026-12-12T09:40:53.6824257Z      ^[[1m^[[96m|^[[0m                       ^[[1m^[[96m------------^[[0m      ^[[1m^[[91m^^^^[[0m ^[[1m^[[91mexpected `HGDIOBJ`, found `HBITMAP`^[[0m
-windows	Build	2026-12-12T09:40:53.6824936Z      ^[[1m^[[96m|^[[0m                       ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6825513Z      ^[[1m^[[96m|^[[0m                       ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6825999Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6826316Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6827282Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1906:15
-windows	Build	2026-12-12T09:40:53.6828133Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6828647Z ^[[1m^[[96m1906^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SelectObject(hdc: HDC, h: HGDIOBJ) -> HGDIOBJ {
-windows	Build	2026-12-12T09:40:53.6829265Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6829985Z ^[[1m^[[96mhelp^[[0m: call `Into::into` on this expression to convert `HBITMAP` into `HGDIOBJ`
-windows	Build	2026-12-12T09:40:53.6830537Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6831007Z ^[[1m^[[96m 427^[[0m ^[[1m^[[96m| ^[[0m            let old = SelectObject(mem, bmp^[[92m.into()^[[0m);
-windows	Build	2026-12-12T09:40:53.6831625Z      ^[[1m^[[96m|^[[0m                                            ^[[92m+++++++^[[0m
-windows	Build	2026-12-12T09:40:53.6831930Z 
-windows	Build	2026-12-12T09:40:53.6833045Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6833521Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:432:31
-windows	Build	2026-12-12T09:40:53.6833879Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6834293Z ^[[1m^[[96m 432^[[0m ^[[1m^[[96m|^[[0m             SelectObject(mem, self.font);
-windows	Build	2026-12-12T09:40:53.6835059Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m------------^[[0m      ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HGDIOBJ`, found `HFONT`^[[0m
-windows	Build	2026-12-12T09:40:53.6835688Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6836207Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6836675Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6836999Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6838187Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1906:15
-windows	Build	2026-12-12T09:40:53.6839023Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6839530Z ^[[1m^[[96m1906^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SelectObject(hdc: HDC, h: HGDIOBJ) -> HGDIOBJ {
-windows	Build	2026-12-12T09:40:53.6840308Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6840971Z ^[[1m^[[96mhelp^[[0m: call `Into::into` on this expression to convert `HFONT` into `HGDIOBJ`
-windows	Build	2026-12-12T09:40:53.6841505Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6841967Z ^[[1m^[[96m 432^[[0m ^[[1m^[[96m| ^[[0m            SelectObject(mem, self.font^[[92m.into()^[[0m);
-windows	Build	2026-12-12T09:40:53.6842565Z      ^[[1m^[[96m|^[[0m                                        ^[[92m+++++++^[[0m
-windows	Build	2026-12-12T09:40:53.6842861Z 
-windows	Build	2026-12-12T09:40:53.6845735Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6846202Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:446:46
-windows	Build	2026-12-12T09:40:53.6846557Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6847049Z ^[[1m^[[96m446^[[0m ^[[1m^[[96m|^[[0m             BitBlt(hdc, 0, 0, width, height, mem, 0, 0, SRCCOPY);
-windows	Build	2026-12-12T09:40:53.6847885Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m------^[[0m                           ^[[1m^[[91m^^^^[[0m ^[[1m^[[91mexpected `Option<HDC>`, found `HDC`^[[0m
-windows	Build	2026-12-12T09:40:53.6848519Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6849038Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6849516Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6850192Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHDC^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.6850780Z              found struct `HDC`
-windows	Build	2026-12-12T09:40:53.6851146Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6852094Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:81:15
-windows	Build	2026-12-12T09:40:53.6853117Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6854424Z ^[[1m^[[96m 81^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn BitBlt(hdc: HDC, x: i32, y: i32, cx: i32, cy: i32, hdcsrc: Option<HDC>, x1: i32, y1: i32, rop: ROP_CODE) -> windows_c^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.6855068Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6855406Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.6855667Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6856049Z ^[[1m^[[96m446^[[0m ^[[1m^[[96m| ^[[0m            BitBlt(hdc, 0, 0, width, height, ^[[92mSome(^[[0mmem^[[92m)^[[0m, 0, 0, SRCCOPY);
-windows	Build	2026-12-12T09:40:53.6856505Z     ^[[1m^[[96m|^[[0m                                              ^[[92m+++++^[[0m   ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.6856691Z 
-windows	Build	2026-12-12T09:40:53.6856851Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6857129Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:448:26
-windows	Build	2026-12-12T09:40:53.6857346Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6857602Z ^[[1m^[[96m448^[[0m ^[[1m^[[96m|^[[0m             DeleteObject(bmp);
-windows	Build	2026-12-12T09:40:53.6858028Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m------------^[[0m ^[[1m^[[91m^^^^[[0m ^[[1m^[[91mexpected `HGDIOBJ`, found `HBITMAP`^[[0m
-windows	Build	2026-12-12T09:40:53.6858385Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6858704Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.6858984Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6859185Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.6859748Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:489:15
-windows	Build	2026-12-12T09:40:53.6860240Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6860624Z ^[[1m^[[96m489^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn DeleteObject(ho: HGDIOBJ) -> windows_core::BOOL {
-windows	Build	2026-12-12T09:40:53.6860997Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.6861567Z ^[[1m^[[96mhelp^[[0m: call `Into::into` on this expression to convert `HBITMAP` into `HGDIOBJ`
-windows	Build	2026-12-12T09:40:53.6861914Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6862193Z ^[[1m^[[96m448^[[0m ^[[1m^[[96m| ^[[0m            DeleteObject(bmp^[[92m.into()^[[0m);
-windows	Build	2026-12-12T09:40:53.6862529Z     ^[[1m^[[96m|^[[0m                             ^[[92m+++++++^[[0m
-windows	Build	2026-12-12T09:40:53.6862805Z 
-windows	Build	2026-12-12T09:40:53.6930248Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6930969Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:469:41
-windows	Build	2026-12-12T09:40:53.6931329Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6931910Z ^[[1m^[[96m469^[[0m ^[[1m^[[96m|^[[0m             SelectObject(hdc, if bold { self.font_bold } else { self.font });
-windows	Build	2026-12-12T09:40:53.6932779Z     ^[[1m^[[96m|^[[0m                                         ^[[1m^[[91m^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HGDIOBJ`, found `HFONT`^[[0m
-windows	Build	2026-12-12T09:40:53.6933335Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6933932Z ^[[1m^[[96mhelp^[[0m: call `Into::into` on this expression to convert `HFONT` into `HGDIOBJ`
-windows	Build	2026-12-12T09:40:53.6934495Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6935133Z ^[[1m^[[96m469^[[0m ^[[1m^[[96m| ^[[0m            SelectObject(hdc, if bold { self.font_bold^[[92m.into()^[[0m } else { self.font });
-windows	Build	2026-12-12T09:40:53.6935892Z     ^[[1m^[[96m|^[[0m                                                       ^[[92m+++++++^[[0m
-windows	Build	2026-12-12T09:40:53.6936228Z 
-windows	Build	2026-12-12T09:40:53.6937828Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.6938284Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:469:65
-windows	Build	2026-12-12T09:40:53.6938643Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6939201Z ^[[1m^[[96m469^[[0m ^[[1m^[[96m|^[[0m             SelectObject(hdc, if bold { self.font_bold } else { self.font });
-windows	Build	2026-12-12T09:40:53.6940088Z     ^[[1m^[[96m|^[[0m                                                                 ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HGDIOBJ`, found `HFONT`^[[0m
-windows	Build	2026-12-12T09:40:53.6940668Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6941221Z ^[[1m^[[96mhelp^[[0m: call `Into::into` on this expression to convert `HFONT` into `HGDIOBJ`
-windows	Build	2026-12-12T09:40:53.6941762Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6942899Z ^[[1m^[[96m469^[[0m ^[[1m^[[96m| ^[[0m            SelectObject(hdc, if bold { self.font_bold } else { self.font^[[92m.into()^[[0m });
-windows	Build	2026-12-12T09:40:53.6943449Z     ^[[1m^[[96m|^[[0m                                                                          ^[[92m+++++++^[[0m
-windows	Build	2026-12-12T09:40:53.6943665Z 
-windows	Build	2026-12-12T09:40:53.6943923Z ^[[1m^[[91merror[E0600]^[[0m^[[1m^[[97m: cannot apply unary operator `-` to type `usize`^[[0m
-windows	Build	2026-12-12T09:40:53.6944274Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:473:39
-windows	Build	2026-12-12T09:40:53.6944490Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6944897Z ^[[1m^[[96m473^[[0m ^[[1m^[[96m|^[[0m             DrawTextW(hdc, &mut wide, -1, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.6945414Z     ^[[1m^[[96m|^[[0m                                       ^[[1m^[[91m^^^[[0m ^[[1m^[[91mcannot apply unary operator `-`^[[0m
-windows	Build	2026-12-12T09:40:53.6945718Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6945976Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: unsigned values cannot be negated
-windows	Build	2026-12-12T09:40:53.6946327Z ^[[1m^[[96mhelp^[[0m: you may have meant the maximum value of `usize`
-windows	Build	2026-12-12T09:40:53.6946591Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6946961Z ^[[1m^[[96m473^[[0m ^[[91m- ^[[0m            DrawTextW(hdc, &mut wide, ^[[91m-1^[[0m, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.6947624Z ^[[1m^[[96m473^[[0m ^[[92m+ ^[[0m            DrawTextW(hdc, &mut wide, ^[[92musize::MAX^[[0m, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.6948005Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.6948097Z 
-windows	Build	2026-12-12T09:40:53.7035493Z ^[[1m^[[91merror[E0061]^[[0m^[[1m^[[97m: this function takes 4 arguments but 5 arguments were supplied^[[0m
-windows	Build	2026-12-12T09:40:53.7036204Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:473:13
-windows	Build	2026-12-12T09:40:53.7036556Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7037191Z ^[[1m^[[96m473^[[0m ^[[1m^[[96m|^[[0m             DrawTextW(hdc, &mut wide, -1, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7038467Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[91m^^^^^^^^^^[[0m                 ^[[1m^[[96m--^[[0m ^[[1m^[[96munexpected argument #3 of type `usize`^[[0m
-windows	Build	2026-12-12T09:40:53.7039057Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7039373Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.7040333Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:560:15
-windows	Build	2026-12-12T09:40:53.7041356Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7042364Z ^[[1m^[[96m560^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn DrawTextW(hdc: HDC, lpchtext: &mut [u16], lprc: *mut super::super::Foundation::RECT, format: DRAW_TEXT_FORMAT) -> i32 {
-windows	Build	2026-12-12T09:40:53.7043257Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7043697Z ^[[1m^[[96mhelp^[[0m: remove the extra argument
-windows	Build	2026-12-12T09:40:53.7044070Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7044721Z ^[[1m^[[96m473^[[0m ^[[91m- ^[[0m            DrawTextW(hdc, &mut wide^[[91m, -1^[[0m, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7045669Z ^[[1m^[[96m473^[[0m ^[[92m+ ^[[0m            DrawTextW(hdc, &mut wide, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7046256Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7046405Z 
-windows	Build	2026-12-12T09:40:53.7049607Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.7050631Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:479:31
-windows	Build	2026-12-12T09:40:53.7050980Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7051276Z ^[[1m^[[96m 479^[[0m ^[[1m^[[96m|^[[0m             SelectObject(hdc, self.font);
-windows	Build	2026-12-12T09:40:53.7051845Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m------------^[[0m      ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HGDIOBJ`, found `HFONT`^[[0m
-windows	Build	2026-12-12T09:40:53.7052238Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7052558Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.7052841Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7053076Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.7054550Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1906:15
-windows	Build	2026-12-12T09:40:53.7055180Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7055539Z ^[[1m^[[96m1906^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SelectObject(hdc: HDC, h: HGDIOBJ) -> HGDIOBJ {
-windows	Build	2026-12-12T09:40:53.7055932Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7056376Z ^[[1m^[[96mhelp^[[0m: call `Into::into` on this expression to convert `HFONT` into `HGDIOBJ`
-windows	Build	2026-12-12T09:40:53.7056692Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7057145Z ^[[1m^[[96m 479^[[0m ^[[1m^[[96m| ^[[0m            SelectObject(hdc, self.font^[[92m.into()^[[0m);
-windows	Build	2026-12-12T09:40:53.7057647Z      ^[[1m^[[96m|^[[0m                                        ^[[92m+++++++^[[0m
-windows	Build	2026-12-12T09:40:53.7057819Z 
-windows	Build	2026-12-12T09:40:53.7058047Z ^[[1m^[[91merror[E0600]^[[0m^[[1m^[[97m: cannot apply unary operator `-` to type `usize`^[[0m
-windows	Build	2026-12-12T09:40:53.7058393Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:483:39
-windows	Build	2026-12-12T09:40:53.7058606Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7059121Z ^[[1m^[[96m483^[[0m ^[[1m^[[96m|^[[0m             DrawTextW(hdc, &mut wide, -1, &mut rect, DT_SINGLELINE | DT_VCENTER | windows::Win32::Graphics::Gdi::DT_RIGHT);
-windows	Build	2026-12-12T09:40:53.7059692Z     ^[[1m^[[96m|^[[0m                                       ^[[1m^[[91m^^^[[0m ^[[1m^[[91mcannot apply unary operator `-`^[[0m
-windows	Build	2026-12-12T09:40:53.7060013Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7060263Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: unsigned values cannot be negated
-windows	Build	2026-12-12T09:40:53.7060611Z ^[[1m^[[96mhelp^[[0m: you may have meant the maximum value of `usize`
-windows	Build	2026-12-12T09:40:53.7060873Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7061381Z ^[[1m^[[96m483^[[0m ^[[91m- ^[[0m            DrawTextW(hdc, &mut wide, ^[[91m-1^[[0m, &mut rect, DT_SINGLELINE | DT_VCENTER | windows::Win32::Graphics::Gdi::DT_RIGHT);
-windows	Build	2026-12-12T09:40:53.7062370Z ^[[1m^[[96m483^[[0m ^[[92m+ ^[[0m            DrawTextW(hdc, &mut wide, ^[[92musize::MAX^[[0m, &mut rect, DT_SINGLELINE | DT_VCENTER | windows::Win32::Graphics::Gdi::DT_RIGHT);
-windows	Build	2026-12-12T09:40:53.7062831Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7062922Z 
-windows	Build	2026-12-12T09:40:53.7063207Z ^[[1m^[[91merror[E0061]^[[0m^[[1m^[[97m: this function takes 4 arguments but 5 arguments were supplied^[[0m
-windows	Build	2026-12-12T09:40:53.7063702Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:483:13
-windows	Build	2026-12-12T09:40:53.7063912Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7064397Z ^[[1m^[[96m483^[[0m ^[[1m^[[96m|^[[0m             DrawTextW(hdc, &mut wide, -1, &mut rect, DT_SINGLELINE | DT_VCENTER | windows::Win32::Graphics::Gdi::DT_RIGHT);
-windows	Build	2026-12-12T09:40:53.7064999Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[91m^^^^^^^^^^[[0m                 ^[[1m^[[96m--^[[0m ^[[1m^[[96munexpected argument #3 of type `usize`^[[0m
-windows	Build	2026-12-12T09:40:53.7065337Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7065532Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.7066088Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:560:15
-windows	Build	2026-12-12T09:40:53.7066564Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7067085Z ^[[1m^[[96m560^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn DrawTextW(hdc: HDC, lpchtext: &mut [u16], lprc: *mut super::super::Foundation::RECT, format: DRAW_TEXT_FORMAT) -> i32 {
-windows	Build	2026-12-12T09:40:53.7067594Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7067851Z ^[[1m^[[96mhelp^[[0m: remove the extra argument
-windows	Build	2026-12-12T09:40:53.7068074Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7069080Z ^[[1m^[[96m483^[[0m ^[[91m- ^[[0m            DrawTextW(hdc, &mut wide^[[91m, -1^[[0m, &mut rect, DT_SINGLELINE | DT_VCENTER | windows::Win32::Graphics::Gdi::DT_RIGHT);
-windows	Build	2026-12-12T09:40:53.7070101Z ^[[1m^[[96m483^[[0m ^[[92m+ ^[[0m            DrawTextW(hdc, &mut wide, &mut rect, DT_SINGLELINE | DT_VCENTER | windows::Win32::Graphics::Gdi::DT_RIGHT);
-windows	Build	2026-12-12T09:40:53.7070705Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7070859Z 
-windows	Build	2026-12-12T09:40:53.7073285Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.7073761Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:510:31
-windows	Build	2026-12-12T09:40:53.7074472Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7074887Z ^[[1m^[[96m 510^[[0m ^[[1m^[[96m|^[[0m             SelectObject(hdc, self.font);
-windows	Build	2026-12-12T09:40:53.7075617Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m------------^[[0m      ^[[1m^[[91m^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HGDIOBJ`, found `HFONT`^[[0m
-windows	Build	2026-12-12T09:40:53.7076106Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7076430Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.7076928Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7077220Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.7077858Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1906:15
-windows	Build	2026-12-12T09:40:53.7078375Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7078710Z ^[[1m^[[96m1906^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SelectObject(hdc: HDC, h: HGDIOBJ) -> HGDIOBJ {
-windows	Build	2026-12-12T09:40:53.7079089Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7079570Z ^[[1m^[[96mhelp^[[0m: call `Into::into` on this expression to convert `HFONT` into `HGDIOBJ`
-windows	Build	2026-12-12T09:40:53.7079903Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7080180Z ^[[1m^[[96m 510^[[0m ^[[1m^[[96m| ^[[0m            SelectObject(hdc, self.font^[[92m.into()^[[0m);
-windows	Build	2026-12-12T09:40:53.7080529Z      ^[[1m^[[96m|^[[0m                                        ^[[92m+++++++^[[0m
-windows	Build	2026-12-12T09:40:53.7080700Z 
-windows	Build	2026-12-12T09:40:53.7080917Z ^[[1m^[[91merror[E0600]^[[0m^[[1m^[[97m: cannot apply unary operator `-` to type `usize`^[[0m
-windows	Build	2026-12-12T09:40:53.7081257Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:511:39
-windows	Build	2026-12-12T09:40:53.7081468Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7081846Z ^[[1m^[[96m511^[[0m ^[[1m^[[96m|^[[0m             DrawTextW(hdc, &mut wide, -1, &mut text_rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-windows	Build	2026-12-12T09:40:53.7082600Z     ^[[1m^[[96m|^[[0m                                       ^[[1m^[[91m^^^[[0m ^[[1m^[[91mcannot apply unary operator `-`^[[0m
-windows	Build	2026-12-12T09:40:53.7082913Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7083160Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: unsigned values cannot be negated
-windows	Build	2026-12-12T09:40:53.7083627Z ^[[1m^[[96mhelp^[[0m: you may have meant the maximum value of `usize`
-windows	Build	2026-12-12T09:40:53.7083899Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7084281Z ^[[1m^[[96m511^[[0m ^[[91m- ^[[0m            DrawTextW(hdc, &mut wide, ^[[91m-1^[[0m, &mut text_rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-windows	Build	2026-12-12T09:40:53.7084949Z ^[[1m^[[96m511^[[0m ^[[92m+ ^[[0m            DrawTextW(hdc, &mut wide, ^[[92musize::MAX^[[0m, &mut text_rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-windows	Build	2026-12-12T09:40:53.7085345Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7085444Z 
-windows	Build	2026-12-12T09:40:53.7085691Z ^[[1m^[[91merror[E0061]^[[0m^[[1m^[[97m: this function takes 4 arguments but 5 arguments were supplied^[[0m
-windows	Build	2026-12-12T09:40:53.7086061Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:511:13
-windows	Build	2026-12-12T09:40:53.7086268Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7086630Z ^[[1m^[[96m511^[[0m ^[[1m^[[96m|^[[0m             DrawTextW(hdc, &mut wide, -1, &mut text_rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-windows	Build	2026-12-12T09:40:53.7087177Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[91m^^^^^^^^^^[[0m                 ^[[1m^[[96m--^[[0m ^[[1m^[[96munexpected argument #3 of type `usize`^[[0m
-windows	Build	2026-12-12T09:40:53.7087992Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7088429Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.7089636Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:560:15
-windows	Build	2026-12-12T09:40:53.7090748Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7091472Z ^[[1m^[[96m560^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn DrawTextW(hdc: HDC, lpchtext: &mut [u16], lprc: *mut super::super::Foundation::RECT, format: DRAW_TEXT_FORMAT) -> i32 {
-windows	Build	2026-12-12T09:40:53.7092019Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7092384Z ^[[1m^[[96mhelp^[[0m: remove the extra argument
-windows	Build	2026-12-12T09:40:53.7093101Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7093769Z ^[[1m^[[96m511^[[0m ^[[91m- ^[[0m            DrawTextW(hdc, &mut wide^[[91m, -1^[[0m, &mut text_rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-windows	Build	2026-12-12T09:40:53.7094707Z ^[[1m^[[96m511^[[0m ^[[92m+ ^[[0m            DrawTextW(hdc, &mut wide, &mut text_rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
-windows	Build	2026-12-12T09:40:53.7095309Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7095440Z 
-windows	Build	2026-12-12T09:40:53.7095667Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.7096061Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:527:31
-windows	Build	2026-12-12T09:40:53.7096402Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7096799Z ^[[1m^[[96m 527^[[0m ^[[1m^[[96m|^[[0m             SelectObject(hdc, self.font_bold);
-windows	Build	2026-12-12T09:40:53.7097480Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m------------^[[0m      ^[[1m^[[91m^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HGDIOBJ`, found `HFONT`^[[0m
-windows	Build	2026-12-12T09:40:53.7098077Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7098577Z      ^[[1m^[[96m|^[[0m             ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.7099008Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7099304Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.7100237Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:1906:15
-windows	Build	2026-12-12T09:40:53.7101054Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7101604Z ^[[1m^[[96m1906^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SelectObject(hdc: HDC, h: HGDIOBJ) -> HGDIOBJ {
-windows	Build	2026-12-12T09:40:53.7102205Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7102856Z ^[[1m^[[96mhelp^[[0m: call `Into::into` on this expression to convert `HFONT` into `HGDIOBJ`
-windows	Build	2026-12-12T09:40:53.7103378Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7104099Z ^[[1m^[[96m 527^[[0m ^[[1m^[[96m| ^[[0m            SelectObject(hdc, self.font_bold^[[92m.into()^[[0m);
-windows	Build	2026-12-12T09:40:53.7104708Z      ^[[1m^[[96m|^[[0m                                             ^[[92m+++++++^[[0m
-windows	Build	2026-12-12T09:40:53.7105023Z 
-windows	Build	2026-12-12T09:40:53.7105382Z ^[[1m^[[91merror[E0600]^[[0m^[[1m^[[97m: cannot apply unary operator `-` to type `usize`^[[0m
-windows	Build	2026-12-12T09:40:53.7106118Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:531:40
-windows	Build	2026-12-12T09:40:53.7106458Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7107094Z ^[[1m^[[96m531^[[0m ^[[1m^[[96m|^[[0m             DrawTextW(hdc, &mut title, -1, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7107945Z     ^[[1m^[[96m|^[[0m                                        ^[[1m^[[91m^^^[[0m ^[[1m^[[91mcannot apply unary operator `-`^[[0m
-windows	Build	2026-12-12T09:40:53.7108451Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7108851Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: unsigned values cannot be negated
-windows	Build	2026-12-12T09:40:53.7109727Z ^[[1m^[[96mhelp^[[0m: you may have meant the maximum value of `usize`
-windows	Build	2026-12-12T09:40:53.7110208Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7110803Z ^[[1m^[[96m531^[[0m ^[[91m- ^[[0m            DrawTextW(hdc, &mut title, ^[[91m-1^[[0m, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7111873Z ^[[1m^[[96m531^[[0m ^[[92m+ ^[[0m            DrawTextW(hdc, &mut title, ^[[92musize::MAX^[[0m, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7112523Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7112662Z 
-windows	Build	2026-12-12T09:40:53.7113089Z ^[[1m^[[91merror[E0061]^[[0m^[[1m^[[97m: this function takes 4 arguments but 5 arguments were supplied^[[0m
-windows	Build	2026-12-12T09:40:53.7113686Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:531:13
-windows	Build	2026-12-12T09:40:53.7114016Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7114601Z ^[[1m^[[96m531^[[0m ^[[1m^[[96m|^[[0m             DrawTextW(hdc, &mut title, -1, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7115457Z     ^[[1m^[[96m|^[[0m             ^[[1m^[[91m^^^^^^^^^^[[0m                  ^[[1m^[[96m--^[[0m ^[[1m^[[96munexpected argument #3 of type `usize`^[[0m
-windows	Build	2026-12-12T09:40:53.7116016Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7116332Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.7117266Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:560:15
-windows	Build	2026-12-12T09:40:53.7118093Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7118984Z ^[[1m^[[96m560^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn DrawTextW(hdc: HDC, lpchtext: &mut [u16], lprc: *mut super::super::Foundation::RECT, format: DRAW_TEXT_FORMAT) -> i32 {
-windows	Build	2026-12-12T09:40:53.7119867Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7120311Z ^[[1m^[[96mhelp^[[0m: remove the extra argument
-windows	Build	2026-12-12T09:40:53.7120675Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7121286Z ^[[1m^[[96m531^[[0m ^[[91m- ^[[0m            DrawTextW(hdc, &mut title^[[91m, -1^[[0m, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7122183Z ^[[1m^[[96m531^[[0m ^[[92m+ ^[[0m            DrawTextW(hdc, &mut title, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
-windows	Build	2026-12-12T09:40:53.7122790Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7122927Z 
-windows	Build	2026-12-12T09:40:53.7191792Z ^[[1m^[[91merror[E0599]^[[0m^[[1m^[[97m: no method named `width` found for struct `RECT` in the current scope^[[0m
-windows	Build	2026-12-12T09:40:53.7192248Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:646:45
-windows	Build	2026-12-12T09:40:53.7192508Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7192869Z ^[[1m^[[96m646^[[0m ^[[1m^[[96m|^[[0m                 right: bar.left + 1 + ((bar.width() - 3) as f32 * value) as i32,
-windows	Build	2026-12-12T09:40:53.7193356Z     ^[[1m^[[96m|^[[0m                                             ^[[1m^[[91m^^^^^^[[0m ^[[1m^[[91mmethod not found in `RECT`^[[0m
-windows	Build	2026-12-12T09:40:53.7193588Z 
-windows	Build	2026-12-12T09:40:53.7274106Z ^[[1m^[[91merror[E0599]^[[0m^[[1m^[[97m: no method named `width` found for struct `RECT` in the current scope^[[0m
-windows	Build	2026-12-12T09:40:53.7274593Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:711:45
-windows	Build	2026-12-12T09:40:53.7274827Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7275214Z ^[[1m^[[96m711^[[0m ^[[1m^[[96m|^[[0m                 right: bar.left + 1 + ((bar.width() - 2) as f32 * pct / 100.0) as i32,
-windows	Build	2026-12-12T09:40:53.7276001Z     ^[[1m^[[96m|^[[0m                                             ^[[1m^[[91m^^^^^^[[0m ^[[1m^[[91mmethod not found in `RECT`^[[0m
-windows	Build	2026-12-12T09:40:53.7276237Z 
-windows	Build	2026-12-12T09:40:53.7339797Z ^[[1m^[[91merror[E0599]^[[0m^[[1m^[[97m: no method named `width` found for struct `RECT` in the current scope^[[0m
-windows	Build	2026-12-12T09:40:53.7340879Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:730:45
-windows	Build	2026-12-12T09:40:53.7341232Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7341790Z ^[[1m^[[96m730^[[0m ^[[1m^[[96m|^[[0m                 right: bar.left + 1 + ((bar.width() - 2) as f32 * pct / 100.0) as i32,
-windows	Build	2026-12-12T09:40:53.7342505Z     ^[[1m^[[96m|^[[0m                                             ^[[1m^[[91m^^^^^^[[0m ^[[1m^[[91mmethod not found in `RECT`^[[0m
-windows	Build	2026-12-12T09:40:53.7342858Z 
-windows	Build	2026-12-12T09:40:53.7913834Z ^[[1m^[[91merror[E0425]^[[0m^[[1m^[[97m: cannot find function, tuple struct or tuple variant `PostQuitMessage` in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.7914449Z     ^[[1m^[[96m--> ^[[0msrc\main.rs:235:21
-windows	Build	2026-12-12T09:40:53.7914689Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7914972Z ^[[1m^[[96m 235^[[0m ^[[1m^[[96m|^[[0m             let _ = PostQuitMessage(0);
-windows	Build	2026-12-12T09:40:53.7915384Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mnot found in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.7915715Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7915994Z ^[[1m^[[92mnote^[[0m: similarly named function `PostMessageW` defined here
-windows	Build	2026-12-12T09:40:53.7916666Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2023:1
-windows	Build	2026-12-12T09:40:53.7917173Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7918028Z ^[[1m^[[96m2023^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn PostMessageW(hwnd: Option<super::super::Foundation::HWND>, msg: u32, wparam: super::super::Foundation::WPARAM, lparam: super::super::Foundation::LPARAM) -> windows_core::Result<()> {
-windows	Build	2026-12-12T09:40:53.7918953Z      ^[[1m^[[96m|^[[0m ^[[1m^[[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7919491Z ^[[1m^[[96mhelp^[[0m: a function with a similar name exists
-windows	Build	2026-12-12T09:40:53.7920373Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7920857Z ^[[1m^[[96m 235^[[0m ^[[91m- ^[[0m            let _ = ^[[91mPostQuitMessage^[[0m(0);
-windows	Build	2026-12-12T09:40:53.7921407Z ^[[1m^[[96m 235^[[0m ^[[92m+ ^[[0m            let _ = ^[[92mPostMessageW^[[0m(0);
-windows	Build	2026-12-12T09:40:53.7921832Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7921972Z 
-windows	Build	2026-12-12T09:40:53.7922515Z ^[[1m^[[91merror[E0425]^[[0m^[[1m^[[97m: cannot find function, tuple struct or tuple variant `PostQuitMessage` in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.7923207Z     ^[[1m^[[96m--> ^[[0msrc\main.rs:240:21
-windows	Build	2026-12-12T09:40:53.7923542Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7923925Z ^[[1m^[[96m 240^[[0m ^[[1m^[[96m|^[[0m             let _ = PostQuitMessage(0);
-windows	Build	2026-12-12T09:40:53.7924552Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mnot found in this scope^[[0m
-windows	Build	2026-12-12T09:40:53.7925025Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7925444Z ^[[1m^[[92mnote^[[0m: similarly named function `PostMessageW` defined here
-windows	Build	2026-12-12T09:40:53.7926422Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2023:1
-windows	Build	2026-12-12T09:40:53.7927183Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7927976Z ^[[1m^[[96m2023^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn PostMessageW(hwnd: Option<super::super::Foundation::HWND>, msg: u32, wparam: super::super::Foundation::WPARAM, lparam: super::super::Foundation::LPARAM) -> windows_core::Result<()> {
-windows	Build	2026-12-12T09:40:53.7928896Z      ^[[1m^[[96m|^[[0m ^[[1m^[[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7930397Z ^[[1m^[[96mhelp^[[0m: a function with a similar name exists
-windows	Build	2026-12-12T09:40:53.7930656Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7930922Z ^[[1m^[[96m 240^[[0m ^[[91m- ^[[0m            let _ = ^[[91mPostQuitMessage^[[0m(0);
-windows	Build	2026-12-12T09:40:53.7931273Z ^[[1m^[[96m 240^[[0m ^[[92m+ ^[[0m            let _ = ^[[92mPostMessageW^[[0m(0);
-windows	Build	2026-12-12T09:40:53.7931701Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7931796Z 
-windows	Build	2026-12-12T09:40:53.7981167Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
-windows	Build	2026-12-12T09:40:53.7981541Z     ^[[1m^[[96m--> ^[[0msrc\main.rs:259:9
-windows	Build	2026-12-12T09:40:53.7981764Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7982016Z ^[[1m^[[96m 254^[[0m ^[[1m^[[96m|^[[0m     let command = TrackPopupMenu(
-windows	Build	2026-12-12T09:40:53.7982445Z      ^[[1m^[[96m|^[[0m                   ^[[1m^[[96m--------------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.7982780Z ^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.7983001Z ^[[1m^[[96m 259^[[0m ^[[1m^[[96m|^[[0m         0,
-windows	Build	2026-12-12T09:40:53.7983336Z      ^[[1m^[[96m|^[[0m         ^[[1m^[[91m^^[[0m ^[[1m^[[91mexpected `Option<i32>`, found integer^[[0m
-windows	Build	2026-12-12T09:40:53.7983622Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7984267Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option<i32>^[[0m`
-windows	Build	2026-12-12T09:40:53.7984636Z                 found type `^[[1m^[[35m{integer}^[[0m`
-windows	Build	2026-12-12T09:40:53.7984898Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.7985505Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2605:15
-windows	Build	2026-12-12T09:40:53.7986036Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7986647Z ^[[1m^[[96m2605^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn TrackPopupMenu(hmenu: HMENU, uflags: TRACK_POPUP_MENU_FLAGS, x: i32, y: i32, nreserved: Option<i32>, hwnd: super::su^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.7987229Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.7987532Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.7987785Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.7988017Z ^[[1m^[[96m 259^[[0m ^[[1m^[[96m| ^[[0m        ^[[92mSome(^[[0m0^[[92m)^[[0m,
-windows	Build	2026-12-12T09:40:53.7988300Z      ^[[1m^[[96m|^[[0m         ^[[92m+++++^[[0m ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.7988451Z 
-windows	Build	2026-12-12T09:40:53.8097621Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: arguments to this function are incorrect^[[0m
-windows	Build	2026-12-12T09:40:53.8098200Z     ^[[1m^[[96m--> ^[[0msrc\main.rs:265:17
-windows	Build	2026-12-12T09:40:53.8098426Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.8098813Z ^[[1m^[[96m 265^[[0m ^[[1m^[[96m|^[[0m         let _ = SendMessageW(hwnd, WM_COMMAND, WPARAM(command.0 as usize), LPARAM(0));
-windows	Build	2026-12-12T09:40:53.8099239Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[91m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.8099483Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.8099954Z ^[[1m^[[92mnote^[[0m: expected `Option<WPARAM>`, found `WPARAM`
-windows	Build	2026-12-12T09:40:53.8100303Z     ^[[1m^[[96m--> ^[[0msrc\main.rs:265:48
-windows	Build	2026-12-12T09:40:53.8100552Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.8100923Z ^[[1m^[[96m 265^[[0m ^[[1m^[[96m|^[[0m         let _ = SendMessageW(hwnd, WM_COMMAND, WPARAM(command.0 as usize), LPARAM(0));
-windows	Build	2026-12-12T09:40:53.8101401Z      ^[[1m^[[96m|^[[0m                                                ^[[1m^[[92m^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.8102020Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mWPARAM^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.8102403Z               found struct `WPARAM`
-windows	Build	2026-12-12T09:40:53.8102687Z ^[[1m^[[92mnote^[[0m: expected `Option<LPARAM>`, found `LPARAM`
-windows	Build	2026-12-12T09:40:53.8102967Z     ^[[1m^[[96m--> ^[[0msrc\main.rs:265:76
-windows	Build	2026-12-12T09:40:53.8103185Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.8103549Z ^[[1m^[[96m 265^[[0m ^[[1m^[[96m|^[[0m         let _ = SendMessageW(hwnd, WM_COMMAND, WPARAM(command.0 as usize), LPARAM(0));
-windows	Build	2026-12-12T09:40:53.8104009Z      ^[[1m^[[96m|^[[0m                                                                            ^[[1m^[[92m^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.8104821Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mLPARAM^[[1m^[[35m>^[[0m`
-windows	Build	2026-12-12T09:40:53.8105192Z               found struct `LPARAM`
-windows	Build	2026-12-12T09:40:53.8105435Z ^[[1m^[[92mnote^[[0m: function defined here
-windows	Build	2026-12-12T09:40:53.8106222Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2231:15
-windows	Build	2026-12-12T09:40:53.8106732Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.8107328Z ^[[1m^[[96m2231^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SendMessageW(hwnd: super::super::Foundation::HWND, msg: u32, wparam: Option<super::super::Foundation::WPARAM>, lpara^[[1m^[[96m...^[[0m
-windows	Build	2026-12-12T09:40:53.8107894Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
-windows	Build	2026-12-12T09:40:53.8108189Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.8108451Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.8108883Z ^[[1m^[[96m 265^[[0m ^[[1m^[[96m| ^[[0m        let _ = SendMessageW(hwnd, WM_COMMAND, ^[[92mSome(^[[0mWPARAM(command.0 as usize)^[[92m)^[[0m, LPARAM(0));
-windows	Build	2026-12-12T09:40:53.8109402Z      ^[[1m^[[96m|^[[0m                                                ^[[92m+++++^[[0m                          ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.8109751Z ^[[1m^[[96mhelp^[[0m: try wrapping the expression in `Some`
-windows	Build	2026-12-12T09:40:53.8109994Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-12T09:40:53.8110411Z ^[[1m^[[96m 265^[[0m ^[[1m^[[96m| ^[[0m        let _ = SendMessageW(hwnd, WM_COMMAND, WPARAM(command.0 as usize), ^[[92mSome(^[[0mLPARAM(0)^[[92m)^[[0m);
-windows	Build	2026-12-12T09:40:53.8110942Z      ^[[1m^[[96m|^[[0m                                                                            ^[[92m+++++^[[0m         ^[[92m+^[[0m
-windows	Build	2026-12-12T09:40:53.8111157Z 
-windows	Build	2026-12-12T09:40:53.9341588Z ^[[1m^[[97mSome errors have detailed explanations: E0061, E0308, E0422, E0425, E0432, E0433, E0599, E0600.^[[0m
-windows	Build	2026-12-12T09:40:53.9342214Z ^[[1m^[[97mFor more information about an error, try `rustc --explain E0061`.^[[0m
-windows	Build	2026-12-12T09:40:53.9468895Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 11 warnings
-windows	Build	2026-12-12T09:40:53.9471176Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 44 previous errors; 11 warnings emitted
-windows	Build	2026-12-12T09:40:54.0563180Z ##[error]Process completed with exit code 1.
+﻿windows	Build	癤?026-12-12T09:44:02.6837061Z ##[group]Run cargo build --release --locked
+windows	Build	2026-12-12T09:44:02.6837365Z ^[[36;1mcargo build --release --locked^[[0m
+windows	Build	2026-12-12T09:44:02.7397150Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Build	2026-12-12T09:44:02.7397401Z env:
+windows	Build	2026-12-12T09:44:02.7397538Z   CARGO_TERM_COLOR: always
+windows	Build	2026-12-12T09:44:02.7397682Z   CARGO_INCREMENTAL: 0
+windows	Build	2026-12-12T09:44:02.7397830Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Build	2026-12-12T09:44:02.7398012Z   CACHE_ON_FAILURE: true
+windows	Build	2026-12-12T09:44:02.7398143Z ##[endgroup]
+windows	Build	2026-12-12T09:44:03.8434881Z ^[[1m^[[92m    Updating^[[0m crates.io index
+windows	Build	2026-12-12T09:44:05.6355960Z ^[[1m^[[92m   Compiling^[[0m windows v0.101.0
+windows	Build	2026-12-12T09:44:31.4994789Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
+windows	Build	2026-12-12T09:44:31.8200405Z ^[[1m^[[91merror[E0252]^[[0m^[[1m^[[97m: the name `SendMessageW` is defined multiple times^[[0m
+windows	Build	2026-12-12T09:44:31.8201479Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:270:5
+windows	Build	2026-12-12T09:44:31.8201771Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:31.8203913Z ^[[1m^[[96m 22^[[0m ^[[1m^[[96m|^[[0m     PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
+windows	Build	2026-12-12T09:44:31.8204898Z     ^[[1m^[[96m|^[[0m                                      ^[[1m^[[96m------------^[[0m ^[[1m^[[96mprevious import of the value `SendMessageW` here^[[0m
+windows	Build	2026-12-12T09:44:31.8205196Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:31.8211318Z ^[[1m^[[96m270^[[0m ^[[1m^[[96m|^[[0m use windows::Win32::UI::WindowsAndMessaging::SendMessageW;
+windows	Build	2026-12-12T09:44:31.8211742Z     ^[[1m^[[96m|^[[0m     ^[[1m^[[91m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91m`SendMessageW` reimported here^[[0m
+windows	Build	2026-12-12T09:44:31.8212004Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:31.8212333Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `SendMessageW` must be defined only once in the value namespace of this module
+windows	Build	2026-12-12T09:44:31.8212579Z 
+windows	Build	2026-12-12T09:44:32.2853824Z ^[[1m^[[91merror[E0425]^[[0m^[[1m^[[97m: cannot find value `WM_APP` in this scope^[[0m
+windows	Build	2026-12-12T09:44:32.2854334Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:23:26
+windows	Build	2026-12-12T09:44:32.2854634Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.2854929Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m pub const WM_TRAY: u32 = WM_APP + 1;
+windows	Build	2026-12-12T09:44:32.2855368Z    ^[[1m^[[96m|^[[0m                          ^[[1m^[[91m^^^^^^^[[0m ^[[1m^[[91mnot found in this scope^[[0m
+windows	Build	2026-12-12T09:44:32.2855623Z 
+windows	Build	2026-12-12T09:44:32.3285027Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `HWND_TOPMOST`, `MB_ICONWARNING`, `MB_OK`, `MessageBoxW`, and `SWP_NOACTIVATE`^[[0m
+windows	Build	2026-12-12T09:44:32.3285684Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:14:45
+windows	Build	2026-12-12T09:44:32.3286129Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.3286612Z ^[[1m^[[96m14^[[0m ^[[1m^[[96m|^[[0m     DestroyIcon, DrawIconEx, GetClientRect, MessageBoxW, SetForegroundWindow, SetWindowPos,
+windows	Build	2026-12-12T09:44:32.3287188Z    ^[[1m^[[96m|^[[0m                                             ^[[1m^[[93m^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:32.3287781Z ^[[1m^[[96m15^[[0m ^[[1m^[[96m|^[[0m     ShowWindow, DI_NORMAL, HWND_TOPMOST, MB_ICONWARNING, MB_OK, SWP_NOACTIVATE, SWP_NOMOVE,
+windows	Build	2026-12-12T09:44:32.3288437Z    ^[[1m^[[96m|^[[0m                            ^[[1m^[[93m^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:32.3288820Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.3289208Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T09:44:32.3289489Z 
+windows	Build	2026-12-12T09:44:32.3289700Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `Entry` and `Preset`^[[0m
+windows	Build	2026-12-12T09:44:32.3290054Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:20:29
+windows	Build	2026-12-12T09:44:32.3290284Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.3290758Z ^[[1m^[[96m20^[[0m ^[[1m^[[96m|^[[0m use crate::launcher::{self, Entry, Preset};
+windows	Build	2026-12-12T09:44:32.3291167Z    ^[[1m^[[96m|^[[0m                             ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:32.3291387Z 
+windows	Build	2026-12-12T09:44:32.3301071Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `Interface`^[[0m
+windows	Build	2026-12-12T09:44:32.3301394Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:184:34
+windows	Build	2026-12-12T09:44:32.3303645Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.3304341Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m     use windows::core::{HSTRING, Interface};
+windows	Build	2026-12-12T09:44:32.3304765Z     ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:32.3304964Z 
+windows	Build	2026-12-12T09:44:32.3305178Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `SW_HIDE` and `SW_SHOW`^[[0m
+windows	Build	2026-12-12T09:44:32.3305523Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:24:54
+windows	Build	2026-12-12T09:44:32.3305752Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.3306407Z ^[[1m^[[96m24^[[0m ^[[1m^[[96m|^[[0m     HTCAPTION, HTCLIENT, IDI_APPLICATION, MF_STRING, SW_HIDE, SW_SHOW, TPM_RETURNCMD,
+windows	Build	2026-12-12T09:44:32.3306995Z    ^[[1m^[[96m|^[[0m                                                      ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:32.3308051Z 
+windows	Build	2026-12-12T09:44:32.3308375Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `windows::Win32::UI::WindowsAndMessaging::SendMessageW`^[[0m
+windows	Build	2026-12-12T09:44:32.3308681Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:270:5
+windows	Build	2026-12-12T09:44:32.3308870Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.3309145Z ^[[1m^[[96m270^[[0m ^[[1m^[[96m|^[[0m use windows::Win32::UI::WindowsAndMessaging::SendMessageW;
+windows	Build	2026-12-12T09:44:32.3309470Z     ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:32.3309623Z 
+windows	Build	2026-12-12T09:44:32.9248746Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
+windows	Build	2026-12-12T09:44:32.9249135Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:100:75
+windows	Build	2026-12-12T09:44:32.9249319Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.9249532Z ^[[1m^[[96m 98^[[0m ^[[1m^[[96m|^[[0m             let font = CreateFontW(
+windows	Build	2026-12-12T09:44:32.9249887Z     ^[[1m^[[96m|^[[0m                        ^[[1m^[[96m-----------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
+windows	Build	2026-12-12T09:44:32.9250435Z ^[[1m^[[96m 99^[[0m ^[[1m^[[96m|^[[0m                 -13, 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET,
+windows	Build	2026-12-12T09:44:32.9250914Z ^[[1m^[[96m100^[[0m ^[[1m^[[96m|^[[0m                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
+windows	Build	2026-12-12T09:44:32.9251378Z     ^[[1m^[[96m|^[[0m                                                                           ^[[1m^[[91m^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `u32`, found `FONT_PITCH`^[[0m
+windows	Build	2026-12-12T09:44:32.9251643Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.9251821Z ^[[1m^[[92mnote^[[0m: function defined here
+windows	Build	2026-12-12T09:44:32.9252284Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:335:15
+windows	Build	2026-12-12T09:44:32.9252666Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.9253093Z ^[[1m^[[96m335^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn CreateFontW<P13>(cheight: i32, cwidth: i32, cescapement: i32, corientation: i32, cweight: i32, bitalic: u32, bunderli^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:32.9253538Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:32.9253675Z 
+windows	Build	2026-12-12T09:44:32.9262516Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
+windows	Build	2026-12-12T09:44:32.9262775Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:105:75
+windows	Build	2026-12-12T09:44:32.9262948Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.9263158Z ^[[1m^[[96m103^[[0m ^[[1m^[[96m|^[[0m             let font_bold = CreateFontW(
+windows	Build	2026-12-12T09:44:32.9263508Z     ^[[1m^[[96m|^[[0m                             ^[[1m^[[96m-----------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
+windows	Build	2026-12-12T09:44:32.9263872Z ^[[1m^[[96m104^[[0m ^[[1m^[[96m|^[[0m                 -13, 0, 0, 0, 700, 0, 0, 0, DEFAULT_CHARSET,
+windows	Build	2026-12-12T09:44:32.9264252Z ^[[1m^[[96m105^[[0m ^[[1m^[[96m|^[[0m                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
+windows	Build	2026-12-12T09:44:32.9264690Z     ^[[1m^[[96m|^[[0m                                                                           ^[[1m^[[91m^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `u32`, found `FONT_PITCH`^[[0m
+windows	Build	2026-12-12T09:44:32.9264981Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.9265169Z ^[[1m^[[92mnote^[[0m: function defined here
+windows	Build	2026-12-12T09:44:32.9265624Z    ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\Graphics\Gdi\mod.rs:335:15
+windows	Build	2026-12-12T09:44:32.9266950Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:32.9267355Z ^[[1m^[[96m335^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn CreateFontW<P13>(cheight: i32, cwidth: i32, cescapement: i32, corientation: i32, cweight: i32, bitalic: u32, bunderli^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:32.9267785Z     ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:32.9267907Z 
+windows	Build	2026-12-12T09:44:33.0134681Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
+windows	Build	2026-12-12T09:44:33.0135045Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:222:21
+windows	Build	2026-12-12T09:44:33.0135244Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.0135452Z ^[[1m^[[96m 221^[[0m ^[[1m^[[96m|^[[0m                 SetWindowPos(
+windows	Build	2026-12-12T09:44:33.0136064Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96m------------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
+windows	Build	2026-12-12T09:44:33.0136383Z ^[[1m^[[96m 222^[[0m ^[[1m^[[96m|^[[0m                     Some(self.hwnd),
+windows	Build	2026-12-12T09:44:33.0136729Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HWND`, found `Option<HWND>`^[[0m
+windows	Build	2026-12-12T09:44:33.0136976Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.0137167Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected struct `HWND`
+windows	Build	2026-12-12T09:44:33.0137589Z                   found enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
+windows	Build	2026-12-12T09:44:33.0137853Z ^[[1m^[[92mnote^[[0m: function defined here
+windows	Build	2026-12-12T09:44:33.0138321Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2493:15
+windows	Build	2026-12-12T09:44:33.0138703Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.0139209Z ^[[1m^[[96m2493^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SetWindowPos(hwnd: super::super::Foundation::HWND, hwndinsertafter: Option<super::super::Foundation::HWND>, x: i32, ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.0139650Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:33.0139795Z 
+windows	Build	2026-12-12T09:44:33.0363769Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: mismatched types^[[0m
+windows	Build	2026-12-12T09:44:33.0364257Z     ^[[1m^[[96m--> ^[[0msrc\app.rs:443:21
+windows	Build	2026-12-12T09:44:33.0364518Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.0364803Z ^[[1m^[[96m 442^[[0m ^[[1m^[[96m|^[[0m                 SetWindowPos(
+windows	Build	2026-12-12T09:44:33.0365302Z      ^[[1m^[[96m|^[[0m                 ^[[1m^[[96m------------^[[0m ^[[1m^[[96marguments to this function are incorrect^[[0m
+windows	Build	2026-12-12T09:44:33.0365787Z ^[[1m^[[96m 443^[[0m ^[[1m^[[96m|^[[0m                     Some(self.hwnd),
+windows	Build	2026-12-12T09:44:33.0366307Z      ^[[1m^[[96m|^[[0m                     ^[[1m^[[91m^^^^^^^^^^^^^^^^[[0m ^[[1m^[[91mexpected `HWND`, found `Option<HWND>`^[[0m
+windows	Build	2026-12-12T09:44:33.0366651Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.0366888Z      ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: expected struct `HWND`
+windows	Build	2026-12-12T09:44:33.0367337Z                   found enum `^[[1m^[[35mstd::option::Option^[[0m^[[1m^[[35m<^[[0mHWND^[[1m^[[35m>^[[0m`
+windows	Build	2026-12-12T09:44:33.0367628Z ^[[1m^[[92mnote^[[0m: function defined here
+windows	Build	2026-12-12T09:44:33.0368107Z     ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\WindowsAndMessaging\mod.rs:2493:15
+windows	Build	2026-12-12T09:44:33.0368532Z      ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.0369083Z ^[[1m^[[96m2493^[[0m ^[[1m^[[96m|^[[0m pub unsafe fn SetWindowPos(hwnd: super::super::Foundation::HWND, hwndinsertafter: Option<super::super::Foundation::HWND>, x: i32, ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.0369596Z      ^[[1m^[[96m|^[[0m               ^[[1m^[[92m^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T09:44:33.0369750Z 
+windows	Build	2026-12-12T09:44:33.3101763Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `flow`^[[0m
+windows	Build	2026-12-12T09:44:33.3102409Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:261:25
+windows	Build	2026-12-12T09:44:33.3102652Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.3103057Z ^[[1m^[[96m261^[[0m ^[[1m^[[96m|^[[0m             Hit::Switch(flow, id) => {
+windows	Build	2026-12-12T09:44:33.3103498Z     ^[[1m^[[96m|^[[0m                         ^[[1m^[[93m^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_flow`^[[0m
+windows	Build	2026-12-12T09:44:33.3104050Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.3104344Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T09:44:33.3104574Z 
+windows	Build	2026-12-12T09:44:33.4647972Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4648865Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:156:9
+windows	Build	2026-12-12T09:44:33.4649442Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4649787Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4650215Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4650627Z ^[[1m^[[96m156^[[0m ^[[1m^[[96m|^[[0m         WM_TIMER => {
+windows	Build	2026-12-12T09:44:33.4651234Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4651879Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4652570Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T09:44:33.4652824Z 
+windows	Build	2026-12-12T09:44:33.4652995Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4653419Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:166:9
+windows	Build	2026-12-12T09:44:33.4653618Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4653928Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4654250Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4654497Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4654702Z ^[[1m^[[96m166^[[0m ^[[1m^[[96m|^[[0m         WM_LBUTTONDOWN => {
+windows	Build	2026-12-12T09:44:33.4655021Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4655229Z 
+windows	Build	2026-12-12T09:44:33.4655379Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4670237Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:174:9
+windows	Build	2026-12-12T09:44:33.4670703Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4671115Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4671511Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4671829Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4672090Z ^[[1m^[[96m174^[[0m ^[[1m^[[96m|^[[0m         WM_MOUSEMOVE => {
+windows	Build	2026-12-12T09:44:33.4672447Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4672670Z 
+windows	Build	2026-12-12T09:44:33.4672816Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4673113Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:182:9
+windows	Build	2026-12-12T09:44:33.4673913Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4674184Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4674500Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4674783Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4675397Z ^[[1m^[[96m182^[[0m ^[[1m^[[96m|^[[0m         WM_LBUTTONUP => {
+windows	Build	2026-12-12T09:44:33.4675713Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4675895Z 
+windows	Build	2026-12-12T09:44:33.4676024Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4676382Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:188:9
+windows	Build	2026-12-12T09:44:33.4676701Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4677060Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4677490Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4677861Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4678148Z ^[[1m^[[96m188^[[0m ^[[1m^[[96m|^[[0m         WM_MOUSEWHEEL => {
+windows	Build	2026-12-12T09:44:33.4678571Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4678843Z 
+windows	Build	2026-12-12T09:44:33.4679021Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4679364Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:199:9
+windows	Build	2026-12-12T09:44:33.4679837Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4680145Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4680571Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4680911Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4681170Z ^[[1m^[[96m199^[[0m ^[[1m^[[96m|^[[0m         WM_NCHITTEST => {
+windows	Build	2026-12-12T09:44:33.4681491Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4681648Z 
+windows	Build	2026-12-12T09:44:33.4681752Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4681958Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:210:9
+windows	Build	2026-12-12T09:44:33.4682140Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4682486Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4682755Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4682973Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4683149Z ^[[1m^[[96m210^[[0m ^[[1m^[[96m|^[[0m         WM_TRAY => {
+windows	Build	2026-12-12T09:44:33.4683388Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4683538Z 
+windows	Build	2026-12-12T09:44:33.4683635Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4683846Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:221:9
+windows	Build	2026-12-12T09:44:33.4684008Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4684199Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4684471Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4684697Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4684871Z ^[[1m^[[96m221^[[0m ^[[1m^[[96m|^[[0m         WM_COMMAND => {
+windows	Build	2026-12-12T09:44:33.4685136Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4685366Z 
+windows	Build	2026-12-12T09:44:33.4685476Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4685686Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:234:9
+windows	Build	2026-12-12T09:44:33.4685845Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4686035Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4686311Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4686519Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4686688Z ^[[1m^[[96m234^[[0m ^[[1m^[[96m|^[[0m         WM_CLOSE => {
+windows	Build	2026-12-12T09:44:33.4686926Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4687075Z 
+windows	Build	2026-12-12T09:44:33.4687181Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4687389Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:238:9
+windows	Build	2026-12-12T09:44:33.4687551Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4687744Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4688015Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T09:44:33.4688224Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4688390Z ^[[1m^[[96m238^[[0m ^[[1m^[[96m|^[[0m         WM_DESTROY => {
+windows	Build	2026-12-12T09:44:33.4688637Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4688793Z 
+windows	Build	2026-12-12T09:44:33.4688921Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T09:44:33.4689119Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:243:9
+windows	Build	2026-12-12T09:44:33.4689278Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4689488Z ^[[1m^[[96m243^[[0m ^[[1m^[[96m|^[[0m         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+windows	Build	2026-12-12T09:44:33.4689775Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T09:44:33.4689977Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4690195Z ^[[1m^[[92mnote^[[0m: multiple earlier patterns match some of the same values
+windows	Build	2026-12-12T09:44:33.4690438Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:243:9
+windows	Build	2026-12-12T09:44:33.4690607Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4690776Z ^[[1m^[[96m145^[[0m ^[[1m^[[96m|^[[0m         WM_PAINT => {
+windows	Build	2026-12-12T09:44:33.4691814Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m--------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
+windows	Build	2026-12-12T09:44:33.4692040Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4692389Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4692692Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
+windows	Build	2026-12-12T09:44:33.4692918Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T09:44:33.4693214Z ^[[1m^[[96m243^[[0m ^[[1m^[[96m|^[[0m         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+windows	Build	2026-12-12T09:44:33.4693542Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[92m^^[[0m ^[[1m^[[92mcollectively making this unreachable^[[0m
+windows	Build	2026-12-12T09:44:33.4693698Z 
+windows	Build	2026-12-12T09:44:33.4693830Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `WM_ERASEBKGND`^[[0m
+windows	Build	2026-12-12T09:44:33.4694171Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:155:9
+windows	Build	2026-12-12T09:44:33.4694343Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4694523Z ^[[1m^[[96m155^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T09:44:33.4694902Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_WM_ERASEBKGND`^[[0m
+windows	Build	2026-12-12T09:44:33.4695141Z 
+windows	Build	2026-12-12T09:44:33.4695241Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `x`^[[0m
+windows	Build	2026-12-12T09:44:33.4695539Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:200:17
+windows	Build	2026-12-12T09:44:33.4695724Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T09:44:33.4695931Z ^[[1m^[[96m200^[[0m ^[[1m^[[96m|^[[0m             let x = (lparam.0 & 0xFFFF) as i16 as i32;
+windows	Build	2026-12-12T09:44:33.4696299Z     ^[[1m^[[96m|^[[0m                 ^[[1m^[[93m^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_x`^[[0m
+windows	Build	2026-12-12T09:44:33.4696524Z 
+windows	Build	2026-12-12T09:44:33.6064851Z ^[[1m^[[97mSome errors have detailed explanations: E0252, E0308, E0425.^[[0m
+windows	Build	2026-12-12T09:44:33.6065338Z ^[[1m^[[97mFor more information about an error, try `rustc --explain E0252`.^[[0m
+windows	Build	2026-12-12T09:44:33.6279236Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 19 warnings
+windows	Build	2026-12-12T09:44:33.6280523Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 6 previous errors; 19 warnings emitted
+windows	Build	2026-12-12T09:44:33.7256896Z ##[error]Process completed with exit code 1.

@@ -267,4 +267,3 @@ unsafe fn show_tray_menu(hwnd: HWND) {
     let _ = DestroyMenu(menu);
 }
 
-use windows::Win32::UI::WindowsAndMessaging::SendMessageW;
