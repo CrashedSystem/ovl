@@ -76,7 +76,7 @@ fn set_text(parent: HWND, id: usize, value: &str) {
     unsafe {
         let control = ctl(parent, id);
         if !control.is_invalid() {
-            let _ = SetWindowTextW(Some(control), &windows::core::HSTRING::from(value));
+            let _ = SetWindowTextW(control, &windows::core::HSTRING::from(value));
         }
     }
 }
@@ -84,7 +84,7 @@ fn set_text(parent: HWND, id: usize, value: &str) {
 fn get_text(parent: HWND, id: usize) -> String {
     let mut buffer = [0u16; 1024];
     let control = ctl(parent, id);
-    let len = unsafe { GetWindowTextW(Some(control), &mut buffer) };
+    let len = unsafe { GetWindowTextW(control, &mut buffer) };
     String::from_utf16_lossy(&buffer[..len.max(0) as usize])
 }
 
@@ -225,7 +225,7 @@ fn open_dialog(app: &mut App, mode: Mode, index: Option<usize>) {
         }
         let _ = windows::Win32::UI::WindowsAndMessaging::SetForegroundWindow(parent);
     }
-    drop(Box::from_raw(state.as_mut() as *mut State));
+    drop(state);
 }
 
 unsafe extern "system" fn dialog_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
