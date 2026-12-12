@@ -225,17 +225,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
             LRESULT(0)
         }
-        WM_NCHITTEST => {
-            let x = (lparam.0 & 0xFFFF) as i16 as i32;
-            let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
-            let mut rect = windows::Win32::Foundation::RECT::default();
-            let _ = GetWindowRect(hwnd, &mut rect);
-            let local_y = y - rect.top;
-            if local_y < 22 {
-                return LRESULT(HTCAPTION as isize);
-            }
-            LRESULT(HTCLIENT as isize)
-        }
+        WM_NCHITTEST => LRESULT(HTCLIENT as isize),
         WM_TRAY => {
             let event = lparam.0 as u32;
             if event == WM_LBUTTONDBLCLK {
