@@ -249,6 +249,7 @@ impl App {
     }
 
     pub fn on_click(&mut self, x: i32, y: i32) {
+        crate::log_line(&format!("click {x},{y} hits={}", self.hits.len()));
         let hit = self
             .hits
             .iter()
@@ -257,7 +258,11 @@ impl App {
                 x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
             })
             .map(|(_, hit)| hit.clone());
-        let Some(hit) = hit else { return };
+        let Some(hit) = hit else {
+            crate::log_line("click: no hit");
+            return;
+        };
+        crate::log_line(&format!("hit {:?}", std::mem::discriminant(&hit)));
         match hit {
             Hit::Close => self.toggle(),
             Hit::Switch(flow, id) => {
