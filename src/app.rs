@@ -77,7 +77,7 @@ pub struct App {
     last_audio: Instant,
     hits: Vec<(RECT, Hit)>,
     dragging: Option<Flow>,
-    pressed: Option<(RECT, Hit)>,
+    pressed: Option<(RECT, Instant)>,
     pub font: HFONT,
     pub font_bold: HFONT,
     br_bg: windows::Win32::Graphics::Gdi::HBRUSH,
@@ -259,30 +259,20 @@ impl App {
             .rev()
             .find(|(rect, _)| x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom)
             .map(|(rect, hit)| (*rect, hit.clone()));
-        if let Some((rect, hit)) = hit {
-            if let Hit::Volume(flow) = hit {
-                self.dragging = Some(flow);
-            }
-            self.pressed = Some((rect, hit));
-            unsafe {
-                InvalidateRect(Some(self.hwnd), None, false);
-            }
-        }
-    }
-
-    pub fn end_press(&mut self, x: i32, y: i32) {
-        let Some((rect, hit)) = self.pressed.take() else {
-            self.dragging = None;
-            return;
-        };
-        let inside = x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
-        if inside {
+        let Some((rect, hit)) = hit else { return };
+        self.pressed = Some((rect, Instant::now()));
+        if let Hit::Volume(flow) = hit {
+            self.dragging = Some(flow);
+        } else {
             self.apply_hit(hit);
         }
-        self.dragging = None;
         unsafe {
             InvalidateRect(Some(self.hwnd), None, false);
         }
+    }
+
+    pub fn end_press(&mut self, _x: i32, _y: i32) {
+        self.dragging = None;
     }
 
     fn apply_hit(&mut self, hit: Hit) {
@@ -505,7 +495,13 @@ impl App {
         let pressed = self
             .pressed
             .as_ref()
-            .map(|(r, _)| r.left == rect.left && r.top == rect.top && r.right == rect.right && r.bottom == rect.bottom)
+            .map(|(r, at)| {
+                at.elapsed() < Duration::from_millis(150)
+                    && r.left == rect.left
+                    && r.top == rect.top
+                    && r.right == rect.right
+                    && r.bottom == rect.bottom
+            })
             .unwrap_or(false);
         unsafe {
             FillRect(hdc, &rect, self.br_bg);
