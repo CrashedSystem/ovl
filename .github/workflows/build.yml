@@ -1,4 +1,4 @@
-﻿name: build
+name: build
 
 on:
   push:
@@ -32,6 +32,12 @@ jobs:
       - name: Clean package
         run: cargo clean -p ovl
 
+      - name: Verify source
+        shell: pwsh
+        run: |
+          git rev-parse HEAD
+          if (-not (Select-String -Path src\main.rs -Pattern "printclient" -Quiet)) { throw "source is stale" }
+
       - name: Build
         run: cargo build --release --locked
 
@@ -49,6 +55,7 @@ jobs:
           $bytes = [System.IO.File]::ReadAllBytes("dist\ovl.exe")
           $text = [System.Text.Encoding]::ASCII.GetString($bytes)
           if (-not $text.Contains("BUILDMARK-4")) { throw "stale binary: build marker missing" }
+          if (-not $text.Contains("printclient")) { throw "stale binary: printclient missing" }
           Compress-Archive dist\ovl.exe dist\ovl-x64.zip -Force
 
       - uses: actions/upload-artifact@v7
