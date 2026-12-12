@@ -22,7 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     GetCursorPos, GetMessageW, GetWindowLongPtrW, GetWindowRect, LoadIconW, PostMessageW,
     PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
     TrackPopupMenu, TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA,
-    HTCAPTION, HTCLIENT, IDI_APPLICATION, MF_STRING, SW_HIDE, SW_SHOW, TPM_RETURNCMD,
+    HTCAPTION, HTCLIENT, IDC_ARROW, IDI_APPLICATION, LoadCursorW, MF_STRING, SW_HIDE, SW_SHOW, TPM_RETURNCMD,
     TPM_RIGHTBUTTON, WM_APP, WM_CLOSE, WM_COMMAND, WM_DESTROY, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
     WM_MOUSEWHEEL, WM_NCHITTEST, WM_NULL, WM_PAINT, WM_RBUTTONUP, WM_TIMER, WNDCLASSW,
     MSG, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
@@ -75,6 +75,7 @@ fn main() {
             lpfnWndProc: Some(wndproc),
             hInstance: instance.into(),
             lpszClassName: w!("ovl_window"),
+            hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
             ..Default::default()
         };
         RegisterClassW(&class);

@@ -4,7 +4,7 @@ use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetDlgItem, GetMessageW,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, LoadCursorW, DispatchMessageW, GetDlgItem, GetMessageW,
     GetWindowLongPtrW, GetWindowTextW, IsDialogMessageW, IsWindow, RegisterClassW, SendMessageW,
     SetWindowLongPtrW, SetWindowTextW, ShowWindow, TranslateMessage, CREATESTRUCTW, CS_HREDRAW,
     CS_VREDRAW, GWLP_USERDATA, HMENU, MSG, SW_SHOW, WM_CREATE, WM_DESTROY, WM_CLOSE, WM_COMMAND,
@@ -57,6 +57,7 @@ fn ensure_class() {
             lpfnWndProc: Some(dialog_proc),
             hInstance: instance.into(),
             lpszClassName: w!("ovl_dialog"),
+            hCursor: LoadCursorW(None, IDC_ARROW).unwrap_or_default(),
             ..Default::default()
         };
         RegisterClassW(&class);
