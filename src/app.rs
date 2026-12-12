@@ -217,13 +217,17 @@ impl App {
         unsafe {
             if self.visible {
                 let h = self.content_height;
-                SetWindowPos(self.hwnd,
-                    Some(windows::Win32::UI::WindowsAndMessaging::HWND_TOPMOST),
-                    0,
-                    0,
+                let screen = windows::Win32::UI::WindowsAndMessaging::GetSystemMetrics(
+                    windows::Win32::UI::WindowsAndMessaging::SM_CXSCREEN,
+                );
+                SetWindowPos(
+                    self.hwnd,
+                    Some(HWND_TOPMOST),
+                    screen - WIDTH - 24,
+                    24,
                     WIDTH,
                     h,
-                    SWP_NOMOVE | windows::Win32::UI::WindowsAndMessaging::SWP_NOACTIVATE,
+                    SWP_NOACTIVATE,
                 );
                 ShowWindow(self.hwnd, SW_SHOW);
                 SetForegroundWindow(self.hwnd);
