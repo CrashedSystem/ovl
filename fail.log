@@ -1,0 +1,221 @@
+﻿windows	Build	癤?026-12-12T11:23:13.6886989Z ##[group]Run cargo build --release --locked
+windows	Build	2026-12-12T11:23:13.6887652Z ^[[36;1mcargo build --release --locked^[[0m
+windows	Build	2026-12-12T11:23:13.6966158Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Build	2026-12-12T11:23:13.6966541Z env:
+windows	Build	2026-12-12T11:23:13.6966732Z   CARGO_TERM_COLOR: always
+windows	Build	2026-12-12T11:23:13.6966960Z   CARGO_INCREMENTAL: 0
+windows	Build	2026-12-12T11:23:13.6967184Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Build	2026-12-12T11:23:13.6967447Z   CACHE_ON_FAILURE: true
+windows	Build	2026-12-12T11:23:13.6967665Z ##[endgroup]
+windows	Build	2026-12-12T11:23:17.1735754Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
+windows	Build	2026-12-12T11:23:19.7135138Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `MB_ICONWARNING`, `MB_OK`, and `MessageBoxW`^[[0m
+windows	Build	2026-12-12T11:23:19.7136171Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:15:45
+windows	Build	2026-12-12T11:23:19.7136764Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:19.7137842Z ^[[1m^[[96m15^[[0m ^[[1m^[[96m|^[[0m     DestroyIcon, DrawIconEx, GetClientRect, MessageBoxW, SetForegroundWindow, SetWindowPos,
+windows	Build	2026-12-12T11:23:19.7138800Z    ^[[1m^[[96m|^[[0m                                             ^[[1m^[[93m^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7139624Z ^[[1m^[[96m16^[[0m ^[[1m^[[96m|^[[0m     ShowWindow, DI_NORMAL, HWND_TOPMOST, MB_ICONWARNING, MB_OK, SWP_NOACTIVATE, SWP_NOMOVE,
+windows	Build	2026-12-12T11:23:19.7140483Z    ^[[1m^[[96m|^[[0m                                          ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7140963Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:19.7141499Z    ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T11:23:19.7141945Z 
+windows	Build	2026-12-12T11:23:19.7142238Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `Entry` and `Preset`^[[0m
+windows	Build	2026-12-12T11:23:19.7142735Z   ^[[1m^[[96m--> ^[[0msrc\app.rs:21:29
+windows	Build	2026-12-12T11:23:19.7143080Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:19.7148794Z ^[[1m^[[96m21^[[0m ^[[1m^[[96m|^[[0m use crate::launcher::{self, Entry, Preset};
+windows	Build	2026-12-12T11:23:19.7149451Z    ^[[1m^[[96m|^[[0m                             ^[[1m^[[93m^^^^^^[[0m  ^[[1m^[[93m^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7149790Z 
+windows	Build	2026-12-12T11:23:19.7182428Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `DispatchMessageW`, `GetMessageW`, `IsDialogMessageW`, `IsWindow`, `MSG`, and `TranslateMessage`^[[0m
+windows	Build	2026-12-12T11:23:19.7184250Z   ^[[1m^[[96m--> ^[[0msrc\dialogs.rs:8:66
+windows	Build	2026-12-12T11:23:19.7184620Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:19.7185386Z ^[[1m^[[96m 8^[[0m ^[[1m^[[96m|^[[0m     CreateWindowExW, DefWindowProcW, DestroyWindow, LoadCursorW, DispatchMessageW, GetDlgItem, GetMessageW,
+windows	Build	2026-12-12T11:23:19.7186704Z    ^[[1m^[[96m|^[[0m                                                                  ^[[1m^[[93m^^^^^^^^^^^^^^^^^[[0m              ^[[1m^[[93m^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7187844Z ^[[1m^[[96m 9^[[0m ^[[1m^[[96m|^[[0m     GetWindowLongPtrW, GetWindowTextW, IsDialogMessageW, IsWindow, RegisterClassW, SendMessageW,
+windows	Build	2026-12-12T11:23:19.7188793Z    ^[[1m^[[96m|^[[0m                                        ^[[1m^[[93m^^^^^^^^^^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7189693Z ^[[1m^[[96m10^[[0m ^[[1m^[[96m|^[[0m     SetWindowLongPtrW, SetWindowTextW, ShowWindow, TranslateMessage, CREATESTRUCTW, CS_HREDRAW,
+windows	Build	2026-12-12T11:23:19.7190541Z    ^[[1m^[[96m|^[[0m                                                    ^[[1m^[[93m^^^^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7191304Z ^[[1m^[[96m11^[[0m ^[[1m^[[96m|^[[0m     CS_VREDRAW, GWLP_USERDATA, HMENU, MSG, SW_SHOW, WM_CREATE, WM_DESTROY, WM_CLOSE, WM_COMMAND,
+windows	Build	2026-12-12T11:23:19.7191951Z    ^[[1m^[[96m|^[[0m                                       ^[[1m^[[93m^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7192728Z 
+windows	Build	2026-12-12T11:23:19.7193410Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `Interface`^[[0m
+windows	Build	2026-12-12T11:23:19.7194072Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:184:34
+windows	Build	2026-12-12T11:23:19.7194474Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:19.7194925Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m     use windows::core::{HSTRING, Interface};
+windows	Build	2026-12-12T11:23:19.7195407Z     ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7195661Z 
+windows	Build	2026-12-12T11:23:19.7227103Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused imports: `GetWindowRect`, `HTCAPTION`, `SW_HIDE`, `SW_SHOW`, and `SetTimer`^[[0m
+windows	Build	2026-12-12T11:23:19.7227796Z   ^[[1m^[[96m--> ^[[0msrc\main.rs:22:51
+windows	Build	2026-12-12T11:23:19.7228098Z    ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:19.7228658Z ^[[1m^[[96m22^[[0m ^[[1m^[[96m|^[[0m     GetCursorPos, GetMessageW, GetWindowLongPtrW, GetWindowRect, LoadIconW, PostMessageW,
+windows	Build	2026-12-12T11:23:19.7229330Z    ^[[1m^[[96m|^[[0m                                                   ^[[1m^[[93m^^^^^^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7230055Z ^[[1m^[[96m23^[[0m ^[[1m^[[96m|^[[0m     PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer, SetWindowLongPtrW,
+windows	Build	2026-12-12T11:23:19.7230789Z    ^[[1m^[[96m|^[[0m                                                                         ^[[1m^[[93m^^^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7231548Z ^[[1m^[[96m24^[[0m ^[[1m^[[96m|^[[0m     IsDialogMessageW, TrackPopupMenu, TranslateMessage, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA,
+windows	Build	2026-12-12T11:23:19.7232527Z ^[[1m^[[96m25^[[0m ^[[1m^[[96m|^[[0m     HTCAPTION, HTCLIENT, IDC_ARROW, IDI_APPLICATION, LoadCursorW, MF_STRING, SW_HIDE, SW_SHOW, TPM_RETURNCMD,
+windows	Build	2026-12-12T11:23:19.7233347Z    ^[[1m^[[96m|^[[0m     ^[[1m^[[93m^^^^^^^^^^[[0m                                                                ^[[1m^[[93m^^^^^^^^[[0m  ^[[1m^[[93m^^^^^^^^[[0m
+windows	Build	2026-12-12T11:23:19.7233706Z 
+windows	Build	2026-12-12T11:23:23.5983010Z ^[[1m^[[91merror[E0599]^[[0m^[[1m^[[97m: no method named `as_bool` found for enum `Result<T, E>` in the current scope^[[0m
+windows	Build	2026-12-12T11:23:23.5983897Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:119:24
+windows	Build	2026-12-12T11:23:23.5984219Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:23.5984564Z ^[[1m^[[96m119^[[0m ^[[1m^[[96m|^[[0m                 if !ok.as_bool() {
+windows	Build	2026-12-12T11:23:23.5985400Z     ^[[1m^[[96m|^[[0m                        ^[[1m^[[91m^^^^^^^^[[0m ^[[1m^[[91mmethod not found in `Result<(), windows::windows_core::Error>`^[[0m
+windows	Build	2026-12-12T11:23:23.5985837Z 
+windows	Build	2026-12-12T11:23:24.1575284Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `flow`^[[0m
+windows	Build	2026-12-12T11:23:24.1576209Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:286:25
+windows	Build	2026-12-12T11:23:24.1580356Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.1581938Z ^[[1m^[[96m286^[[0m ^[[1m^[[96m|^[[0m             Hit::Switch(flow, id) => {
+windows	Build	2026-12-12T11:23:24.1585370Z     ^[[1m^[[96m|^[[0m                         ^[[1m^[[93m^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_flow`^[[0m
+windows	Build	2026-12-12T11:23:24.1586592Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.1588349Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T11:23:24.1588977Z 
+windows	Build	2026-12-12T11:23:24.5762611Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5764162Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:187:9
+windows	Build	2026-12-12T11:23:24.5764706Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5765857Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5766840Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5768043Z ^[[1m^[[96m187^[[0m ^[[1m^[[96m|^[[0m         WM_TIMER | WM_TICK => {
+windows	Build	2026-12-12T11:23:24.5768552Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5768939Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5769445Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unreachable_patterns)]` (part of `#[warn(unused)]`) on by default
+windows	Build	2026-12-12T11:23:24.5769862Z 
+windows	Build	2026-12-12T11:23:24.5770050Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5770405Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:225:9
+windows	Build	2026-12-12T11:23:24.5770677Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5771182Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5773031Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5773732Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5774979Z ^[[1m^[[96m225^[[0m ^[[1m^[[96m|^[[0m         WM_LBUTTONDOWN => {
+windows	Build	2026-12-12T11:23:24.5776695Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5778843Z 
+windows	Build	2026-12-12T11:23:24.5779241Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5780414Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:233:9
+windows	Build	2026-12-12T11:23:24.5781244Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5782155Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5783498Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5784221Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5784743Z ^[[1m^[[96m233^[[0m ^[[1m^[[96m|^[[0m         WM_MOUSEMOVE => {
+windows	Build	2026-12-12T11:23:24.5786230Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5786706Z 
+windows	Build	2026-12-12T11:23:24.5787055Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5787637Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:241:9
+windows	Build	2026-12-12T11:23:24.5788146Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5788734Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5789492Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5790145Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5790666Z ^[[1m^[[96m241^[[0m ^[[1m^[[96m|^[[0m         WM_LBUTTONUP => {
+windows	Build	2026-12-12T11:23:24.5791413Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5791893Z 
+windows	Build	2026-12-12T11:23:24.5792203Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5792799Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:249:9
+windows	Build	2026-12-12T11:23:24.5793252Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5793829Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5794744Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5795420Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5796493Z ^[[1m^[[96m249^[[0m ^[[1m^[[96m|^[[0m         WM_MOUSEWHEEL => {
+windows	Build	2026-12-12T11:23:24.5797314Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5797782Z 
+windows	Build	2026-12-12T11:23:24.5798147Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5799087Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:260:9
+windows	Build	2026-12-12T11:23:24.5799581Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5800129Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5800945Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5801640Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5802266Z ^[[1m^[[96m260^[[0m ^[[1m^[[96m|^[[0m         WM_NCHITTEST => LRESULT(HTCLIENT as isize),
+windows	Build	2026-12-12T11:23:24.5802955Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5803410Z 
+windows	Build	2026-12-12T11:23:24.5803704Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5804348Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:261:9
+windows	Build	2026-12-12T11:23:24.5804834Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5805326Z ^[[1m^[[96m261^[[0m ^[[1m^[[96m|^[[0m         WM_SETCURSOR => {
+windows	Build	2026-12-12T11:23:24.5806523Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5807018Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5807389Z ^[[1m^[[92mnote^[[0m: multiple earlier patterns match some of the same values
+windows	Build	2026-12-12T11:23:24.5807812Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:261:9
+windows	Build	2026-12-12T11:23:24.5808090Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5808545Z ^[[1m^[[96m176^[[0m ^[[1m^[[96m|^[[0m         WM_PAINT => {
+windows	Build	2026-12-12T11:23:24.5809253Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m--------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
+windows	Build	2026-12-12T11:23:24.5810198Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5811270Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5812447Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
+windows	Build	2026-12-12T11:23:24.5816519Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5817317Z ^[[1m^[[96m261^[[0m ^[[1m^[[96m|^[[0m         WM_SETCURSOR => {
+windows	Build	2026-12-12T11:23:24.5819118Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[92m^^^^^^^^^^^^^[[0m ^[[1m^[[92mcollectively making this unreachable^[[0m
+windows	Build	2026-12-12T11:23:24.5819912Z 
+windows	Build	2026-12-12T11:23:24.5820301Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5821289Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:267:9
+windows	Build	2026-12-12T11:23:24.5822068Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5823104Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5824371Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5825022Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5825743Z ^[[1m^[[96m267^[[0m ^[[1m^[[96m|^[[0m         hook::WM_MOUSE_EVENT => {
+windows	Build	2026-12-12T11:23:24.5826606Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5827337Z 
+windows	Build	2026-12-12T11:23:24.5828507Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5829397Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:287:9
+windows	Build	2026-12-12T11:23:24.5829901Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5830446Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5831201Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5832286Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5833013Z ^[[1m^[[96m287^[[0m ^[[1m^[[96m|^[[0m         WM_TRAY => {
+windows	Build	2026-12-12T11:23:24.5833551Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5833820Z 
+windows	Build	2026-12-12T11:23:24.5834070Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5834689Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:298:9
+windows	Build	2026-12-12T11:23:24.5835183Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5835716Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5836858Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5837514Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5837983Z ^[[1m^[[96m298^[[0m ^[[1m^[[96m|^[[0m         WM_COMMAND => {
+windows	Build	2026-12-12T11:23:24.5838989Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5839439Z 
+windows	Build	2026-12-12T11:23:24.5839754Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5840344Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:311:9
+windows	Build	2026-12-12T11:23:24.5840825Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5841346Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5842245Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5842902Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5843399Z ^[[1m^[[96m311^[[0m ^[[1m^[[96m|^[[0m         WM_CLOSE => {
+windows	Build	2026-12-12T11:23:24.5844139Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5844426Z 
+windows	Build	2026-12-12T11:23:24.5844625Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5844976Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:315:9
+windows	Build	2026-12-12T11:23:24.5845253Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5845572Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5846029Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches any value^[[0m
+windows	Build	2026-12-12T11:23:24.5846387Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5846668Z ^[[1m^[[96m315^[[0m ^[[1m^[[96m|^[[0m         WM_DESTROY => {
+windows	Build	2026-12-12T11:23:24.5847088Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5847351Z 
+windows	Build	2026-12-12T11:23:24.5847521Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unreachable pattern^[[0m
+windows	Build	2026-12-12T11:23:24.5847862Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:320:9
+windows	Build	2026-12-12T11:23:24.5848140Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5848492Z ^[[1m^[[96m320^[[0m ^[[1m^[[96m|^[[0m         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+windows	Build	2026-12-12T11:23:24.5849177Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^[[0m ^[[1m^[[93mno value can reach this^[[0m
+windows	Build	2026-12-12T11:23:24.5849520Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5849881Z ^[[1m^[[92mnote^[[0m: multiple earlier patterns match some of the same values
+windows	Build	2026-12-12T11:23:24.5850285Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:320:9
+windows	Build	2026-12-12T11:23:24.5850540Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5850797Z ^[[1m^[[96m176^[[0m ^[[1m^[[96m|^[[0m         WM_PAINT => {
+windows	Build	2026-12-12T11:23:24.5851243Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m--------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
+windows	Build	2026-12-12T11:23:24.5851619Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5851922Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5852417Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[96m-------------^[[0m ^[[1m^[[96mmatches some of the same values^[[0m
+windows	Build	2026-12-12T11:23:24.5852811Z ^[[1m^[[96m...^[[0m
+windows	Build	2026-12-12T11:23:24.5853147Z ^[[1m^[[96m320^[[0m ^[[1m^[[96m|^[[0m         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+windows	Build	2026-12-12T11:23:24.5853677Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[92m^^[[0m ^[[1m^[[92mcollectively making this unreachable^[[0m
+windows	Build	2026-12-12T11:23:24.5853964Z 
+windows	Build	2026-12-12T11:23:24.5854301Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `WM_ERASEBKGND`^[[0m
+windows	Build	2026-12-12T11:23:24.5854993Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:186:9
+windows	Build	2026-12-12T11:23:24.5855472Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5856000Z ^[[1m^[[96m186^[[0m ^[[1m^[[96m|^[[0m         WM_ERASEBKGND => LRESULT(1),
+windows	Build	2026-12-12T11:23:24.5857546Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_WM_ERASEBKGND`^[[0m
+windows	Build	2026-12-12T11:23:24.5858298Z 
+windows	Build	2026-12-12T11:23:24.5858784Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused variable: `WM_SETCURSOR`^[[0m
+windows	Build	2026-12-12T11:23:24.5859561Z    ^[[1m^[[96m--> ^[[0msrc\main.rs:261:9
+windows	Build	2026-12-12T11:23:24.5860031Z     ^[[1m^[[96m|^[[0m
+windows	Build	2026-12-12T11:23:24.5860515Z ^[[1m^[[96m261^[[0m ^[[1m^[[96m|^[[0m         WM_SETCURSOR => {
+windows	Build	2026-12-12T11:23:24.5861604Z     ^[[1m^[[96m|^[[0m         ^[[1m^[[93m^^^^^^^^^^^^^[[0m ^[[1m^[[93mhelp: if this is intentional, prefix it with an underscore: `_WM_SETCURSOR`^[[0m
+windows	Build	2026-12-12T11:23:24.5862345Z 
+windows	Build	2026-12-12T11:23:24.8846597Z ^[[1m^[[97mFor more information about this error, try `rustc --explain E0599`.^[[0m
+windows	Build	2026-12-12T11:23:24.9121830Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 21 warnings
+windows	Build	2026-12-12T11:23:24.9126067Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 1 previous error; 21 warnings emitted
+windows	Build	2026-12-12T11:23:25.0674101Z ##[error]Process completed with exit code 1.

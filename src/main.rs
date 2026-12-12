@@ -116,7 +116,7 @@ fn main() {
                     WPARAM(0),
                     LPARAM(0),
                 );
-                if !ok.as_bool() {
+                if ok.is_err() {
                     log_line("post tick failed");
                 }
             }
