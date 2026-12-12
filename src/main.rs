@@ -13,6 +13,7 @@ use windows::core::w;
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_LBUTTON};
 use windows::Win32::UI::Shell::{
     Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
 };
@@ -118,6 +119,7 @@ fn main() {
 
         let mut message = MSG::default();
         let mut first = true;
+        let mut last_down = false;
         loop {
             let result = GetMessageW(&mut message, None, 0, 0);
 
@@ -132,6 +134,23 @@ fn main() {
                     app.toggle();
                 }
                 app.on_timer();
+                // WM_LBUTTONDOWN is unreliable in this window, so poll the button instead.
+                let down = (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0;
+                if !down && last_down && app.visible {
+                    let mut point = POINT { x: 0, y: 0 };
+                    if GetCursorPos(&mut point).is_ok() {
+                        let mut client = point;
+                        if windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut client).as_bool()
+                            && client.x >= 0
+                            && client.y >= 0
+                            && client.x < app::WIDTH_PUB
+                            && client.y < app.content_height
+                        {
+                            app.on_click(client.x, client.y);
+                        }
+                    }
+                }
+                last_down = down;
                 continue;
             }
             TranslateMessage(&message);
