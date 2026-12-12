@@ -85,7 +85,7 @@ pub struct App {
     br_dark: windows::Win32::Graphics::Gdi::HBRUSH,
     br_black: windows::Win32::Graphics::Gdi::HBRUSH,
     br_track: windows::Win32::Graphics::Gdi::HBRUSH,
-    content_height: i32,
+    pub content_height: i32,
     vol_render_rect: Option<RECT>,
     vol_capture_rect: Option<RECT>,
     tray: bool,
