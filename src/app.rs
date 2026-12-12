@@ -86,6 +86,7 @@ pub struct App {
     br_black: windows::Win32::Graphics::Gdi::HBRUSH,
     br_track: windows::Win32::Graphics::Gdi::HBRUSH,
     pub content_height: i32,
+    last_paint: Instant,
     vol_render_rect: Option<RECT>,
     vol_capture_rect: Option<RECT>,
     tray: bool,
@@ -139,6 +140,7 @@ impl App {
                 br_black: CreateSolidBrush(COLORREF(BLACK)),
                 br_track: CreateSolidBrush(COLORREF(0xA0A0A0)),
                 content_height: 200,
+                last_paint: Instant::now(),
                 vol_render_rect: None,
                 vol_capture_rect: None,
                 tray: false,
@@ -240,8 +242,8 @@ impl App {
     }
 
     pub fn on_timer(&mut self) {
-        self.poll();
-        if self.visible {
+        if self.visible && self.last_paint.elapsed() >= Duration::from_millis(100) {
+            self.last_paint = Instant::now();
             unsafe {
                 InvalidateRect(Some(self.hwnd), None, false);
             }
@@ -249,7 +251,6 @@ impl App {
     }
 
     pub fn on_click(&mut self, x: i32, y: i32) {
-        crate::log_line(&format!("click {x},{y} hits={}", self.hits.len()));
         let hit = self
             .hits
             .iter()
@@ -260,12 +261,8 @@ impl App {
             .map(|(_, hit)| hit.clone());
         let Some(hit) = hit else {
             crate::log_line("click: no hit");
-            for (rect, _) in self.hits.iter().take(30) {
-                crate::log_line(&format!("  rect {} {} {} {}", rect.left, rect.top, rect.right, rect.bottom));
-            }
             return;
         };
-        crate::log_line(&format!("hit {:?}", std::mem::discriminant(&hit)));
         match hit {
             Hit::Close => self.toggle(),
             Hit::Switch(flow, id) => {

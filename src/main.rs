@@ -106,7 +106,7 @@ fn main() {
 
         let tick_hwnd = hwnd.0 as isize;
         std::thread::spawn(move || loop {
-            std::thread::sleep(std::time::Duration::from_millis(50));
+            std::thread::sleep(std::time::Duration::from_millis(10));
             unsafe {
                 let _ = PostMessageW(
                     Some(HWND(tick_hwnd as *mut core::ffi::c_void)),
@@ -134,21 +134,27 @@ fn main() {
                     app.toggle();
                 }
                 app.on_timer();
-                // WM_LBUTTONDOWN is unreliable in this window, so poll the button instead.
+                // WM_LBUTTONDOWN is unreliable in this window, so poll the button at 10ms.
                 let down = (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0;
-                if !down && last_down && app.visible {
-                    let mut point = POINT { x: 0, y: 0 };
-                    if GetCursorPos(&mut point).is_ok() {
-                        let mut client = point;
-                        if windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut client).as_bool()
-                            && client.x >= 0
-                            && client.y >= 0
-                            && client.x < app::WIDTH_PUB
-                            && client.y < app.content_height
-                        {
+                let mut point = POINT { x: 0, y: 0 };
+                if GetCursorPos(&mut point).is_ok() {
+                    let mut client = point;
+                    if windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut client).as_bool()
+                        && client.x >= 0
+                        && client.y >= 0
+                        && client.x < app::WIDTH_PUB
+                        && client.y < app.content_height
+                        && app.visible
+                    {
+                        if down && !last_down {
                             app.on_click(client.x, client.y);
+                        } else if down && last_down {
+                            app.mouse_move(client.x, client.y);
                         }
                     }
+                }
+                if !down && last_down {
+                    app.drag_end();
                 }
                 last_down = down;
                 continue;
