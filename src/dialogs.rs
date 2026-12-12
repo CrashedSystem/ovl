@@ -209,7 +209,11 @@ fn open_dialog(app: &mut App, mode: Mode, index: Option<usize>) {
             Some(GetModuleHandleW(None).unwrap_or_default().into()),
             Some(param as *const core::ffi::c_void),
         );
-        let Ok(hwnd) = hwnd else { return };
+        let Ok(hwnd) = hwnd else {
+            crate::log_line(&format!("dialog create failed: {:?}", hwnd.err()));
+            return;
+        };
+        crate::log_line("dialog created");
 
         let _ = ShowWindow(hwnd, SW_SHOW);
         let mut message = MSG::default();
