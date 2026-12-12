@@ -315,3 +315,17 @@ pub fn launch(entry: &Entry) -> Result<(), String> {
         }
     }
 }
+
+pub fn icon_source(value: &str) -> Option<&str> {
+    let trimmed = value.trim();
+    if trimmed.len() < 4 || !(trimmed.contains('\\') || trimmed.contains('/')) {
+        return None;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    const EXTS: [&str; 4] = [".ico", ".exe", ".dll", ".png"];
+    if EXTS.iter().any(|ext| lower.ends_with(ext)) {
+        Some(trimmed)
+    } else {
+        None
+    }
+}

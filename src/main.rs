@@ -2,140 +2,46 @@
 
 mod app;
 mod audio;
-mod game;
+mod dialogs;
 mod hook;
 mod launcher;
 mod perf;
-mod ui;
 
-fn main() -> eframe::Result {
-    std::panic::set_hook(Box::new(|info| {
-        log_line(&format!("panic: {info}"));
-    }));
+use std::sync::atomic::Ordering;
 
-    if !acquire_single_instance() {
-        log_line("another instance is running");
-        return Ok(());
-    }
-    log_line("start");
-    show_overlay_window();
+use windows::core::{w, PCWSTR};
+use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::System::Threading::CreateMutexW;
+use windows::Win32::UI::Shell::{
+    Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
+    GetCursorPos, GetMessageW, GetWindowLongPtrW, LoadIconW, PostMessageW, RegisterClassW,
+    SetForegroundWindow, SetTimer, SetWindowLongPtrW, ShowWindow, TrackPopupMenu, TranslateMessage,
+    UpdateWindow, MSG, TPM_RETURNCMD, TPM_RIGHTBUTTON, WM_APP, WM_CLOSE, WM_COMMAND, WM_DESTROY,
+    WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST,
+    WM_PAINT, WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, GWLP_USERDATA, HTCLIENT, IDI_APPLICATION, MF_STRING,
+    SW_HIDE, SW_SHOW, WM_NULL,
+};
 
-    let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_transparent(false)
-            .with_decorations(false)
-            .with_always_on_top()
-            .with_taskbar(false)
-            .with_resizable(false)
-            .with_inner_size([ui::W, ui::H_HUD]),
-        renderer: eframe::Renderer::Glow,
-        ..Default::default()
-    };
+use app::App;
 
-    eframe::run_native(
-        "ovl",
-        options,
-        Box::new(|cc| Ok(Box::new(app::Overlay::new(cc)))),
-    )
-}
+pub const WM_TRAY: u32 = WM_APP + 1;
+const ID_TRAY_OPEN: usize = 9001;
+const ID_TRAY_EXIT: usize = 9002;
+const TIMER_ID: usize = 1;
 
-/// eframe keeps the window hidden until it has painted once; when the first paint never
-/// reaches the compositor the overlay stays invisible, so show it explicitly.
-fn show_overlay_window() {
-    std::thread::spawn(|| {
-        std::thread::sleep(std::time::Duration::from_millis(600));
-        show_window(false);
-        log_line("window parked off-screen");
-    });
-}
+static mut WIDE_TMP: [u16; 1024] = [0; 1024];
 
-static WINDOW_SHOWN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
-
-/// Shows or hides the winit window with Win32 directly; egui's Visible command is unreliable
-/// for a window that start hidden, and repainting nothing leaves a stale image behind.
-pub fn show_window(visible: bool) {
-    use windows::Win32::Foundation::{HWND, LPARAM};
-    use windows::Win32::UI::WindowsAndMessaging::{
-        EnumWindows, GetClassNameW, GetWindowRect, GetWindowThreadProcessId, SetWindowPos,
-        HWND_TOPMOST, SWP_NOACTIVATE, SWP_NOSIZE,
-    };
-
-    unsafe extern "system" fn callback(hwnd: HWND, lparam: LPARAM) -> windows::core::BOOL {
-        let target_pid = lparam.0 as u32;
-        let mut pid = 0u32;
-        GetWindowThreadProcessId(hwnd, Some(&mut pid));
-        if pid != target_pid {
-            return windows::core::BOOL(1);
-        }
-        let mut class = [0u16; 64];
-        let len = GetClassNameW(hwnd, &mut class);
-        let class = String::from_utf16_lossy(&class[..len.max(0) as usize]);
-        let mut rect = windows::Win32::Foundation::RECT::default();
-        if class != "Window Class" || GetWindowRect(hwnd, &mut rect).is_err() {
-            return windows::core::BOOL(1);
-        }
-        if rect.right - rect.left < 100 {
-            return windows::core::BOOL(1);
-        }
-        let on_screen_x = unsafe {
-            windows::Win32::UI::WindowsAndMessaging::GetSystemMetrics(
-                windows::Win32::UI::WindowsAndMessaging::SM_CXSCREEN,
-            ) as i32
-                - 340
-                - 24
-        };
-        let x = if WINDOW_SHOWN.load(std::sync::atomic::Ordering::SeqCst) {
-            on_screen_x
-        } else {
-            -32000
-        };
-        let _ = SetWindowPos(
-            hwnd,
-            Some(HWND_TOPMOST),
-            x,
-            24,
-            0,
-            0,
-            SWP_NOSIZE | SWP_NOACTIVATE,
-        );
-        log_line(&format!("window x={x}"));
-        windows::core::BOOL(1)
-    }
-
-    WINDOW_SHOWN.store(visible, std::sync::atomic::Ordering::SeqCst);
-    unsafe {
-        let _ = EnumWindows(Some(callback), LPARAM(std::process::id() as isize));
-    }
-}
-
-fn acquire_single_instance() -> bool {
-    use windows::core::w;
-    use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS};
-    use windows::Win32::System::Threading::CreateMutexW;
-
-    for _ in 0..15 {
-        unsafe {
-            match CreateMutexW(None, true, w!("Local\\ovl_single_instance")) {
-                Ok(handle) => {
-                    if GetLastError() == ERROR_ALREADY_EXISTS {
-                        let _ = CloseHandle(handle);
-                    } else {
-                        // Held for the lifetime of the process.
-                        std::mem::forget(handle);
-                        return true;
-                    }
-                }
-                Err(_) => return true,
-            }
-        }
-        std::thread::sleep(std::time::Duration::from_millis(200));
-    }
-    false
+pub fn to_wide(value: &str) -> Vec<u16> {
+    value.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
 pub fn log_line(message: &str) {
     use std::io::Write;
-
     let base = std::env::var("APPDATA").unwrap_or_else(|_| ".".into());
     let dir = std::path::PathBuf::from(base).join("ovl");
     let _ = std::fs::create_dir_all(&dir);
@@ -151,3 +57,214 @@ pub fn log_line(message: &str) {
         let _ = writeln!(file, "[{seconds}] {message}");
     }
 }
+
+fn main() {
+    unsafe {
+        let _ = CreateMutexW(None, true, w!("Local\\ovl_single_instance"));
+        if windows::Win32::Foundation::GetLastError()
+            == windows::Win32::Foundation::ERROR_ALREADY_EXISTS
+        {
+            return;
+        }
+
+        let instance = GetModuleHandleW(None).unwrap_or_default();
+        let class = WNDCLASSW {
+            style: CS_HREDRAW | CS_VREDRAW,
+            lpfnWndProc: Some(wndproc),
+            hInstance: instance.into(),
+            lpszClassName: w!("ovl_window"),
+            ..Default::default()
+        };
+        RegisterClassW(&class);
+
+        let hwnd = CreateWindowExW(
+            WS_EX_TOPMOST | WS_EX_TOOLWINDOW,
+            w!("ovl_window"),
+            w!("ovl"),
+            WS_POPUP,
+            CW_USEDEFAULT,
+            CW_USEDEFAULT,
+            app::WIDTH_PUB,
+            260,
+            None,
+            None,
+            Some(instance.into()),
+            None,
+        );
+        let Ok(hwnd) = hwnd else { return };
+
+        let mut state = Box::new(App::new(hwnd));
+        state.refresh_audio();
+        let ptr = &mut *state as *mut App;
+        SetWindowLongPtrW(hwnd, GWLP_USERDATA, ptr as isize);
+
+        create_tray(hwnd);
+        hook::install();
+        log_line("start");
+
+        SetTimer(Some(hwnd), TIMER_ID, 250, None);
+
+        let mut message = MSG::default();
+        while GetMessageW(&mut message, None, 0, 0).as_bool() {
+            TranslateMessage(&message);
+            DispatchMessageW(&message);
+        }
+    }
+}
+
+fn create_tray(hwnd: HWND) {
+    unsafe {
+        let mut data = NOTIFYICONDATAW::default();
+        data.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
+        data.hWnd = hwnd;
+        data.uID = 1;
+        data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+        data.uCallbackMessage = WM_TRAY;
+        data.hIcon = LoadIconW(None, IDI_APPLICATION).unwrap_or_default();
+        let tip = "ovl";
+        for (i, ch) in tip.encode_utf16().enumerate().take(127) {
+            data.szTip[i] = ch;
+        }
+        let _ = Shell_NotifyIconW(NIM_ADD, &data);
+    }
+}
+
+unsafe fn remove_tray(hwnd: HWND) {
+    let mut data = NOTIFYICONDATAW::default();
+    data.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
+    data.hWnd = hwnd;
+    data.uID = 1;
+    let _ = Shell_NotifyIconW(NIM_DELETE, &data);
+}
+
+unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    let ptr = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *mut App;
+    let app = if ptr.is_null() { None } else { Some(&mut *ptr) };
+
+    match msg {
+        WM_PAINT => {
+            if let Some(app) = app {
+                app.paint();
+            } else {
+                let mut ps = windows::Win32::Graphics::Gdi::PAINTSTRUCT::default();
+                let _ = windows::Win32::Graphics::Gdi::BeginPaint(hwnd, &mut ps);
+                let _ = windows::Win32::Graphics::Gdi::EndPaint(hwnd, &ps);
+            }
+            LRESULT(0)
+        }
+        WM_ERASEBKGND => LRESULT(1),
+        WM_TIMER => {
+            if let Some(app) = app {
+                app.poll();
+                if hook::PRESSED.swap(false, Ordering::SeqCst) {
+                    app.toggle();
+                }
+                app.on_timer();
+            }
+            LRESULT(0)
+        }
+        WM_LBUTTONDOWN => {
+            if let Some(app) = app {
+                let x = (lparam.0 & 0xFFFF) as i16 as i32;
+                let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
+                app.on_click(x, y);
+            }
+            LRESULT(0)
+        }
+        WM_MOUSEMOVE => {
+            if let Some(app) = app {
+                let x = (lparam.0 & 0xFFFF) as i16 as i32;
+                let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
+                app.mouse_move(x, y);
+            }
+            LRESULT(0)
+        }
+        WM_LBUTTONUP => {
+            if let Some(app) = app {
+                app.drag_end();
+            }
+            LRESULT(0)
+        }
+        WM_MOUSEWHEEL => {
+            if let Some(app) = app {
+                let delta = (wparam.0 >> 16) as i16 as i32;
+                let mut point = windows::Win32::Foundation::POINT { x: 0, y: 0 };
+                if GetCursorPos(&mut point).is_ok() {
+                    let _ = windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut point);
+                    app.wheel(point.x, point.y, delta);
+                }
+            }
+            LRESULT(0)
+        }
+        WM_NCHITTEST => {
+            let x = (lparam.0 & 0xFFFF) as i16 as i32;
+            let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
+            let mut rect = windows::Win32::Foundation::RECT::default();
+            let _ = windows::Win32::WindowsAndMessaging::GetWindowRect(hwnd, &mut rect);
+            let local_y = y - rect.top;
+            if local_y < 22 {
+                return LRESULT(HTCAPTION as isize);
+            }
+            LRESULT(HTCLIENT as isize)
+        }
+        WM_TRAY => {
+            let event = lparam.0 as u32;
+            if event == WM_LBUTTONDBLCLK {
+                if let Some(app) = app {
+                    app.toggle();
+                }
+            } else if event == WM_RBUTTONUP {
+                show_tray_menu(hwnd);
+            }
+            LRESULT(0)
+        }
+        WM_COMMAND => {
+            let id = wparam.0 & 0xFFFF;
+            if id == ID_TRAY_OPEN {
+                if let Some(app) = app {
+                    if !app.visible {
+                        app.toggle();
+                    }
+                }
+            } else if id == ID_TRAY_EXIT {
+                let _ = PostMessageW(Some(hwnd), WM_CLOSE, WPARAM(0), LPARAM(0));
+            }
+            LRESULT(0)
+        }
+        WM_CLOSE => {
+            let _ = PostQuitMessage(0);
+            LRESULT(0)
+        }
+        WM_DESTROY => {
+            remove_tray(hwnd);
+            let _ = PostQuitMessage(0);
+            LRESULT(0)
+        }
+        _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+    }
+}
+
+unsafe fn show_tray_menu(hwnd: HWND) {
+    let Ok(menu) = CreatePopupMenu() else { return };
+    let _ = AppendMenuW(menu, MF_STRING, ID_TRAY_OPEN, w!("열기"));
+    let _ = AppendMenuW(menu, MF_STRING, ID_TRAY_EXIT, w!("종료"));
+    let mut point = POINT { x: 0, y: 0 };
+    let _ = GetCursorPos(&mut point);
+    let _ = SetForegroundWindow(hwnd);
+    let command = TrackPopupMenu(
+        menu,
+        TPM_RETURNCMD | TPM_RIGHTBUTTON,
+        point.x,
+        point.y,
+        0,
+        hwnd,
+        None,
+    );
+    let _ = PostMessageW(Some(hwnd), WM_NULL, WPARAM(0), LPARAM(0));
+    if command.0 != 0 {
+        let _ = SendMessageW(hwnd, WM_COMMAND, WPARAM(command.0 as usize), LPARAM(0));
+    }
+    let _ = DestroyMenu(menu);
+}
+
+use windows::Win32::UI::WindowsAndMessaging::SendMessageW;

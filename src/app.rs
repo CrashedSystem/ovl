@@ -1,23 +1,80 @@
 use std::time::{Duration, Instant};
 
-use eframe::egui;
-use global_hotkey::hotkey::{Code, HotKey, Modifiers};
-use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
-use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN};
+use windows::core::{w, PCWSTR};
+use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Graphics::Gdi::{
+    BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, CreateFontW,
+    CreateSolidBrush, DeleteDC, DeleteObject, DrawTextW, EndPaint, FillRect, GetBkMode,
+    GetClientRect, GetTextColor, InvalidateRect, SelectObject, SetBkColor, SetBkMode, SetTextColor,
+    CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH, DEFAULT_QUALITY, DT_CENTER, DT_LEFT,
+    DT_SINGLELINE, DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, HDC, HFONT, OUT_DEFAULT_PRECIS,
+    PAINTSTRUCT, SRCCOPY, TRANSPARENT,
+};
+use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::Input::KeyboardAndMouse::GetKeyState;
+use windows::Win32::UI::Shell::{
+    ExtractIconExW, Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE,
+    NOTIFYICONDATAW,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyMenu,
+    DispatchMessageW, DrawIconEx, GetCursorPos, GetMessageW, GetWindowLongPtrW, KillTimer,
+    LoadIconW, PostMessageW, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage, UpdateWindow,
+    CREATESTRUCTW, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, DI_NORMAL, GWLP_USERDATA, HMENU,
+    IDI_APPLICATION, MF_STRING, SWP_NOZORDER, SW_SHOW, TPM_RIGHTBUTTON, WM_APP, WM_CLOSE,
+    WM_COMMAND, WM_CREATE, WM_DESTROY, WM_ERASEBKGND, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_NCHITTEST, WM_PAINT, WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_EX_TOOLWINDOW,
+    WS_EX_TOPMOST, WS_POPUP, HTCLIENT, HTCAPTION,
+};
 
 use crate::audio::{self, Device, Flow};
-use crate::launcher::{self, Config, Entry, Preset};
-use crate::perf::{CpuSampler, GpuSampler};
-use crate::ui::{self, Action, CardData, Draft, PresetDraft};
+use crate::launcher::{self, Entry, Preset};
+use crate::perf::{CpuSampler, GpuSampler, Memory};
 
-pub struct Overlay {
-    visible: bool,
-    _hotkeys: GlobalHotKeyManager,
-    toggle: HotKey,
-    hotkey_label: String,
-    opened_at: Instant,
+pub const WM_TRAY: u32 = WM_APP + 1;
+pub const ID_TRAY_OPEN: usize = 9001;
+pub const ID_TRAY_EXIT: usize = 9002;
+
+const BG: u32 = 0xC0C0C0;
+const DARK: u32 = 0x404040;
+const BLACK: u32 = 0x000000;
+const LIGHT: u32 = 0xFFFFFF;
+const NAVY: u32 = 0x800000;
+const GRAY: u32 = 0x808080;
+
+pub const WIDTH_PUB: i32 = 372;
+const WIDTH: i32 = WIDTH_PUB;
+const ROW: i32 = 18;
+
+#[derive(Clone)]
+pub enum Hit {
+    Switch(Flow, String),
+    ApplyPreset(usize),
+    Launch(usize),
+    Close,
+    Mute(Flow),
+    Volume(Flow),
+    Hidden(String),
+    Unhide(String),
+    UnhideAll,
+    ToggleHidden,
+    AddEntry,
+    EditEntries,
+    AddPreset,
+    EditPresets,
+    ToggleDrag,
+}
+
+pub struct App {
+    pub hwnd: HWND,
+    pub visible: bool,
+    pub hotkey_label: String,
     devices: Vec<Device>,
     capture: Vec<Device>,
+    hidden: Vec<Device>,
+    hidden_render: Vec<Device>,
+    show_hidden: bool,
     volume: f32,
     muted: bool,
     mic_volume: f32,
@@ -26,706 +83,710 @@ pub struct Overlay {
     gpu: GpuSampler,
     cpu_pct: f32,
     gpu_pct: Option<f32>,
-    ram: Option<crate::perf::Memory>,
-    config: Config,
-    draft: Option<Draft>,
-    preset_draft: Option<PresetDraft>,
-    preset_edit: bool,
-    edit_mode: bool,
-    hidden_devices: Vec<Device>,
-    hidden_render_devices: Vec<Device>,
-    show_hidden: bool,
-    error: Option<String>,
+    ram: Option<Memory>,
+    pub config: launcher::Config,
     last_poll: Instant,
     last_gpu: Instant,
     last_audio: Instant,
-    logged_logic: bool,
-    logged_draw: bool,
-    tray: Option<TrayState>,
-    card_height: f32,
+    hits: Vec<(RECT, Hit)>,
+    dragging: Option<Flow>,
+    pub font: HFONT,
+    pub font_bold: HFONT,
+    br_bg: windows::Win32::Graphics::Gdi::HBRUSH,
+    br_navy: windows::Win32::Graphics::Gdi::HBRUSH,
+    br_light: windows::Win32::Graphics::Gdi::HBRUSH,
+    br_dark: windows::Win32::Graphics::Gdi::HBRUSH,
+    br_black: windows::Win32::Graphics::Gdi::HBRUSH,
+    br_track: windows::Win32::Graphics::Gdi::HBRUSH,
+    content_height: i32,
+    vol_render_rect: Option<RECT>,
+    vol_capture_rect: Option<RECT>,
+    tray: bool,
 }
 
-struct TrayState {
-    _icon: tray_icon::TrayIcon,
-    exit: muda::MenuId,
-    open: muda::MenuId,
-}
-
-fn build_tray() -> Option<TrayState> {
-    use muda::{Menu, MenuItem};
-
-    let menu = Menu::new();
-    let open = MenuItem::with_id("open", "열기", true, None);
-    let exit = MenuItem::with_id("exit", "종료", true, None);
-    let _ = menu.append(&open);
-    let _ = menu.append(&exit);
-
-    let icon = tray_icon::Icon::from_rgba(tray_icon_rgba(32), 32, 32).ok()?;
-    let tray = tray_icon::TrayIconBuilder::new()
-        .with_menu(Box::new(menu))
-        .with_tooltip("ovl — Win+G 대체 오버레이")
-        .with_icon(icon)
-        .build()
-        .ok()?;
-
-    Some(TrayState {
-        _icon: tray,
-        exit: exit.id().clone(),
-        open: open.id().clone(),
-    })
-}
-
-fn tray_icon_rgba(size: u32) -> Vec<u8> {
-    let mut data = Vec::with_capacity((size * size * 4) as usize);
-    let center = (size as f32 - 1.0) / 2.0;
-    let radius = size as f32 * 0.46;
-    for y in 0..size {
-        for x in 0..size {
-            let dx = x as f32 - center;
-            let dy = y as f32 - center;
-            let distance = (dx * dx + dy * dy).sqrt();
-            if distance <= radius {
-                data.extend_from_slice(&[94, 234, 212, 255]);
-            } else if distance <= radius + 1.0 {
-                data.extend_from_slice(&[30, 90, 84, 255]);
-            } else {
-                data.extend_from_slice(&[0, 0, 0, 0]);
-            }
-        }
-    }
-    data
-}
-
-impl Overlay {
-    pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
-        install_fonts(&cc.egui_ctx);
-        install_style(&cc.egui_ctx);
-
-        let manager = GlobalHotKeyManager::new().expect("전역 단축키 관리자 생성 실패");
-        let (toggle, hotkey_label) = register_toggle(&manager);
-
-        let config = Config::load();
-
-        // Anchor to the top-right of the primary monitor.
-        let screen_width = unsafe { GetSystemMetrics(SM_CXSCREEN) } as f32;
-        cc.egui_ctx.send_viewport_cmd(egui::ViewportCommand::OuterPosition(egui::pos2(
-            screen_width - ui::W - 24.0,
-            24.0,
-        )));
-        cc.egui_ctx
-            .send_viewport_cmd(egui::ViewportCommand::MousePassthrough(true));
-
-        let (volume, muted) = audio::volume(Flow::Render).unwrap_or((0.5, false));
-        let (mic_volume, mic_muted) = audio::volume(Flow::Capture).unwrap_or((0.5, false));
-        crate::log_line(&format!("hotkey={hotkey_label}"));
-
-        Self {
-            visible: false,
-            _hotkeys: manager,
-            toggle,
-            hotkey_label,
-            opened_at: Instant::now(),
-            devices: audio::list_devices(Flow::Render),
-            capture: audio::list_devices(Flow::Capture),
-            volume,
-            muted,
-            mic_volume,
-            mic_muted,
-            cpu: CpuSampler::new(),
-            gpu: GpuSampler::new(),
-            cpu_pct: 0.0,
-            gpu_pct: None,
-            ram: None,
-            config,
-            draft: None,
-            preset_draft: None,
-            preset_edit: false,
-            edit_mode: false,
-            hidden_devices: Vec::new(),
-            hidden_render_devices: Vec::new(),
-            show_hidden: false,
-            error: None,
-            last_poll: Instant::now(),
-            last_gpu: Instant::now(),
-            last_audio: Instant::now(),
-            logged_logic: false,
-            logged_draw: false,
-            tray: build_tray(),
-            card_height: 0.0,
-        }
-    }
-
-    fn poll_tray(&mut self, ctx: &egui::Context) {
-        let Some(tray) = self.tray.as_ref() else {
-            return;
-        };
-        let exit = tray.exit.clone();
-        let open = tray.open.clone();
-
-        while let Ok(event) = muda::MenuEvent::receiver().try_recv() {
-            if event.id == exit {
-                crate::log_line("tray exit");
-                ctx.send_viewport_cmd(egui::ViewportCommand::Close);
-            } else if event.id == open {
-                self.set_visible(!self.visible, ctx);
-            }
-        }
-
-        while let Ok(event) = tray_icon::TrayIconEvent::receiver().try_recv() {
-            if matches!(event, tray_icon::TrayIconEvent::DoubleClick { .. }) {
-                self.set_visible(!self.visible, ctx);
+impl App {
+    pub fn new(hwnd: HWND) -> Self {
+        unsafe {
+            let font = CreateFontW(
+                -13, 0, 0, 0, FW_NORMAL.0 as i32, 0, 0, 0, DEFAULT_CHARSET,
+                OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
+                w!("Gulim"),
+            );
+            let font_bold = CreateFontW(
+                -13, 0, 0, 0, FW_BOLD.0 as i32, 0, 0, 0, DEFAULT_CHARSET,
+                OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
+                w!("Gulim"),
+            );
+            let (volume, muted) = audio::volume(Flow::Render).unwrap_or((0.5, false));
+            let (mic_volume, mic_muted) = audio::volume(Flow::Capture).unwrap_or((0.5, false));
+            Self {
+                hwnd,
+                visible: false,
+                hotkey_label: "Win+G".into(),
+                devices: Vec::new(),
+                capture: Vec::new(),
+                hidden: Vec::new(),
+                hidden_render: Vec::new(),
+                show_hidden: false,
+                volume,
+                muted,
+                mic_volume,
+                mic_muted,
+                cpu: CpuSampler::new(),
+                gpu: GpuSampler::new(),
+                cpu_pct: 0.0,
+                gpu_pct: None,
+                ram: None,
+                config: launcher::Config::load(),
+                last_poll: Instant::now(),
+                last_gpu: Instant::now(),
+                last_audio: Instant::now(),
+                hits: Vec::new(),
+                dragging: None,
+                font,
+                font_bold,
+                br_bg: CreateSolidBrush(COLORREF(BG)),
+                br_navy: CreateSolidBrush(COLORREF(NAVY)),
+                br_light: CreateSolidBrush(COLORREF(LIGHT)),
+                br_dark: CreateSolidBrush(COLORREF(GRAY)),
+                br_black: CreateSolidBrush(COLORREF(BLACK)),
+                br_track: CreateSolidBrush(COLORREF(0xA0A0A0)),
+                content_height: 200,
+                vol_render_rect: None,
+                vol_capture_rect: None,
+                tray: false,
             }
         }
     }
 
-    fn set_visible(&mut self, visible: bool, ctx: &egui::Context) {
-        if self.visible == visible {
-            return;
-        }
-        crate::log_line(&format!("visible={visible}"));
-        self.visible = visible;
-        self.opened_at = Instant::now();
-        self.card_height = 0.0;
-        crate::show_window(visible);
-        if visible {
-            ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
-        }
-        ctx.send_viewport_cmd(egui::ViewportCommand::MousePassthrough(!visible));
-        ctx.request_repaint();
-    }
-
-    fn refresh_audio(&mut self) {
+    pub fn refresh_audio(&mut self) {
         let all_render = audio::list_devices(Flow::Render);
-        self.hidden_render_devices = all_render
+        self.hidden_render = all_render
             .iter()
-            .filter(|device| self.config.hidden_render.contains(&device.id))
+            .filter(|d| self.config.hidden_render.contains(&d.id))
             .cloned()
             .collect();
         let mut render: Vec<Device> = all_render
             .iter()
-            .filter(|device| !self.config.hidden_render.contains(&device.id))
+            .filter(|d| !self.config.hidden_render.contains(&d.id))
             .cloned()
             .collect();
-        if let Some(default) = all_render.iter().find(|device| device.is_default) {
+        if let Some(default) = all_render.iter().find(|d| d.is_default) {
             if self.config.hidden_render.contains(&default.id) {
-                render.insert(
-                    0,
-                    Device {
-                        id: default.id.clone(),
-                        name: "숨겨진 장치".into(),
-                        is_default: true,
-                    },
-                );
+                render.insert(0, Device { id: default.id.clone(), name: "숨겨진 장치".into(), is_default: true });
             }
         }
         self.devices = render;
 
         let all_capture = audio::list_devices(Flow::Capture);
-        self.hidden_devices = all_capture
+        self.hidden = all_capture
             .iter()
-            .filter(|device| self.config.hidden_capture.contains(&device.id))
+            .filter(|d| self.config.hidden_capture.contains(&d.id))
             .cloned()
             .collect();
         let mut capture: Vec<Device> = all_capture
             .iter()
-            .filter(|device| !self.config.hidden_capture.contains(&device.id))
+            .filter(|d| !self.config.hidden_capture.contains(&d.id))
             .cloned()
             .collect();
-        if let Some(default) = all_capture.iter().find(|device| device.is_default) {
+        if let Some(default) = all_capture.iter().find(|d| d.is_default) {
             if self.config.hidden_capture.contains(&default.id) {
-                capture.insert(
-                    0,
-                    Device {
-                        id: default.id.clone(),
-                        name: "숨겨진 장치".into(),
-                        is_default: true,
-                    },
-                );
+                capture.insert(0, Device { id: default.id.clone(), name: "숨겨진 장치".into(), is_default: true });
             }
         }
         self.capture = capture;
 
-        if let Some((volume, muted)) = audio::volume(Flow::Render) {
-            self.volume = volume;
-            self.muted = muted;
+        if let Some((v, m)) = audio::volume(Flow::Render) {
+            self.volume = v;
+            self.muted = m;
         }
-        if let Some((volume, muted)) = audio::volume(Flow::Capture) {
-            self.mic_volume = volume;
-            self.mic_muted = muted;
+        if let Some((v, m)) = audio::volume(Flow::Capture) {
+            self.mic_volume = v;
+            self.mic_muted = m;
         }
     }
 
-    fn poll(&mut self, ctx: &egui::Context) {
-        self.poll_tray(ctx);
+    pub fn poll(&mut self) {
         let now = Instant::now();
-
-        while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
-            if event.id == self.toggle.id() && event.state == HotKeyState::Pressed {
-                crate::log_line("toggle");
-                self.set_visible(!self.visible, ctx);
-            }
-        }
-
-        if crate::hook::PRESSED.swap(false, std::sync::atomic::Ordering::SeqCst) {
-            crate::log_line("toggle (hook)");
-            self.set_visible(!self.visible, ctx);
-        }
-
         if now.duration_since(self.last_poll) >= Duration::from_secs(1) {
             self.last_poll = now;
             self.cpu_pct = self.cpu.percent();
         }
-
         let gpu_interval = if self.visible { 3 } else { 10 };
         if now.duration_since(self.last_gpu) >= Duration::from_secs(gpu_interval) {
             self.last_gpu = now;
             self.gpu_pct = self.gpu.percent();
-            self.ram = crate::perf::memory();
+            self.ram = perf::memory();
         }
-
         let audio_interval = if self.visible { 5 } else { 30 };
         if now.duration_since(self.last_audio) >= Duration::from_secs(audio_interval) {
             self.last_audio = now;
             self.refresh_audio();
         }
+    }
 
-        if self.visible && ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
-            if self.draft.is_some() {
-                self.draft = None;
-            } else if self.preset_draft.is_some() {
-                self.preset_draft = None;
+    pub fn toggle(&mut self) {
+        self.visible = !self.visible;
+        unsafe {
+            if self.visible {
+                let h = self.content_height;
+                SetWindowPos(
+                    self.hwnd,
+                    Some(windows::Win32::UI::WindowsAndMessaging::HWND_TOPMOST),
+                    0,
+                    0,
+                    WIDTH,
+                    h,
+                    SWP_NOMOVE | windows::Win32::UI::WindowsAndMessaging::SWP_NOACTIVATE,
+                );
+                ShowWindow(self.hwnd, SW_SHOW);
+                SetForegroundWindow(self.hwnd);
             } else {
-                self.set_visible(false, ctx);
+                ShowWindow(self.hwnd, windows::Win32::UI::WindowsAndMessaging::SW_HIDE);
+            }
+            crate::log_line(if self.visible { "show" } else { "hide" });
+            InvalidateRect(self.hwnd, None, false);
+        }
+    }
+
+    pub fn on_timer(&mut self) {
+        self.poll();
+        if self.visible {
+            unsafe {
+                InvalidateRect(self.hwnd, None, false);
             }
         }
     }
 
-    fn apply(&mut self, action: Action, ctx: &egui::Context) {
-        match action {
-            Action::Close => self.set_visible(false, ctx),
-            Action::SwitchDevice(_flow, id) => {
-                crate::log_line(&format!("switch device -> {id}"));
-                match audio::set_default_device(&id) {
-                    Ok(()) => {
-                        crate::log_line("switch device ok");
-                        self.error = None;
-                        self.refresh_audio();
-                    }
-                    Err(message) => {
-                        crate::log_line(&format!("switch device failed: {message}"));
-                        self.error = Some(message);
-                    }
-                }
+    pub fn on_click(&mut self, x: i32, y: i32) {
+        let hit = self
+            .hits
+            .iter()
+            .rev()
+            .find(|(rect, _)| {
+                x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
+            })
+            .map(|(_, hit)| hit.clone());
+        let Some(hit) = hit else { return };
+        match hit {
+            Hit::Close => self.toggle(),
+            Hit::Switch(flow, id) => {
+                let _ = audio::set_default_device(&id);
+                self.refresh_audio();
             }
-            Action::SetVolume(level) => {
-                self.volume = level;
-                audio::set_volume(Flow::Render, level);
-            }
-            Action::ToggleMute => {
-                self.muted = !self.muted;
-                audio::set_mute(Flow::Render, self.muted);
-            }
-            Action::SetMicVolume(level) => {
-                self.mic_volume = level;
-                audio::set_volume(Flow::Capture, level);
-            }
-            Action::ToggleMicMute => {
-                self.mic_muted = !self.mic_muted;
-                audio::set_mute(Flow::Capture, self.mic_muted);
-            }
-            Action::Launch(index) => {
+            Hit::ApplyPreset(index) => self.apply_preset(index),
+            Hit::Launch(index) => {
                 if let Some(entry) = self.config.entries.get(index) {
-                    if let Err(message) = launcher::launch(entry) {
-                        self.error = Some(message);
-                    }
+                    let _ = launcher::launch(entry);
                 }
             }
-            Action::AddEntry => {
-                self.draft = Some(Draft::empty());
-                self.edit_mode = false;
-            }
-            Action::EditEntry(index) => {
-                if let Some(entry) = self.config.entries.get(index) {
-                    self.draft = Some(Draft::from_entry(index, entry));
+            Hit::Mute(flow) => {
+                if flow == Flow::Render {
+                    self.muted = !self.muted;
+                    audio::set_mute(Flow::Render, self.muted);
+                } else {
+                    self.mic_muted = !self.mic_muted;
+                    audio::set_mute(Flow::Capture, self.mic_muted);
                 }
             }
-            Action::DeleteEntry(index) => {
-                if index < self.config.entries.len() {
-                    self.config.entries.remove(index);
-                    self.config.save();
-                }
-            }
-            Action::MoveEntry(index, delta) => {
-                let target = index as isize + delta as isize;
-                if target >= 0 && (target as usize) < self.config.entries.len() {
-                    self.config.entries.swap(index, target as usize);
-                    self.config.save();
-                }
-            }
-            Action::SaveDraft => {
-                if let Some(draft) = self.draft.take() {
-                    if draft.target.trim().is_empty() {
-                        self.error = Some("대상이 비어 있습니다".into());
-                        self.draft = Some(draft);
-                        return;
-                    }
-                    let id = match draft.index {
-                        Some(index) => self
-                            .config
-                            .entries
-                            .get(index)
-                            .map(|entry| entry.id)
-                            .unwrap_or_else(|| self.config.next_id()),
-                        None => self.config.next_id(),
-                    };
-                    let entry = Entry {
-                        id,
-                        label: if draft.label.trim().is_empty() {
-                            "이름 없음".into()
-                        } else {
-                            draft.label.trim().to_string()
-                        },
-                        icon: draft.icon,
-                        target: draft.target.trim().to_string(),
-                        args: draft.args,
-                        workdir: draft.workdir,
-                        run_as_admin: draft.run_as_admin,
-                    };
-                    match draft.index {
-                        Some(index) if index < self.config.entries.len() => {
-                            self.config.entries[index] = entry;
-                        }
-                        _ => self.config.entries.push(entry),
-                    }
-                    self.config.save();
-                    self.error = None;
-                }
-            }
-            Action::CancelDraft => self.draft = None,
-            Action::ToggleEdit => {
-                self.edit_mode = !self.edit_mode;
-                self.draft = None;
-            }
-            Action::BrowseTarget => {
-                if let Some(path) = launcher::pick_file() {
-                    if let Some(draft) = self.draft.as_mut() {
-                        draft.target = path;
-                    }
-                }
-            }
-            Action::BrowseIcon => {
-                if let Some(path) = launcher::pick_icon() {
-                    if let Some(draft) = self.draft.as_mut() {
-                        draft.icon = path.clone();
-                    }
-                    if let Some(draft) = self.preset_draft.as_mut() {
-                        draft.icon = path;
-                    }
-                }
-            }
-            Action::HideCapture(id) => {
-                if !self.config.hidden_capture.contains(&id) {
-                    self.config.hidden_capture.push(id);
-                    self.config.save();
-                    self.refresh_audio();
-                }
-            }
-            Action::UnhideCapture(id) => {
-                self.config.hidden_capture.retain(|value| *value != id);
+            Hit::Volume(flow) => self.dragging = Some(flow),
+            Hit::Hidden(id) => {
+                self.config.hidden_capture.push(id);
                 self.config.save();
                 self.refresh_audio();
             }
-            Action::HideRender(id) => {
-                if !self.config.hidden_render.contains(&id) {
-                    self.config.hidden_render.push(id);
-                    self.config.save();
-                    self.refresh_audio();
-                }
-            }
-            Action::UnhideRender(id) => {
-                self.config.hidden_render.retain(|value| *value != id);
+            Hit::Unhide(id) => {
+                self.config.hidden_capture.retain(|v| *v != id);
+                self.config.hidden_render.retain(|v| *v != id);
                 self.config.save();
                 self.refresh_audio();
             }
-            Action::UnhideAll => {
+            Hit::UnhideAll => {
                 self.config.hidden_capture.clear();
                 self.config.hidden_render.clear();
                 self.config.save();
                 self.refresh_audio();
             }
-            Action::ToggleHiddenPanel => {
-                self.show_hidden = !self.show_hidden;
-            }
-            Action::ApplyPreset(index) => {
-                let Some(preset) = self.config.presets.get(index).cloned() else {
-                    return;
-                };
-                let mut problems: Vec<String> = Vec::new();
+            Hit::ToggleHidden => self.show_hidden = !self.show_hidden,
+            Hit::AddEntry => self.entry_dialog(None),
+            Hit::EditEntries => self.entry_dialog(Some(usize::MAX)),
+            Hit::AddPreset => self.preset_dialog(None),
+            Hit::EditPresets => self.preset_dialog(Some(usize::MAX)),
+            Hit::ToggleDrag => {}
+        }
+        unsafe {
+            InvalidateRect(self.hwnd, None, false);
+        }
+    }
 
-                if let Some(id) = preset.render.clone() {
-                    let all = audio::list_devices(Flow::Render);
-                    let name = all
-                        .iter()
-                        .find(|device| device.id == id)
-                        .map(|device| device.name.clone())
-                        .unwrap_or_else(|| preset.render_name.clone());
-                    if all.iter().any(|device| device.id == id) {
-                        if let Err(message) = audio::set_default_device(&id) {
-                            problems.push(format!("재생 {name}: {message}"));
-                        }
+    fn apply_preset(&mut self, index: usize) {
+        let Some(preset) = self.config.presets.get(index).cloned() else { return };
+        let mut problems = Vec::new();
+        if let Some(id) = preset.render.clone() {
+            let all = audio::list_devices(Flow::Render);
+            if all.iter().any(|d| d.id == id) {
+                if audio::set_default_device(&id).is_err() {
+                    problems.push(format!("재생 {}", preset.render_name));
+                }
+            } else {
+                problems.push(format!("재생 오프라인 ({})", preset.render_name));
+            }
+        }
+        if let Some(id) = preset.capture.clone() {
+            let all = audio::list_devices(Flow::Capture);
+            if all.iter().any(|d| d.id == id) {
+                if audio::set_default_device(&id).is_err() {
+                    problems.push(format!("녹음 {}", preset.capture_name));
+                }
+            } else {
+                problems.push(format!("녹음 오프라인 ({})", preset.capture_name));
+            }
+        }
+        self.refresh_audio();
+        if !problems.is_empty() {
+            crate::log_line(&format!("preset {}: {}", preset.name, problems.join(", ")));
+            unsafe {
+                let text = crate::to_wide(&format!("{}", problems.join("\r\n")));
+                windows::Win32::UI::WindowsAndMessaging::MessageBoxW(
+                    self.hwnd,
+                    PCWSTR(text.as_ptr()),
+                    w!("프리셋"),
+                    windows::Win32::UI::WindowsAndMessaging::MB_OK
+                        | windows::Win32::UI::WindowsAndMessaging::MB_ICONWARNING,
+                );
+            }
+        }
+    }
+
+    pub fn drag_to(&mut self, x: i32, row: RECT) {
+        if let Some(flow) = self.dragging {
+            let ratio = ((x - row.left) as f32 / row.width() as f32).clamp(0.0, 1.0);
+            if flow == Flow::Render {
+                self.volume = ratio;
+                audio::set_volume(Flow::Render, ratio);
+            } else {
+                self.mic_volume = ratio;
+                audio::set_volume(Flow::Capture, ratio);
+            }
+            unsafe {
+                InvalidateRect(self.hwnd, None, false);
+            }
+        }
+    }
+
+    pub fn wheel(&mut self, x: i32, y: i32, delta: i32) {
+        for (rect, hit) in &self.hits {
+            if x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom {
+                if let Hit::Volume(flow) = hit {
+                    let step = if delta > 0 { 0.02 } else { -0.02 };
+                    if *flow == Flow::Render {
+                        self.volume = (self.volume + step).clamp(0.0, 1.0);
+                        audio::set_volume(Flow::Render, self.volume);
                     } else {
-                        problems.push(format!("재생 장치 오프라인 ({name})"));
+                        self.mic_volume = (self.mic_volume + step).clamp(0.0, 1.0);
+                        audio::set_volume(Flow::Capture, self.mic_volume);
+                    }
+                    unsafe {
+                        InvalidateRect(self.hwnd, None, false);
                     }
                 }
-
-                if let Some(id) = preset.capture.clone() {
-                    let all = audio::list_devices(Flow::Capture);
-                    let name = all
-                        .iter()
-                        .find(|device| device.id == id)
-                        .map(|device| device.name.clone())
-                        .unwrap_or_else(|| preset.capture_name.clone());
-                    if all.iter().any(|device| device.id == id) {
-                        if let Err(message) = audio::set_default_device(&id) {
-                            problems.push(format!("녹음 {name}: {message}"));
-                        }
-                    } else {
-                        problems.push(format!("녹음 장치 오프라인 ({name})"));
-                    }
-                }
-
-                self.refresh_audio();
-                self.error = if problems.is_empty() {
-                    None
-                } else {
-                    Some(format!("프리셋 '{}' — {}", preset.name, problems.join(" / ")))
-                };
-            }
-            Action::AddPreset => {
-                self.preset_draft = Some(PresetDraft::empty());
-                self.preset_edit = false;
-            }
-            Action::EditPreset(index) => {
-                if let Some(preset) = self.config.presets.get(index) {
-                    self.preset_draft = Some(PresetDraft::from_preset(index, preset));
-                }
-            }
-            Action::DeletePreset(index) => {
-                if index < self.config.presets.len() {
-                    self.config.presets.remove(index);
-                    self.config.save();
-                }
-            }
-            Action::SavePreset => {
-                if let Some(draft) = self.preset_draft.take() {
-                    if draft.name.trim().is_empty() {
-                        self.error = Some("프리셋 이름이 비어 있습니다".into());
-                        self.preset_draft = Some(draft);
-                        return;
-                    }
-                    let render_name = draft
-                        .render
-                        .as_ref()
-                        .map(|id| {
-                            audio::list_devices(Flow::Render)
-                                .into_iter()
-                                .find(|device| &device.id == id)
-                                .map(|device| device.name)
-                                .unwrap_or_else(|| "오프라인".into())
-                        })
-                        .unwrap_or_default();
-                    let capture_name = draft
-                        .capture
-                        .as_ref()
-                        .map(|id| {
-                            audio::list_devices(Flow::Capture)
-                                .into_iter()
-                                .find(|device| &device.id == id)
-                                .map(|device| device.name)
-                                .unwrap_or_else(|| "오프라인".into())
-                        })
-                        .unwrap_or_default();
-
-                    let id = draft.index
-                        .and_then(|index| self.config.presets.get(index))
-                        .map(|preset| preset.id)
-                        .unwrap_or_else(|| {
-                            self.config.presets.iter().map(|p| p.id).max().unwrap_or(0) + 1
-                        });
-                    let preset = Preset {
-                        id,
-                        name: draft.name.trim().to_string(),
-                        icon: draft.icon,
-                        render: draft.render,
-                        render_name,
-                        capture: draft.capture,
-                        capture_name,
-                    };
-                    match draft.index {
-                        Some(index) if index < self.config.presets.len() => {
-                            self.config.presets[index] = preset;
-                        }
-                        _ => self.config.presets.push(preset),
-                    }
-                    self.config.save();
-                    self.error = None;
-                }
-            }
-            Action::CancelPreset => self.preset_draft = None,
-            Action::TogglePresetEdit => {
-                self.preset_edit = !self.preset_edit;
-                self.preset_draft = None;
             }
         }
     }
 
-    fn draw(&mut self, ui: &mut egui::Ui) {
-        if !self.visible {
-            return;
+    pub fn drag_end(&mut self) {
+        self.dragging = None;
+    }
+
+    pub fn mouse_move(&mut self, x: i32, _y: i32) {
+        if let Some(flow) = self.dragging {
+            let rect = if flow == Flow::Render {
+                self.vol_render_rect
+            } else {
+                self.vol_capture_rect
+            };
+            if let Some(rect) = rect {
+                self.drag_to(x, rect);
+            }
         }
-        if !self.logged_draw {
-            self.logged_draw = true;
-            crate::log_line(&format!("draw rect={:?}", ui.max_rect()));
+    }
+
+    // ---------------- painting ----------------
+
+    pub fn paint(&mut self) {
+        unsafe {
+            let mut ps = PAINTSTRUCT::default();
+            let hdc = BeginPaint(self.hwnd, &mut ps);
+            let mut client = RECT::default();
+            GetClientRect(self.hwnd, &mut client);
+            let width = client.right;
+            let height = client.bottom;
+
+            let mem = CreateCompatibleDC(hdc);
+            let bmp = CreateCompatibleBitmap(hdc, width, height);
+            let old = SelectObject(mem, bmp);
+
+            let full = RECT { left: 0, top: 0, right: width, bottom: height };
+            FillRect(mem, &full, self.br_bg);
+            SetBkMode(mem, TRANSPARENT);
+            SelectObject(mem, self.font);
+            SetTextColor(mem, COLORREF(BLACK));
+
+            self.hits.clear();
+            let mut y = 4;
+            self.draw_header(mem, width, &mut y);
+            y += 2;
+            self.draw_audio(mem, width, &mut y);
+            self.draw_volumes(mem, width, &mut y);
+            self.draw_presets(mem, width, &mut y);
+            self.draw_metrics(mem, width, &mut y);
+            self.draw_launcher(mem, width, &mut y);
+            y += 6;
+
+            BitBlt(hdc, 0, 0, width, height, mem, 0, 0, SRCCOPY);
+            SelectObject(mem, old);
+            DeleteObject(bmp);
+            DeleteDC(mem);
+            EndPaint(self.hwnd, &mut ps);
+
+            if self.content_height != y.max(60) {
+                self.content_height = y.max(60);
+                SetWindowPos(
+                    self.hwnd,
+                    None,
+                    0,
+                    0,
+                    WIDTH,
+                    self.content_height,
+                    SWP_NOMOVE | SWP_NOZORDER | windows::Win32::UI::WindowsAndMessaging::SWP_NOACTIVATE,
+                );
+            }
+        }
+    }
+
+    fn text_at(&self, hdc: HDC, x: i32, y: i32, value: &str, bold: bool, color: u32) {
+        unsafe {
+            SelectObject(hdc, if bold { self.font_bold } else { self.font });
+            SetTextColor(hdc, COLORREF(color));
+            let mut wide = crate::to_wide(value);
+            let mut rect = RECT { left: x, top: y, right: x + 600, bottom: y + 16 };
+            DrawTextW(hdc, &mut wide, -1, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+        }
+    }
+
+    fn text_right(&self, hdc: HDC, right: i32, y: i32, value: &str, color: u32) {
+        unsafe {
+            SelectObject(hdc, self.font);
+            SetTextColor(hdc, COLORREF(color));
+            let mut wide = crate::to_wide(value);
+            let mut rect = RECT { left: right - 300, top: y, right, bottom: y + 16 };
+            DrawTextW(hdc, &mut wide, -1, &mut rect, DT_SINGLELINE | DT_VCENTER | windows::Win32::Graphics::Gdi::DT_RIGHT);
+        }
+    }
+
+    fn button(&mut self, hdc: HDC, rect: RECT, label: &str, hit: Hit) {
+        unsafe {
+            FillRect(hdc, &rect, self.br_bg);
+            // Win95 raised: outer highlight/frame, inner face/shadow
+            let t = RECT { left: rect.left, top: rect.top, right: rect.right, bottom: rect.top + 1 };
+            FillRect(hdc, &t, self.br_light);
+            let l = RECT { left: rect.left, top: rect.top, right: rect.left + 1, bottom: rect.bottom };
+            FillRect(hdc, &l, self.br_light);
+            let b = RECT { left: rect.left, top: rect.bottom - 1, right: rect.right, bottom: rect.bottom };
+            FillRect(hdc, &b, self.br_black);
+            let r = RECT { left: rect.right - 1, top: rect.top, right: rect.right, bottom: rect.bottom };
+            FillRect(hdc, &r, self.br_black);
+            let t2 = RECT { left: rect.left + 1, top: rect.top + 1, right: rect.right - 1, bottom: rect.top + 2 };
+            FillRect(hdc, &t2, self.br_bg);
+            let l2 = RECT { left: rect.left + 1, top: rect.top + 1, right: rect.left + 2, bottom: rect.bottom - 1 };
+            FillRect(hdc, &l2, self.br_bg);
+            let b2 = RECT { left: rect.left + 1, top: rect.bottom - 2, right: rect.right - 1, bottom: rect.bottom - 1 };
+            FillRect(hdc, &b2, self.br_dark);
+            let r2 = RECT { left: rect.right - 2, top: rect.top + 1, right: rect.right - 1, bottom: rect.bottom - 1 };
+            FillRect(hdc, &r2, self.br_dark);
+            let mut wide = crate::to_wide(label);
+            let mut text_rect = rect;
+            SetTextColor(hdc, COLORREF(BLACK));
+            SelectObject(hdc, self.font);
+            DrawTextW(hdc, &mut wide, -1, &mut text_rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+            self.hits.push((rect, hit));
+        }
+    }
+
+    fn divider(&self, hdc: HDC, x1: i32, x2: i32, y: i32) {
+        unsafe {
+            let dark = RECT { left: x1, top: y, right: x2, bottom: y + 1 };
+            FillRect(hdc, &dark, self.br_dark);
+            let light = RECT { left: x1, top: y + 1, right: x2, bottom: y + 2 };
+            FillRect(hdc, &light, self.br_light);
+        }
+    }
+
+    fn draw_header(&mut self, hdc: HDC, width: i32, y: &mut i32) {
+        unsafe {
+            SelectObject(hdc, self.font_bold);
+            SetTextColor(hdc, COLORREF(BLACK));
+            let mut title = crate::to_wide("ovl");
+            let mut rect = RECT { left: 8, top: *y, right: 60, bottom: *y + 16 };
+            DrawTextW(hdc, &mut title, -1, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+        }
+        self.text_at(hdc, 34, *y, &self.hotkey_label, false, GRAY);
+        let close = RECT { left: width - 26, top: *y - 1, right: width - 8, bottom: *y + 15 };
+        self.button(hdc, close, "X", Hit::Close);
+        *y += 18;
+        self.divider(hdc, 6, width - 6, *y);
+        *y += 4;
+    }
+
+    fn draw_audio(&mut self, hdc: HDC, width: i32, y: &mut i32) {
+        self.text_at(hdc, 8, *y, "오디오", true, BLACK);
+        *y += 16;
+
+        for (index, device) in self.devices.clone().iter().enumerate() {
+            let rect = RECT { left: 8, top: *y, right: width - 8, bottom: *y + 16 };
+            unsafe {
+                if device.is_default {
+                    FillRect(hdc, &rect, self.br_navy);
+                }
+            }
+            let color = if device.is_default { LIGHT } else { BLACK };
+            self.text_at(hdc, 12, *y, &truncate(&device.name, 34), false, color);
+            if device.is_default {
+                self.text_right(hdc, width - 14, *y, "기본", LIGHT);
+            }
+            if index < self.devices.len() {
+                self.hits.push((rect, Hit::Switch(Flow::Render, device.id.clone())));
+            }
+            *y += 17;
         }
 
-        let rect = ui.max_rect();
-        ui.painter()
-            .rect_filled(rect, egui::CornerRadius::same(14), ui::surface_card());
-        ui.painter().rect_stroke(
-            rect,
-            egui::CornerRadius::same(14),
-            egui::Stroke::new(1.0, ui::stroke_color()),
-            egui::StrokeKind::Inside,
-        );
+        *y += 2;
+        self.text_at(hdc, 8, *y, "녹음", true, BLACK);
+        if !self.hidden.is_empty() {
+            let btn = RECT { left: width - 78, top: *y - 1, right: width - 44, bottom: *y + 15 };
+            self.button(hdc, btn, "숨김", Hit::ToggleHidden);
+        }
+        let edit = RECT { left: width - 40, top: *y - 1, right: width - 8, bottom: *y + 15 };
+        self.button(hdc, edit, "편집", Hit::ToggleHidden);
+        *y += 16;
 
-        let ctx = ui.ctx().clone();
-        let max_h = unsafe {
-            windows::Win32::UI::WindowsAndMessaging::GetSystemMetrics(
-                windows::Win32::UI::WindowsAndMessaging::SM_CYSCREEN,
-            ) as f32
-        } - 48.0;
-
-        let mut actions = Vec::new();
-        let mut draft = self.draft.take();
-        let mut preset_draft = self.preset_draft.take();
-        let data = CardData {
-            devices: &self.devices,
-            capture: &self.capture,
-            hidden: &self.hidden_devices,
-            hidden_render: &self.hidden_render_devices,
-            show_hidden: self.show_hidden,
-            presets: &self.config.presets,
-            preset_edit: self.preset_edit,
-            volume: self.volume,
-            muted: self.muted,
-            mic_volume: self.mic_volume,
-            mic_muted: self.mic_muted,
-            cpu: self.cpu_pct,
-            gpu: self.gpu_pct,
-            ram: self.ram,
-            entries: &self.config.entries,
-            error: self.error.as_deref(),
-            edit_mode: self.edit_mode,
-            hotkey: &self.hotkey_label,
-        };
-
-        // Content normally fits the screen; when a form makes it taller, scroll instead of clipping.
-        let response = egui::ScrollArea::vertical()
-            .auto_shrink([false, true])
-            .max_height(max_h - 28.0)
-            .show(ui, |ui| {
-                egui::Frame::new()
-                    .inner_margin(egui::Margin::same(14))
-                    .show(ui, |ui| {
-                        ui::card(ui, &data, draft.as_mut(), preset_draft.as_mut(), &mut actions);
-                    });
-            });
-
-        let needed = (response.content_size.y + 32.0).clamp(ui::H_HUD, max_h);
-        if (needed - self.card_height).abs() > 1.5 {
-            self.card_height = needed;
-            crate::log_line(&format!("resize to {needed}"));
-            ctx.send_viewport_cmd(egui::ViewportCommand::InnerSize(egui::vec2(
-                ui::W, needed,
-            )));
+        for device in self.capture.clone().iter() {
+            let rect = RECT { left: 8, top: *y, right: width - 26, bottom: *y + 16 };
+            unsafe {
+                if device.is_default {
+                    FillRect(hdc, &rect, self.br_navy);
+                }
+            }
+            let color = if device.is_default { LIGHT } else { BLACK };
+            self.text_at(hdc, 12, *y, &truncate(&device.name, 32), false, color);
+            if device.name != "숨겨진 장치" {
+                self.hits.push((rect, Hit::Switch(Flow::Capture, device.id.clone())));
+                let hide = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 15 };
+                self.button(hdc, hide, "-", Hit::Hidden(device.id.clone()));
+            }
+            *y += 17;
         }
 
-        self.draft = draft;
-        self.preset_draft = preset_draft;
-        for action in actions {
-            self.apply(action, &ctx);
+        if self.show_hidden {
+            *y += 2;
+            self.text_at(hdc, 8, *y, "숨긴 장치", false, GRAY);
+            *y += 15;
+            let mut count = 0;
+            for device in self.hidden_render.clone() {
+                count += 1;
+                self.text_at(hdc, 12, *y, &format!("재생 {}", truncate(&device.name, 26)), false, GRAY);
+                let restore = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 15 };
+                self.button(hdc, restore, "+", Hit::Unhide(device.id.clone()));
+                *y += 16;
+            }
+            for device in self.hidden.clone() {
+                count += 1;
+                self.text_at(hdc, 12, *y, &format!("녹음 {}", truncate(&device.name, 26)), false, GRAY);
+                let restore = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 15 };
+                self.button(hdc, restore, "+", Hit::Unhide(device.id.clone()));
+                *y += 16;
+            }
+            if count > 1 {
+                let all = RECT { left: 8, top: *y, right: 90, bottom: *y + 16 };
+                self.button(hdc, all, "모두 복원", Hit::UnhideAll);
+                *y += 18;
+            }
+            if count == 0 {
+                self.text_at(hdc, 12, *y, "없음", false, GRAY);
+                *y += 16;
+            }
+        }
+        *y += 3;
+    }
+
+    fn draw_volumes(&mut self, hdc: HDC, width: i32, y: &mut i32) {
+        self.volume_row(hdc, width, y, "재생", Flow::Render, self.volume, self.muted);
+        self.volume_row(hdc, width, y, "녹음", Flow::Capture, self.mic_volume, self.mic_muted);
+        *y += 2;
+        self.divider(hdc, 6, width - 6, *y);
+        *y += 4;
+    }
+
+    fn volume_row(&mut self, hdc: HDC, width: i32, y: &mut i32, label: &str, flow: Flow, value: f32, muted: bool) {
+        self.text_at(hdc, 8, *y, label, false, BLACK);
+        let bar = RECT { left: 46, top: *y + 2, right: width - 92, bottom: *y + 15 };
+        unsafe {
+            FillRect(hdc, &bar, self.br_track);
+            let sunken = RECT { left: bar.left, top: bar.top, right: bar.right, bottom: bar.top + 1 };
+            FillRect(hdc, &sunken, self.br_dark);
+            let sunken_l = RECT { left: bar.left, top: bar.top, right: bar.left + 1, bottom: bar.bottom };
+            FillRect(hdc, &sunken_l, self.br_dark);
+            let sunken_b = RECT { left: bar.left, top: bar.bottom - 1, right: bar.right, bottom: bar.bottom };
+            FillRect(hdc, &sunken_b, self.br_light);
+            let sunken_r = RECT { left: bar.right - 1, top: bar.top, right: bar.right, bottom: bar.bottom };
+            FillRect(hdc, &sunken_r, self.br_light);
+            let filled = RECT {
+                left: bar.left + 1,
+                top: bar.top + 1,
+                right: bar.left + 1 + ((bar.width() - 3) as f32 * value) as i32,
+                bottom: bar.bottom - 1,
+            };
+            FillRect(hdc, &filled, self.br_navy);
+        }
+        self.text_at(hdc, width - 84, *y, &format!("{:>3}%", (value * 100.0).round() as i32), false, BLACK);
+        let mute = RECT { left: width - 44, top: *y, right: width - 8, bottom: *y + 16 };
+        self.button(hdc, mute, if muted { "M해제" } else { "M" }, Hit::Mute(flow));
+        self.hits.push((bar, Hit::Volume(flow)));
+        if flow == Flow::Render {
+            self.vol_render_rect = Some(bar);
+        } else {
+            self.vol_capture_rect = Some(bar);
+        }
+        *y += 17;
+    }
+
+    fn draw_presets(&mut self, hdc: HDC, width: i32, y: &mut i32) {
+        self.text_at(hdc, 8, *y, "프리셋", true, BLACK);
+        let edit = RECT { left: width - 44, top: *y - 1, right: width - 8, bottom: *y + 15 };
+        self.button(hdc, edit, "편집", Hit::EditPresets);
+        *y += 16;
+
+        let mut x = 8;
+        for (index, preset) in self.config.presets.clone().iter().enumerate() {
+            let w = 78;
+            if x + w > width - 8 {
+                x = 8;
+                *y += 18;
+            }
+            let rect = RECT { left: x, top: *y, right: x + w, bottom: *y + 17 };
+            self.button(hdc, rect, &truncate(&preset.name, 8), Hit::ApplyPreset(index));
+            x += w + 4;
+        }
+        if x + 40 > width - 8 {
+            x = 8;
+            *y += 18;
+        }
+        let add = RECT { left: x, top: *y, right: x + 32, bottom: *y + 17 };
+        self.button(hdc, add, "+", Hit::AddPreset);
+        *y += 20;
+        self.divider(hdc, 6, width - 6, *y);
+        *y += 4;
+    }
+
+    fn draw_metrics(&mut self, hdc: HDC, width: i32, y: &mut i32) {
+        self.text_at(hdc, 8, *y, "점유율", true, BLACK);
+        *y += 16;
+        self.metric_row(hdc, width, *y, "CPU", self.cpu_pct);
+        *y += 16;
+        self.metric_row(hdc, width, *y, "GPU", self.gpu_pct.unwrap_or(0.0));
+        *y += 16;
+        let ram = self
+            .ram
+            .map(|m| format!("{:.1} / {:.0} GB", m.used_gb, m.total_gb))
+            .unwrap_or_else(|| "-".into());
+        self.text_at(hdc, 8, *y, "RAM", false, BLACK);
+        self.text_at(hdc, 46, *y, &ram, false, BLACK);
+        let pct = self.ram.map(|m| m.percent).unwrap_or(0.0);
+        let bar = RECT { left: 150, top: *y + 6, right: width - 8, bottom: *y + 12 };
+        unsafe {
+            FillRect(hdc, &bar, self.br_track);
+            let filled = RECT {
+                left: bar.left + 1,
+                top: bar.top + 1,
+                right: bar.left + 1 + ((bar.width() - 2) as f32 * pct / 100.0) as i32,
+                bottom: bar.bottom - 1,
+            };
+            FillRect(hdc, &filled, self.br_navy);
+        }
+        *y += 17;
+        self.divider(hdc, 6, width - 6, *y);
+        *y += 4;
+    }
+
+    fn metric_row(&mut self, hdc: HDC, width: i32, y: i32, label: &str, pct: f32) {
+        self.text_at(hdc, 8, y, label, false, BLACK);
+        self.text_at(hdc, 40, y, &format!("{pct:.0}%"), false, BLACK);
+        let bar = RECT { left: 78, top: y + 6, right: width - 8, bottom: y + 12 };
+        unsafe {
+            FillRect(hdc, &bar, self.br_track);
+            let filled = RECT {
+                left: bar.left + 1,
+                top: bar.top + 1,
+                right: bar.left + 1 + ((bar.width() - 2) as f32 * pct / 100.0) as i32,
+                bottom: bar.bottom - 1,
+            };
+            FillRect(hdc, &filled, self.br_navy);
+        }
+    }
+
+    fn draw_launcher(&mut self, hdc: HDC, width: i32, y: &mut i32) {
+        self.text_at(hdc, 8, *y, "런처", true, BLACK);
+        let edit = RECT { left: width - 44, top: *y - 1, right: width - 8, bottom: *y + 15 };
+        self.button(hdc, edit, "편집", Hit::EditEntries);
+        *y += 16;
+
+        for (index, entry) in self.config.entries.clone().iter().enumerate() {
+            let rect = RECT { left: 8, top: *y, right: width - 8, bottom: *y + 18 };
+            unsafe {
+                FillRect(hdc, &rect, self.br_bg);
+            }
+            if let Some(path) = launcher::icon_source(&entry.icon) {
+                draw_icon(hdc, path, 10, *y + 1, 16);
+            } else {
+                self.text_at(hdc, 10, *y, "■", false, BLACK);
+            }
+            self.text_at(hdc, 30, *y, &truncate(&entry.label, 30), false, BLACK);
+            self.hits.push((rect, Hit::Launch(index)));
+            *y += 19;
+        }
+
+        let add = RECT { left: 8, top: *y, right: 96, bottom: *y + 17 };
+        self.button(hdc, add, "+ 위젯 추가", Hit::AddEntry);
+        *y += 20;
+    }
+}
+
+fn draw_icon(hdc: HDC, path: &str, x: i32, y: i32, size: i32) {
+    unsafe {
+        let wide = crate::to_wide(path);
+        let mut icon = windows::Win32::UI::WindowsAndMessaging::HICON::default();
+        let count = ExtractIconExW(PCWSTR(wide.as_ptr()), 0, Some(&mut icon), None, 1);
+        if count > 0 && !icon.is_invalid() {
+            let _ = DrawIconEx(hdc, x, y, icon, size, size, 0, None, DI_NORMAL);
+            let _ = DestroyIcon(icon);
         }
     }
 }
 
-impl eframe::App for Overlay {
-    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        if !self.logged_logic {
-            self.logged_logic = true;
-            crate::log_line("logic first");
-        }
-        self.poll(ctx);
-        ctx.request_repaint_after(Duration::from_millis(if self.visible { 100 } else { 200 }));
+pub fn truncate(value: &str, limit: usize) -> String {
+    if value.chars().count() <= limit {
+        return value.to_string();
     }
-
-    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        self.draw(ui);
-    }
+    let mut out: String = value.chars().take(limit.saturating_sub(1)).collect();
+    out.push('~');
+    out
 }
 
-fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
-    let win_g = HotKey::new(Some(Modifiers::META), Code::KeyG);
-    if manager.register(win_g).is_ok() {
-        return (win_g, "Win+G".to_string());
+impl App {
+    fn entry_dialog(&mut self, index: Option<usize>) {
+        crate::dialogs::show_entry(self, index);
     }
-
-    // The shell still owns Win+G (Game Bar remnant), so claim it with a low-level hook.
-    crate::hook::install();
-    crate::log_line("win+g claimed by hook");
-    (win_g, "Win+G".to_string())
-}
-
-fn install_fonts(ctx: &egui::Context) {
-    let mut fonts = egui::FontDefinitions::default();
-    for path in [
-        r"C:\Windows\Fonts\malgun.ttf",
-        r"C:\Windows\Fonts\segoeui.ttf",
-    ] {
-        let Ok(bytes) = std::fs::read(path) else {
-            continue;
-        };
-        fonts.font_data.insert(
-            "system".to_owned(),
-            std::sync::Arc::new(egui::FontData::from_owned(bytes)),
-        );
-        for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
-            fonts
-                .families
-                .entry(family)
-                .or_default()
-                .insert(0, "system".to_owned());
-        }
-        break;
+    fn preset_dialog(&mut self, index: Option<usize>) {
+        crate::dialogs::show_preset(self, index);
     }
-    fonts.font_data.insert(
-        "fluent".to_owned(),
-        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
-            "../assets/FluentSystemIcons-Regular.ttf"
-        ))),
-    );
-    fonts.families.insert(
-        egui::FontFamily::Name("icons".into()),
-        vec!["fluent".to_owned()],
-    );
-    ctx.set_fonts(fonts);
-}
-
-fn install_style(ctx: &egui::Context) {
-    ctx.all_styles_mut(|style| {
-        style.visuals = egui::Visuals::light();
-        style.visuals.panel_fill = crate::ui::surface_card();
-        style.visuals.window_fill = crate::ui::surface_card();
-        style.spacing.item_spacing = egui::vec2(6.0, 4.0);
-        style.spacing.button_padding = egui::vec2(6.0, 2.0);
-    });
 }
