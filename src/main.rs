@@ -106,7 +106,7 @@ fn main() {
 
         let tick_hwnd = hwnd.0 as isize;
         std::thread::spawn(move || loop {
-            std::thread::sleep(std::time::Duration::from_millis(250));
+            std::thread::sleep(std::time::Duration::from_millis(50));
             unsafe {
                 let _ = PostMessageW(
                     Some(HWND(tick_hwnd as *mut core::ffi::c_void)),
