@@ -1,3 +1,4 @@
+use std::sync::atomic::{AtomicIsize, Ordering};
 use std::sync::OnceLock;
 
 use windows::core::{w, PCWSTR};
@@ -48,6 +49,11 @@ struct State {
 }
 
 static CLASS_READY: OnceLock<bool> = OnceLock::new();
+static ACTIVE: AtomicIsize = AtomicIsize::new(0);
+
+pub fn active() -> HWND {
+    HWND(ACTIVE.load(Ordering::Relaxed) as *mut core::ffi::c_void)
+}
 
 fn ensure_class() {
     CLASS_READY.get_or_init(|| unsafe {
@@ -217,20 +223,9 @@ fn open_dialog(app: &mut App, mode: Mode, index: Option<usize>) {
         crate::log_line("dialog created");
 
         let _ = ShowWindow(hwnd, SW_SHOW);
-        let mut message = MSG::default();
-        while GetMessageW(&mut message, None, 0, 0).as_bool() {
-            if IsDialogMessageW(hwnd, &message).as_bool() {
-                continue;
-            }
-            TranslateMessage(&message);
-            DispatchMessageW(&message);
-            if IsWindow(Some(hwnd)).as_bool() == false {
-                break;
-            }
-        }
-        let _ = windows::Win32::UI::WindowsAndMessaging::SetForegroundWindow(parent);
+        ACTIVE.store(hwnd.0 as isize, Ordering::Relaxed);
+        std::mem::forget(state);
     }
-    drop(state);
 }
 
 unsafe extern "system" fn dialog_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
@@ -409,7 +404,13 @@ unsafe extern "system" fn dialog_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
             let _ = DestroyWindow(hwnd);
             LRESULT(0)
         }
-        WM_DESTROY => LRESULT(0),
+        WM_DESTROY => {
+            ACTIVE.store(0, Ordering::Relaxed);
+            if !ptr.is_null() {
+                drop(Box::from_raw(ptr));
+            }
+            LRESULT(0)
+        },
         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
     }
 }
