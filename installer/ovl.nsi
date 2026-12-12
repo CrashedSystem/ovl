@@ -2,7 +2,7 @@ Unicode true
 !include "MUI2.nsh"
 
 Name "ovl"
-OutFile "dist\ovl-setup.exe"
+OutFile "${__FILEDIR__}..\dist\ovl-setup.exe"
 InstallDir "$LOCALAPPDATA\Programs\ovl"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
@@ -21,7 +21,7 @@ Section "Install"
   nsExec::Exec 'taskkill /F /IM ovl.exe'
   Sleep 300
   SetOutPath "$INSTDIR"
-  File "target\release\ovl.exe"
+  File "${__FILEDIR__}..\target\release\ovl.exe"
   WriteUninstaller "$INSTDIR\uninstall.exe"
   CreateShortCut "$SMPROGRAMS\ovl.lnk" "$INSTDIR\ovl.exe"
   CreateShortCut "$SMSTARTUP\ovl.lnk" "$INSTDIR\ovl.exe"

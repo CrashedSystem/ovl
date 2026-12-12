@@ -1,152 +1,39 @@
-﻿windows	Build	癤?026-12-11T11:10:23.6839743Z ##[group]Run cargo build --release --locked
-windows	Build	2026-12-11T11:10:23.6840144Z ^[[36;1mcargo build --release --locked^[[0m
-windows	Build	2026-12-11T11:10:23.7298587Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
-windows	Build	2026-12-11T11:10:23.7298911Z env:
-windows	Build	2026-12-11T11:10:23.7299076Z   CARGO_TERM_COLOR: always
-windows	Build	2026-12-11T11:10:23.7299263Z   CARGO_INCREMENTAL: 0
-windows	Build	2026-12-11T11:10:23.7299461Z   CARGO_HOME: C:\Users\runneradmin\.cargo
-windows	Build	2026-12-11T11:10:23.7299681Z   CACHE_ON_FAILURE: true
-windows	Build	2026-12-11T11:10:23.7299855Z ##[endgroup]
-windows	Build	2026-12-11T11:10:25.0583809Z ^[[1m^[[92m    Updating^[[0m crates.io index
-windows	Build	2026-12-11T11:10:35.8384216Z ^[[1m^[[92m   Compiling^[[0m windows v0.101.0
-windows	Build	2026-12-11T11:11:07.2918438Z ^[[1m^[[92m   Compiling^[[0m ovl v0.1.0 (D:\a\ovl\ovl)
-windows	Build	2026-12-11T11:11:08.6817914Z ^[[1m^[[93mwarning^[[0m^[[1m^[[97m: unused import: `Interface`^[[0m
-windows	Build	2026-12-11T11:11:08.6818911Z    ^[[1m^[[96m--> ^[[0msrc\launcher.rs:184:34
-windows	Build	2026-12-11T11:11:08.6819236Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:08.6825128Z ^[[1m^[[96m184^[[0m ^[[1m^[[96m|^[[0m     use windows::core::{HSTRING, Interface};
-windows	Build	2026-12-11T11:11:08.6825805Z     ^[[1m^[[96m|^[[0m                                  ^[[1m^[[93m^^^^^^^^^^[[0m
-windows	Build	2026-12-11T11:11:08.6826203Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:08.6826727Z     ^[[1m^[[96m= ^[[0m^[[1m^[[97mnote^[[0m: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
-windows	Build	2026-12-11T11:11:08.6827150Z 
-windows	Build	2026-12-11T11:11:10.5310974Z ^[[1m^[[91merror[E0308]^[[0m^[[1m^[[97m: arguments to this method are incorrect^[[0m
-windows	Build	2026-12-11T11:11:10.5311611Z      ^[[1m^[[96m--> ^[[0msrc\launcher.rs:203:18
-windows	Build	2026-12-11T11:11:10.5311973Z       ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.5312337Z ^[[1m^[[96m  203^[[0m ^[[1m^[[96m|^[[0m                   .GetImage(
-windows	Build	2026-12-11T11:11:10.5312788Z       ^[[1m^[[96m|^[[0m                    ^[[1m^[[91m^^^^^^^^^[[0m
-windows	Build	2026-12-11T11:11:10.5313254Z ^[[1m^[[96m  204^[[0m ^[[1m^[[96m|^[[0m                       SIIGBF_BIGGERSIZEOK,
-windows	Build	2026-12-11T11:11:10.5313710Z       ^[[1m^[[96m|^[[0m                       ^[[1m^[[96m-------------------^[[0m ^[[1m^[[96mexpected `SIZE`, found `SIIGBF`^[[0m
-windows	Build	2026-12-11T11:11:10.5314159Z ^[[1m^[[96m  205^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[96m/^[[0m                     SIZE {
-windows	Build	2026-12-11T11:11:10.5314530Z ^[[1m^[[96m  206^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[96m|^[[0m                         cx: side as i32,
-windows	Build	2026-12-11T11:11:10.5314894Z ^[[1m^[[96m  207^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[96m|^[[0m                         cy: side as i32,
-windows	Build	2026-12-11T11:11:10.5315240Z ^[[1m^[[96m  208^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[96m|^[[0m                     },
-windows	Build	2026-12-11T11:11:10.5315625Z       ^[[1m^[[96m|^[[0m ^[[1m^[[96m|_____________________-^[[0m ^[[1m^[[96mexpected `SIIGBF`, found `SIZE`^[[0m
-windows	Build	2026-12-11T11:11:10.5315938Z       ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.5316144Z ^[[1m^[[92mnote^[[0m: method defined here
-windows	Build	2026-12-11T11:11:10.5316746Z      ^[[1m^[[96m--> ^[[0mC:\Users\runneradmin\.cargo\registry\src\index.crates.io-1949cf8c6b5b557f\windows-0.101.0\src\Windows\Win32\UI\Shell\mod.rs:40657:19
-windows	Build	2026-12-11T11:11:10.5317251Z       ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.5317963Z ^[[1m^[[96m40657^[[0m ^[[1m^[[96m|^[[0m     pub unsafe fn GetImage(&self, size: super::super::Foundation::SIZE, flags: SIIGBF) -> windows_core::Result<super::super::Grap^[[1m^[[96m...^[[0m
-windows	Build	2026-12-11T11:11:10.5318526Z       ^[[1m^[[96m|^[[0m                   ^[[1m^[[92m^^^^^^^^^[[0m
-windows	Build	2026-12-11T11:11:10.5318801Z ^[[1m^[[96mhelp^[[0m: swap these arguments
-windows	Build	2026-12-11T11:11:10.5319031Z       ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.5319272Z ^[[1m^[[96m  203^[[0m ^[[92m~ ^[[0m                .GetImage^[[92m(^[[0m
-windows	Build	2026-12-11T11:11:10.5319567Z ^[[1m^[[96m  204^[[0m ^[[92m+                     SIZE {^[[0m
-windows	Build	2026-12-11T11:11:10.5319879Z ^[[1m^[[96m  205^[[0m ^[[92m+                         cx: side as i32,^[[0m
-windows	Build	2026-12-11T11:11:10.5320194Z ^[[1m^[[96m  206^[[0m ^[[92m+                         cy: side as i32,^[[0m
-windows	Build	2026-12-11T11:11:10.5320477Z ^[[1m^[[96m  207^[[0m ^[[92m+                     },^[[0m
-windows	Build	2026-12-11T11:11:10.5320772Z ^[[1m^[[96m  208^[[0m ^[[92m+                     SIIGBF_BIGGERSIZEOK,^[[0m
-windows	Build	2026-12-11T11:11:10.5321053Z ^[[1m^[[96m  209^[[0m ^[[92m+                 )^[[0m
-windows	Build	2026-12-11T11:11:10.5323411Z       ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.5323520Z 
-windows	Build	2026-12-11T11:11:10.9611728Z ^[[1m^[[91merror[E0507]^[[0m^[[1m^[[97m: cannot move out of `self.ram` which is behind a mutable reference^[[0m
-windows	Build	2026-12-11T11:11:10.9612258Z    ^[[1m^[[96m--> ^[[0msrc\app.rs:629:18
-windows	Build	2026-12-11T11:11:10.9612537Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.9612897Z ^[[1m^[[96m629^[[0m ^[[1m^[[96m|^[[0m             ram: self.ram,
-windows	Build	2026-12-11T11:11:10.9613748Z     ^[[1m^[[96m|^[[0m                  ^[[1m^[[91m^^^^^^^^^[[0m ^[[1m^[[91mmove occurs because `self.ram` has type `std::option::Option<perf::Memory>`, which does not implement the `Copy` trait^[[0m
-windows	Build	2026-12-11T11:11:10.9614307Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.9614681Z ^[[1m^[[92mnote^[[0m: if `perf::Memory` implemented `Clone`, you could clone the value
-windows	Build	2026-12-11T11:11:10.9615918Z    ^[[1m^[[96m--> ^[[0msrc\perf.rs:16:1
-windows	Build	2026-12-11T11:11:10.9616148Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.9616375Z ^[[1m^[[96m 16^[[0m ^[[1m^[[96m|^[[0m pub struct Memory {
-windows	Build	2026-12-11T11:11:10.9616769Z     ^[[1m^[[96m|^[[0m ^[[1m^[[92m^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[92mconsider implementing `Clone` for this type^[[0m
-windows	Build	2026-12-11T11:11:10.9617115Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.9617363Z    ^[[1m^[[96m::: ^[[0msrc\app.rs:629:18
-windows	Build	2026-12-11T11:11:10.9617586Z     ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:10.9617816Z ^[[1m^[[96m629^[[0m ^[[1m^[[96m|^[[0m             ram: self.ram,
-windows	Build	2026-12-11T11:11:10.9618189Z     ^[[1m^[[96m|^[[0m                  ^[[1m^[[96m--------^[[0m ^[[1m^[[96myou could clone this value^[[0m
-windows	Build	2026-12-11T11:11:10.9618406Z 
-windows	Build	2026-12-11T11:11:11.3312119Z ^[[1m^[[91merror[E0507]^[[0m^[[1m^[[97m: cannot move out of `data.ram` which is behind a shared reference^[[0m
-windows	Build	2026-12-11T11:11:11.3312875Z     ^[[1m^[[96m--> ^[[0msrc\ui.rs:1135:20
-windows	Build	2026-12-11T11:11:11.3313268Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3313674Z ^[[1m^[[96m1135^[[0m ^[[1m^[[96m|^[[0m       let ram_text = data
-windows	Build	2026-12-11T11:11:11.3314130Z      ^[[1m^[[96m|^[[0m ^[[1m^[[91m ____________________^^[[0m
-windows	Build	2026-12-11T11:11:11.3314566Z ^[[1m^[[96m1136^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[91m|^[[0m         .ram
-windows	Build	2026-12-11T11:11:11.3315780Z      ^[[1m^[[96m|^[[0m ^[[1m^[[91m|____________^^[[0m ^[[1m^[[91mmove occurs because `data.ram` has type `std::option::Option<perf::Memory>`, which does not implement the `Copy` trait^[[0m
-windows	Build	2026-12-11T11:11:11.3316919Z ^[[1m^[[96m1137^[[0m ^[[1m^[[96m|^[[0m           .map(|m| format!("{:.1} / {:.0} GB", m.used_gb, m.total_gb))
-windows	Build	2026-12-11T11:11:11.3317756Z      ^[[1m^[[96m|^[[0m            ^[[1m^[[96m-----------------------------------------------------------^[[0m ^[[1m^[[96m`data.ram` moved due to this method call^[[0m
-windows	Build	2026-12-11T11:11:11.3318416Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3319090Z ^[[1m^[[92mnote^[[0m: `std::option::Option::<T>::map` takes ownership of the receiver `self`, which moves `data.ram`
-windows	Build	2026-12-11T11:11:11.3320048Z     ^[[1m^[[96m--> ^[[0m/rustc/20ddd01716a87c0fcf06ae4752d85a4abc15bcdf/library/core\src\option.rs:1160:27
-windows	Build	2026-12-11T11:11:11.3320947Z ^[[1m^[[92mnote^[[0m: if `perf::Memory` implemented `Clone`, you could clone the value
-windows	Build	2026-12-11T11:11:11.3321513Z     ^[[1m^[[96m--> ^[[0msrc\perf.rs:16:1
-windows	Build	2026-12-11T11:11:11.3321859Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3322163Z ^[[1m^[[96m  16^[[0m ^[[1m^[[96m|^[[0m   pub struct Memory {
-windows	Build	2026-12-11T11:11:11.3322713Z      ^[[1m^[[96m|^[[0m   ^[[1m^[[92m^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[92mconsider implementing `Clone` for this type^[[0m
-windows	Build	2026-12-11T11:11:11.3323186Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3323508Z     ^[[1m^[[96m::: ^[[0msrc\ui.rs:1135:20
-windows	Build	2026-12-11T11:11:11.3323816Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3324132Z ^[[1m^[[96m1135^[[0m ^[[1m^[[96m|^[[0m       let ram_text = data
-windows	Build	2026-12-11T11:11:11.3324565Z      ^[[1m^[[96m|^[[0m ^[[1m^[[96m ____________________-^[[0m
-windows	Build	2026-12-11T11:11:11.3324982Z ^[[1m^[[96m1136^[[0m ^[[1m^[[96m|^[[0m ^[[1m^[[96m|^[[0m         .ram
-windows	Build	2026-12-11T11:11:11.3325502Z      ^[[1m^[[96m|^[[0m ^[[1m^[[96m|____________-^[[0m ^[[1m^[[96myou could clone this value^[[0m
-windows	Build	2026-12-11T11:11:11.3326131Z ^[[1m^[[96mhelp^[[0m: consider calling `.as_ref()` to borrow the value's contents
-windows	Build	2026-12-11T11:11:11.3326619Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3328056Z ^[[1m^[[96m1136^[[0m ^[[1m^[[96m| ^[[0m        .ram^[[92m.as_ref()^[[0m
-windows	Build	2026-12-11T11:11:11.3328494Z      ^[[1m^[[96m|^[[0m             ^[[92m+++++++++^[[0m
-windows	Build	2026-12-11T11:11:11.3329072Z ^[[1m^[[96mhelp^[[0m: consider calling `.as_mut()` to mutably borrow the value's contents
-windows	Build	2026-12-11T11:11:11.3329583Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3329932Z ^[[1m^[[96m1136^[[0m ^[[1m^[[96m| ^[[0m        .ram^[[92m.as_mut()^[[0m
-windows	Build	2026-12-11T11:11:11.3330362Z      ^[[1m^[[96m|^[[0m             ^[[92m+++++++++^[[0m
-windows	Build	2026-12-11T11:11:11.3331491Z ^[[1m^[[96mhelp^[[0m: you could `clone` the value and consume it, if the `perf::Memory: Clone` trait bound could be satisfied
-windows	Build	2026-12-11T11:11:11.3332170Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3332797Z ^[[1m^[[96m1135^[[0m ^[[92m~ ^[[0m    let ram_text = ^[[92m<std::option::Option<perf::Memory> as Clone>::clone(&^[[0mdata
-windows	Build	2026-12-11T11:11:11.3333710Z ^[[1m^[[96m1136^[[0m ^[[92m~ ^[[0m        .ram^[[92m)^[[0m
-windows	Build	2026-12-11T11:11:11.3334048Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3334538Z ^[[1m^[[96mhelp^[[0m: consider annotating `perf::Memory` with `#[derive(Clone)]`
-windows	Build	2026-12-11T11:11:11.3335048Z     ^[[1m^[[96m--> ^[[0m src\perf.rs:16:1
-windows	Build	2026-12-11T11:11:11.3335360Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3335663Z ^[[1m^[[96m  16^[[0m ^[[92m+ #[derive(Clone)]^[[0m
-windows	Build	2026-12-11T11:11:11.3336080Z ^[[1m^[[96m  17^[[0m ^[[1m^[[96m|^[[0m pub struct Memory {
-windows	Build	2026-12-11T11:11:11.3336445Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3336588Z 
-windows	Build	2026-12-11T11:11:11.3336982Z ^[[1m^[[91merror[E0507]^[[0m^[[1m^[[97m: cannot move out of `data.ram` which is behind a shared reference^[[0m
-windows	Build	2026-12-11T11:11:11.3337572Z     ^[[1m^[[96m--> ^[[0msrc\ui.rs:1139:37
-windows	Build	2026-12-11T11:11:11.3337914Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3338418Z ^[[1m^[[96m1139^[[0m ^[[1m^[[96m|^[[0m     meter_text(ui, "RAM", ram_text, data.ram.map(|m| m.percent));
-windows	Build	2026-12-11T11:11:11.3339275Z      ^[[1m^[[96m|^[[0m                                     ^[[1m^[[91m^^^^^^^^^[[0m ^[[1m^[[96m------------------^[[0m ^[[1m^[[96m`data.ram` moved due to this method call^[[0m
-windows	Build	2026-12-11T11:11:11.3339976Z      ^[[1m^[[96m|^[[0m                                     ^[[1m^[[91m|^[[0m
-windows	Build	2026-12-11T11:11:11.3340880Z      ^[[1m^[[96m|^[[0m                                     ^[[1m^[[91mmove occurs because `data.ram` has type `std::option::Option<perf::Memory>`, which does not implement the `Copy` trait^[[0m
-windows	Build	2026-12-11T11:11:11.3341393Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3341922Z ^[[1m^[[92mnote^[[0m: if `perf::Memory` implemented `Clone`, you could clone the value
-windows	Build	2026-12-11T11:11:11.3342313Z     ^[[1m^[[96m--> ^[[0msrc\perf.rs:16:1
-windows	Build	2026-12-11T11:11:11.3342543Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3342771Z ^[[1m^[[96m  16^[[0m ^[[1m^[[96m|^[[0m pub struct Memory {
-windows	Build	2026-12-11T11:11:11.3343181Z      ^[[1m^[[96m|^[[0m ^[[1m^[[92m^^^^^^^^^^^^^^^^^^[[0m ^[[1m^[[92mconsider implementing `Clone` for this type^[[0m
-windows	Build	2026-12-11T11:11:11.3343526Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3343771Z     ^[[1m^[[96m::: ^[[0msrc\ui.rs:1139:37
-windows	Build	2026-12-11T11:11:11.3343998Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3344335Z ^[[1m^[[96m1139^[[0m ^[[1m^[[96m|^[[0m     meter_text(ui, "RAM", ram_text, data.ram.map(|m| m.percent));
-windows	Build	2026-12-11T11:11:11.3344816Z      ^[[1m^[[96m|^[[0m                                     ^[[1m^[[96m--------^[[0m ^[[1m^[[96myou could clone this value^[[0m
-windows	Build	2026-12-11T11:11:11.3345262Z ^[[1m^[[96mhelp^[[0m: consider calling `.as_ref()` to borrow the value's contents
-windows	Build	2026-12-11T11:11:11.3345580Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3345943Z ^[[1m^[[96m1139^[[0m ^[[1m^[[96m| ^[[0m    meter_text(ui, "RAM", ram_text, data.ram^[[92m.as_ref()^[[0m.map(|m| m.percent));
-windows	Build	2026-12-11T11:11:11.3346377Z      ^[[1m^[[96m|^[[0m                                             ^[[92m+++++++++^[[0m
-windows	Build	2026-12-11T11:11:11.3346774Z ^[[1m^[[96mhelp^[[0m: consider calling `.as_mut()` to mutably borrow the value's contents
-windows	Build	2026-12-11T11:11:11.3347111Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3347459Z ^[[1m^[[96m1139^[[0m ^[[1m^[[96m| ^[[0m    meter_text(ui, "RAM", ram_text, data.ram^[[92m.as_mut()^[[0m.map(|m| m.percent));
-windows	Build	2026-12-11T11:11:11.3347880Z      ^[[1m^[[96m|^[[0m                                             ^[[92m+++++++++^[[0m
-windows	Build	2026-12-11T11:11:11.3348639Z ^[[1m^[[96mhelp^[[0m: you could `clone` the value and consume it, if the `perf::Memory: Clone` trait bound could be satisfied
-windows	Build	2026-12-11T11:11:11.3350451Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3351305Z ^[[1m^[[96m1139^[[0m ^[[1m^[[96m| ^[[0m    meter_text(ui, "RAM", ram_text, ^[[92m<std::option::Option<perf::Memory> as Clone>::clone(&^[[0mdata.ram^[[92m)^[[0m.map(|m| m.percent));
-windows	Build	2026-12-11T11:11:11.3352081Z      ^[[1m^[[96m|^[[0m                                     ^[[92m+++++++++++++++++++++++++++++++++++++++++++++++++++++^[[0m        ^[[92m+^[[0m
-windows	Build	2026-12-11T11:11:11.3352591Z ^[[1m^[[96mhelp^[[0m: consider annotating `perf::Memory` with `#[derive(Clone)]`
-windows	Build	2026-12-11T11:11:11.3352940Z     ^[[1m^[[96m--> ^[[0m src\perf.rs:16:1
-windows	Build	2026-12-11T11:11:11.3353350Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3353575Z ^[[1m^[[96m  16^[[0m ^[[92m+ #[derive(Clone)]^[[0m
-windows	Build	2026-12-11T11:11:11.3353865Z ^[[1m^[[96m  17^[[0m ^[[1m^[[96m|^[[0m pub struct Memory {
-windows	Build	2026-12-11T11:11:11.3354116Z      ^[[1m^[[96m|^[[0m
-windows	Build	2026-12-11T11:11:11.3354211Z 
-windows	Build	2026-12-11T11:11:11.5414925Z ^[[1m^[[97mSome errors have detailed explanations: E0308, E0507.^[[0m
-windows	Build	2026-12-11T11:11:11.5415499Z ^[[1m^[[97mFor more information about an error, try `rustc --explain E0308`.^[[0m
-windows	Build	2026-12-11T11:11:11.7336982Z ^[[1m^[[93mwarning^[[0m: `ovl` (bin "ovl") generated 1 warning
-windows	Build	2026-12-11T11:11:11.7463719Z ^[[1m^[[91merror^[[0m: could not compile `ovl` (bin "ovl") due to 4 previous errors; 1 warning emitted
-windows	Build	2026-12-11T11:11:11.8660491Z ##[error]Process completed with exit code 1.
+﻿windows	Installer	癤?026-12-12T09:25:45.4905014Z ##[group]Run choco install nsis -y --no-progress
+windows	Installer	2026-12-12T09:25:45.4905504Z ^[[36;1mchoco install nsis -y --no-progress^[[0m
+windows	Installer	2026-12-12T09:25:45.4905926Z ^[[36;1m& "${env:ProgramFiles(x86)}\NSIS\makensis.exe" installer\ovl.nsi^[[0m
+windows	Installer	2026-12-12T09:25:45.4973895Z shell: C:\Program Files\PowerShell\7\pwsh.EXE -command ". '{0}'"
+windows	Installer	2026-12-12T09:25:45.4974257Z env:
+windows	Installer	2026-12-12T09:25:45.4974443Z   CARGO_TERM_COLOR: always
+windows	Installer	2026-12-12T09:25:45.4974675Z   CARGO_INCREMENTAL: 0
+windows	Installer	2026-12-12T09:25:45.4974901Z   CARGO_HOME: C:\Users\runneradmin\.cargo
+windows	Installer	2026-12-12T09:25:45.4975174Z   CACHE_ON_FAILURE: true
+windows	Installer	2026-12-12T09:25:45.4975404Z ##[endgroup]
+windows	Installer	2026-12-12T09:25:48.7260943Z Chocolatey v2.7.5
+windows	Installer	2026-12-12T09:25:49.0118363Z Installing the following packages:
+windows	Installer	2026-12-12T09:25:49.0124124Z nsis
+windows	Installer	2026-12-12T09:25:49.0127845Z By installing, you accept licenses for the packages.
+windows	Installer	2026-12-12T09:25:52.6838371Z Downloading package from source 'https://community.chocolatey.org/api/v2/'
+windows	Installer	2026-12-12T09:25:53.2124569Z 
+windows	Installer	2026-12-12T09:25:53.2125118Z nsis.install v3.13.0 [Approved]
+windows	Installer	2026-12-12T09:25:53.2384268Z nsis.install package files install completed. Performing other installation steps.
+windows	Installer	2026-12-12T09:25:56.1728781Z Installing nsis.install...
+windows	Installer	2026-12-12T09:25:57.9436741Z nsis.install has been installed.
+windows	Installer	2026-12-12T09:25:58.0950092Z   nsis.install can be automatically uninstalled.
+windows	Installer	2026-12-12T09:25:58.2075635Z  The install of nsis.install was successful.
+windows	Installer	2026-12-12T09:25:58.2082390Z   Deployed to 'C:\Program Files (x86)\NSIS'
+windows	Installer	2026-12-12T09:25:58.2302540Z Downloading package from source 'https://community.chocolatey.org/api/v2/'
+windows	Installer	2026-12-12T09:25:58.4023902Z 
+windows	Installer	2026-12-12T09:25:58.4024442Z nsis v3.13.0 [Approved]
+windows	Installer	2026-12-12T09:25:58.4040222Z nsis package files install completed. Performing other installation steps.
+windows	Installer	2026-12-12T09:25:58.5799472Z  The install of nsis was successful.
+windows	Installer	2026-12-12T09:25:58.5802706Z   Deployed to 'C:\ProgramData\chocolatey\lib\nsis'
+windows	Installer	2026-12-12T09:25:58.6007448Z 
+windows	Installer	2026-12-12T09:25:58.6008047Z Chocolatey installed 2/2 packages. 
+windows	Installer	2026-12-12T09:25:58.6008855Z  See the log for details (C:\ProgramData\chocolatey\logs\chocolatey.log).
+windows	Installer	2026-12-12T09:25:58.7287069Z Processing config: C:\Program Files (x86)\NSIS\nsisconf.nsh
+windows	Installer	2026-12-12T09:25:58.7436448Z Processing script file: "installer\ovl.nsi" (ACP)
+windows	Installer	2026-12-12T09:25:58.8789557Z File: "target\release\ovl.exe" -> no files found.
+windows	Installer	2026-12-12T09:25:58.8790356Z Usage: File [/nonfatal] [/a] ([/r] [/x filespec [...]] filespec [...] |
+windows	Installer	2026-12-12T09:25:58.8790940Z    /oname=outfile one_file_only)
+windows	Installer	2026-12-12T09:25:58.8791328Z Error in script "installer\ovl.nsi" on line 24 -- aborting creation process
+windows	Installer	2026-12-12T09:25:58.9805250Z ##[error]Process completed with exit code 1.
