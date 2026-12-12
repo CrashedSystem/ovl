@@ -1,31 +1,19 @@
 use std::time::{Duration, Instant};
 
 use windows::core::{w, PCWSTR};
-use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
+use windows::Win32::Foundation::{COLORREF, HWND, RECT};
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, CreateFontW,
-    CreateSolidBrush, DeleteDC, DeleteObject, DrawTextW, EndPaint, FillRect, GetBkMode,
-    GetClientRect, GetTextColor, InvalidateRect, SelectObject, SetBkColor, SetBkMode, SetTextColor,
-    CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH, DEFAULT_QUALITY, DT_CENTER, DT_LEFT,
-    DT_SINGLELINE, DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, HDC, HFONT, OUT_DEFAULT_PRECIS,
+    BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, CreateFontW, CreateSolidBrush,
+    DeleteDC, DeleteObject, DrawTextW, EndPaint, FillRect, InvalidateRect, SelectObject, SetBkMode,
+    SetTextColor, CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH, DEFAULT_QUALITY, DT_CENTER,
+    DT_LEFT, DT_RIGHT, DT_SINGLELINE, DT_VCENTER, HDC, HGDIOBJ, HFONT, OUT_DEFAULT_PRECIS,
     PAINTSTRUCT, SRCCOPY, TRANSPARENT,
 };
-use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Input::KeyboardAndMouse::GetKeyState;
-use windows::Win32::UI::Shell::{
-    ExtractIconExW, Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE,
-    NOTIFYICONDATAW,
-};
+use windows::Win32::UI::Shell::ExtractIconExW;
 use windows::Win32::UI::WindowsAndMessaging::{
-    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyIcon, DestroyMenu,
-    DispatchMessageW, DrawIconEx, GetCursorPos, GetMessageW, GetWindowLongPtrW, KillTimer,
-    LoadIconW, PostMessageW, RegisterClassW, SendMessageW, SetForegroundWindow, SetTimer,
-    SetWindowLongPtrW, SetWindowPos, ShowWindow, TrackPopupMenu, TranslateMessage, UpdateWindow,
-    CREATESTRUCTW, CS_HREDRAW, CS_VREDRAW, CW_USEDEFAULT, DI_NORMAL, GWLP_USERDATA, HMENU,
-    IDI_APPLICATION, MF_STRING, SWP_NOZORDER, SW_SHOW, TPM_RIGHTBUTTON, WM_APP, WM_CLOSE,
-    WM_COMMAND, WM_CREATE, WM_DESTROY, WM_ERASEBKGND, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
-    WM_NCHITTEST, WM_PAINT, WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_EX_TOOLWINDOW,
-    WS_EX_TOPMOST, WS_POPUP, HTCLIENT, HTCAPTION,
+    DestroyIcon, DrawIconEx, GetClientRect, MessageBoxW, SetForegroundWindow, SetWindowPos,
+    ShowWindow, DI_NORMAL, HWND_TOPMOST, MB_ICONWARNING, MB_OK, SWP_NOACTIVATE, SWP_NOMOVE,
+    SWP_NOZORDER, SW_SHOW,
 };
 
 use crate::audio::{self, Device, Flow};
@@ -108,12 +96,12 @@ impl App {
     pub fn new(hwnd: HWND) -> Self {
         unsafe {
             let font = CreateFontW(
-                -13, 0, 0, 0, FW_NORMAL.0 as i32, 0, 0, 0, DEFAULT_CHARSET,
+                -13, 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET,
                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
                 w!("Gulim"),
             );
             let font_bold = CreateFontW(
-                -13, 0, 0, 0, FW_BOLD.0 as i32, 0, 0, 0, DEFAULT_CHARSET,
+                -13, 0, 0, 0, 700, 0, 0, 0, DEFAULT_CHARSET,
                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, DEFAULT_QUALITY, DEFAULT_PITCH,
                 w!("Gulim"),
             );
@@ -216,7 +204,7 @@ impl App {
         if now.duration_since(self.last_gpu) >= Duration::from_secs(gpu_interval) {
             self.last_gpu = now;
             self.gpu_pct = self.gpu.percent();
-            self.ram = perf::memory();
+            self.ram = crate::perf::memory();
         }
         let audio_interval = if self.visible { 5 } else { 30 };
         if now.duration_since(self.last_audio) >= Duration::from_secs(audio_interval) {
@@ -231,7 +219,7 @@ impl App {
             if self.visible {
                 let h = self.content_height;
                 SetWindowPos(
-                    self.hwnd,
+                    Some(self.hwnd),
                     Some(windows::Win32::UI::WindowsAndMessaging::HWND_TOPMOST),
                     0,
                     0,
@@ -245,7 +233,7 @@ impl App {
                 ShowWindow(self.hwnd, windows::Win32::UI::WindowsAndMessaging::SW_HIDE);
             }
             crate::log_line(if self.visible { "show" } else { "hide" });
-            InvalidateRect(self.hwnd, None, false);
+            InvalidateRect(Some(self.hwnd), None, false);
         }
     }
 
@@ -253,7 +241,7 @@ impl App {
         self.poll();
         if self.visible {
             unsafe {
-                InvalidateRect(self.hwnd, None, false);
+                InvalidateRect(Some(self.hwnd), None, false);
             }
         }
     }
@@ -315,7 +303,7 @@ impl App {
             Hit::ToggleDrag => {}
         }
         unsafe {
-            InvalidateRect(self.hwnd, None, false);
+            InvalidateRect(Some(self.hwnd), None, false);
         }
     }
 
@@ -348,7 +336,7 @@ impl App {
             unsafe {
                 let text = crate::to_wide(&format!("{}", problems.join("\r\n")));
                 windows::Win32::UI::WindowsAndMessaging::MessageBoxW(
-                    self.hwnd,
+                    Some(self.hwnd),
                     PCWSTR(text.as_ptr()),
                     w!("프리셋"),
                     windows::Win32::UI::WindowsAndMessaging::MB_OK
@@ -360,7 +348,7 @@ impl App {
 
     pub fn drag_to(&mut self, x: i32, row: RECT) {
         if let Some(flow) = self.dragging {
-            let ratio = ((x - row.left) as f32 / row.width() as f32).clamp(0.0, 1.0);
+            let ratio = ((x - row.left) as f32 / (row.right - row.left) as f32).clamp(0.0, 1.0);
             if flow == Flow::Render {
                 self.volume = ratio;
                 audio::set_volume(Flow::Render, ratio);
@@ -369,7 +357,7 @@ impl App {
                 audio::set_volume(Flow::Capture, ratio);
             }
             unsafe {
-                InvalidateRect(self.hwnd, None, false);
+                InvalidateRect(Some(self.hwnd), None, false);
             }
         }
     }
@@ -387,7 +375,7 @@ impl App {
                         audio::set_volume(Flow::Capture, self.mic_volume);
                     }
                     unsafe {
-                        InvalidateRect(self.hwnd, None, false);
+                        InvalidateRect(Some(self.hwnd), None, false);
                     }
                 }
             }
@@ -422,14 +410,14 @@ impl App {
             let width = client.right;
             let height = client.bottom;
 
-            let mem = CreateCompatibleDC(hdc);
+            let mem = CreateCompatibleDC(Some(hdc));
             let bmp = CreateCompatibleBitmap(hdc, width, height);
-            let old = SelectObject(mem, bmp);
+            let old = SelectObject(mem, HGDIOBJ(bmp.0));
 
             let full = RECT { left: 0, top: 0, right: width, bottom: height };
             FillRect(mem, &full, self.br_bg);
             SetBkMode(mem, TRANSPARENT);
-            SelectObject(mem, self.font);
+            SelectObject(mem, HGDIOBJ(self.font.0));
             SetTextColor(mem, COLORREF(BLACK));
 
             self.hits.clear();
@@ -443,16 +431,16 @@ impl App {
             self.draw_launcher(mem, width, &mut y);
             y += 6;
 
-            BitBlt(hdc, 0, 0, width, height, mem, 0, 0, SRCCOPY);
+            BitBlt(hdc, 0, 0, width, height, Some(mem), 0, 0, SRCCOPY);
             SelectObject(mem, old);
-            DeleteObject(bmp);
+            DeleteObject(HGDIOBJ(bmp.0));
             DeleteDC(mem);
             EndPaint(self.hwnd, &mut ps);
 
             if self.content_height != y.max(60) {
                 self.content_height = y.max(60);
                 SetWindowPos(
-                    self.hwnd,
+                    Some(self.hwnd),
                     None,
                     0,
                     0,
@@ -466,21 +454,21 @@ impl App {
 
     fn text_at(&self, hdc: HDC, x: i32, y: i32, value: &str, bold: bool, color: u32) {
         unsafe {
-            SelectObject(hdc, if bold { self.font_bold } else { self.font });
+            SelectObject(hdc, HGDIOBJ(if bold { self.font_bold.0 } else { self.font.0 }));
             SetTextColor(hdc, COLORREF(color));
             let mut wide = crate::to_wide(value);
             let mut rect = RECT { left: x, top: y, right: x + 600, bottom: y + 16 };
-            DrawTextW(hdc, &mut wide, -1, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+            DrawTextW(hdc, &mut wide, &mut rect as *mut _, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
         }
     }
 
     fn text_right(&self, hdc: HDC, right: i32, y: i32, value: &str, color: u32) {
         unsafe {
-            SelectObject(hdc, self.font);
+            SelectObject(hdc, HGDIOBJ(self.font.0));
             SetTextColor(hdc, COLORREF(color));
             let mut wide = crate::to_wide(value);
             let mut rect = RECT { left: right - 300, top: y, right, bottom: y + 16 };
-            DrawTextW(hdc, &mut wide, -1, &mut rect, DT_SINGLELINE | DT_VCENTER | windows::Win32::Graphics::Gdi::DT_RIGHT);
+            DrawTextW(hdc, &mut wide, &mut rect as *mut _, DT_SINGLELINE | DT_VCENTER | DT_RIGHT);
         }
     }
 
@@ -507,8 +495,8 @@ impl App {
             let mut wide = crate::to_wide(label);
             let mut text_rect = rect;
             SetTextColor(hdc, COLORREF(BLACK));
-            SelectObject(hdc, self.font);
-            DrawTextW(hdc, &mut wide, -1, &mut text_rect, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
+            SelectObject(hdc, HGDIOBJ(self.font.0));
+            DrawTextW(hdc, &mut wide, &mut text_rect as *mut _, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
             self.hits.push((rect, hit));
         }
     }
@@ -524,11 +512,11 @@ impl App {
 
     fn draw_header(&mut self, hdc: HDC, width: i32, y: &mut i32) {
         unsafe {
-            SelectObject(hdc, self.font_bold);
+            SelectObject(hdc, HGDIOBJ(self.font_bold.0));
             SetTextColor(hdc, COLORREF(BLACK));
             let mut title = crate::to_wide("ovl");
             let mut rect = RECT { left: 8, top: *y, right: 60, bottom: *y + 16 };
-            DrawTextW(hdc, &mut title, -1, &mut rect, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
+            DrawTextW(hdc, &mut title, &mut rect as *mut _, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
         }
         self.text_at(hdc, 34, *y, &self.hotkey_label, false, GRAY);
         let close = RECT { left: width - 26, top: *y - 1, right: width - 8, bottom: *y + 15 };
@@ -643,7 +631,7 @@ impl App {
             let filled = RECT {
                 left: bar.left + 1,
                 top: bar.top + 1,
-                right: bar.left + 1 + ((bar.width() - 3) as f32 * value) as i32,
+                right: bar.left + 1 + (((bar.right - bar.left) - 3) as f32 * value) as i32,
                 bottom: bar.bottom - 1,
             };
             FillRect(hdc, &filled, self.br_navy);
@@ -708,7 +696,7 @@ impl App {
             let filled = RECT {
                 left: bar.left + 1,
                 top: bar.top + 1,
-                right: bar.left + 1 + ((bar.width() - 2) as f32 * pct / 100.0) as i32,
+                right: bar.left + 1 + (((bar.right - bar.left) - 2) as f32 * pct / 100.0) as i32,
                 bottom: bar.bottom - 1,
             };
             FillRect(hdc, &filled, self.br_navy);
@@ -727,7 +715,7 @@ impl App {
             let filled = RECT {
                 left: bar.left + 1,
                 top: bar.top + 1,
-                right: bar.left + 1 + ((bar.width() - 2) as f32 * pct / 100.0) as i32,
+                right: bar.left + 1 + (((bar.right - bar.left) - 2) as f32 * pct / 100.0) as i32,
                 bottom: bar.bottom - 1,
             };
             FillRect(hdc, &filled, self.br_navy);
