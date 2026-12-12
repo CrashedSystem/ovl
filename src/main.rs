@@ -148,14 +148,22 @@ fn main() {
                         && app.visible
                     {
                         if down && !last_down {
-                            app.on_click(client.x, client.y);
+                            app.begin_press(client.x, client.y);
                         } else if down && last_down {
                             app.mouse_move(client.x, client.y);
                         }
                     }
                 }
                 if !down && last_down {
-                    app.drag_end();
+                    let mut point = POINT { x: 0, y: 0 };
+                    let mut client = point;
+                    if GetCursorPos(&mut point).is_ok()
+                        && windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut client).as_bool()
+                    {
+                        app.end_press(client.x, client.y);
+                    } else {
+                        app.end_press(-1, -1);
+                    }
                 }
                 last_down = down;
                 continue;

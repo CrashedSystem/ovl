@@ -77,6 +77,7 @@ pub struct App {
     last_audio: Instant,
     hits: Vec<(RECT, Hit)>,
     dragging: Option<Flow>,
+    pressed: Option<(RECT, Hit)>,
     pub font: HFONT,
     pub font_bold: HFONT,
     br_bg: windows::Win32::Graphics::Gdi::HBRUSH,
@@ -131,6 +132,7 @@ impl App {
                 last_audio: Instant::now(),
                 hits: Vec::new(),
                 dragging: None,
+                pressed: None,
                 font,
                 font_bold,
                 br_bg: CreateSolidBrush(COLORREF(BG)),
@@ -250,19 +252,40 @@ impl App {
         }
     }
 
-    pub fn on_click(&mut self, x: i32, y: i32) {
+    pub fn begin_press(&mut self, x: i32, y: i32) {
         let hit = self
             .hits
             .iter()
             .rev()
-            .find(|(rect, _)| {
-                x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
-            })
-            .map(|(_, hit)| hit.clone());
-        let Some(hit) = hit else {
-            crate::log_line("click: no hit");
+            .find(|(rect, _)| x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom)
+            .map(|(rect, hit)| (*rect, hit.clone()));
+        if let Some((rect, hit)) = hit {
+            if let Hit::Volume(flow) = hit {
+                self.dragging = Some(flow);
+            }
+            self.pressed = Some((rect, hit));
+            unsafe {
+                InvalidateRect(Some(self.hwnd), None, false);
+            }
+        }
+    }
+
+    pub fn end_press(&mut self, x: i32, y: i32) {
+        let Some((rect, hit)) = self.pressed.take() else {
+            self.dragging = None;
             return;
         };
+        let inside = x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
+        if inside {
+            self.apply_hit(hit);
+        }
+        self.dragging = None;
+        unsafe {
+            InvalidateRect(Some(self.hwnd), None, false);
+        }
+    }
+
+    fn apply_hit(&mut self, hit: Hit) {
         match hit {
             Hit::Close => self.toggle(),
             Hit::Switch(flow, id) => {
@@ -479,17 +502,22 @@ impl App {
     }
 
     fn button(&mut self, hdc: HDC, rect: RECT, label: &str, hit: Hit) {
+        let pressed = self
+            .pressed
+            .as_ref()
+            .map(|(r, _)| r.left == rect.left && r.top == rect.top && r.right == rect.right && r.bottom == rect.bottom)
+            .unwrap_or(false);
         unsafe {
             FillRect(hdc, &rect, self.br_bg);
             // Win95 raised: outer highlight/frame, inner face/shadow
             let t = RECT { left: rect.left, top: rect.top, right: rect.right, bottom: rect.top + 1 };
-            FillRect(hdc, &t, self.br_light);
+            FillRect(hdc, &t, if pressed { self.br_black } else { self.br_light });
             let l = RECT { left: rect.left, top: rect.top, right: rect.left + 1, bottom: rect.bottom };
-            FillRect(hdc, &l, self.br_light);
+            FillRect(hdc, &l, if pressed { self.br_black } else { self.br_light });
             let b = RECT { left: rect.left, top: rect.bottom - 1, right: rect.right, bottom: rect.bottom };
-            FillRect(hdc, &b, self.br_black);
+            FillRect(hdc, &b, if pressed { self.br_light } else { self.br_black });
             let r = RECT { left: rect.right - 1, top: rect.top, right: rect.right, bottom: rect.bottom };
-            FillRect(hdc, &r, self.br_black);
+            FillRect(hdc, &r, if pressed { self.br_light } else { self.br_black });
             let t2 = RECT { left: rect.left + 1, top: rect.top + 1, right: rect.right - 1, bottom: rect.top + 2 };
             FillRect(hdc, &t2, self.br_bg);
             let l2 = RECT { left: rect.left + 1, top: rect.top + 1, right: rect.left + 2, bottom: rect.bottom - 1 };
@@ -500,6 +528,10 @@ impl App {
             FillRect(hdc, &r2, self.br_dark);
             let mut wide = crate::to_wide(label);
             let mut text_rect = rect;
+            if pressed {
+                text_rect.left += 1;
+                text_rect.top += 1;
+            }
             SetTextColor(hdc, COLORREF(BLACK));
             SelectObject(hdc, HGDIOBJ(self.font.0));
             DrawTextW(hdc, &mut wide, &mut text_rect as *mut _, DT_CENTER | DT_VCENTER | DT_SINGLELINE);
