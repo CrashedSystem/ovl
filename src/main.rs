@@ -155,6 +155,9 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         WM_ERASEBKGND => LRESULT(1),
         WM_TIMER => {
             if let Some(app) = app {
+                if hook::PRESSED.load(Ordering::SeqCst) {
+                    log_line("timer sees press");
+                }
                 app.poll();
                 if hook::PRESSED.swap(false, Ordering::SeqCst) {
                     app.toggle();
