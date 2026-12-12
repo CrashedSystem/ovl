@@ -131,6 +131,15 @@ fn main() {
                 log_line(&format!("loop end {}", result.0));
                 break;
             }
+            if message.message == WM_TICK {
+                let app = &mut *(ptr as *mut App);
+                app.poll();
+                if hook::PRESSED.swap(false, Ordering::SeqCst) {
+                    app.toggle();
+                }
+                app.on_timer();
+                continue;
+            }
             TranslateMessage(&message);
             DispatchMessageW(&message);
         }
