@@ -103,11 +103,12 @@ fn main() {
 
         create_tray(hwnd);
         hook::install();
+        hook::install_mouse(hwnd);
         log_line("BUILDMARK-3");
 
         let tick_hwnd = hwnd.0 as isize;
         std::thread::spawn(move || loop {
-            let delay = if app::VISIBLE.load(Ordering::Relaxed) { 10 } else { 150 };
+            let delay = if app::VISIBLE.load(Ordering::Relaxed) { 50 } else { 150 };
             std::thread::sleep(std::time::Duration::from_millis(delay));
             unsafe {
                 let _ = PostMessageW(
@@ -136,41 +137,7 @@ fn main() {
                     app.toggle();
                 }
                 app.on_timer();
-                // WM_LBUTTONDOWN is unreliable in this window, so poll the button while visible.
-                if !app.visible {
-                    last_down = false;
-                    continue;
-                }
-                let down = (GetAsyncKeyState(VK_LBUTTON.0 as i32) as u16 & 0x8000) != 0;
-                let mut point = POINT { x: 0, y: 0 };
-                if GetCursorPos(&mut point).is_ok() {
-                    let mut client = point;
-                    if windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut client).as_bool()
-                        && client.x >= 0
-                        && client.y >= 0
-                        && client.x < app::WIDTH_PUB
-                        && client.y < app.content_height
-                        && app.visible
-                    {
-                        if down && !last_down {
-                            app.begin_press(client.x, client.y);
-                        } else if down && last_down {
-                            app.mouse_move(client.x, client.y);
-                        }
-                    }
-                }
-                if !down && last_down {
-                    let mut point = POINT { x: 0, y: 0 };
-                    let mut client = point;
-                    if GetCursorPos(&mut point).is_ok()
-                        && windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut client).as_bool()
-                    {
-                        app.end_press(client.x, client.y);
-                    } else {
-                        app.end_press(-1, -1);
-                    }
-                }
-                last_down = down;
+
                 continue;
             }
             TranslateMessage(&message);
@@ -266,6 +233,26 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_NCHITTEST => LRESULT(HTCLIENT as isize),
+        hook::WM_MOUSE_EVENT => {
+            if let Some(app) = app {
+                let x = (lparam.0 & 0xFFFF) as i16 as i32;
+                let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as i32;
+                let mut point = POINT { x, y };
+                if windows::Win32::Graphics::Gdi::ScreenToClient(hwnd, &mut point).as_bool()
+                    && point.x >= 0
+                    && point.y >= 0
+                    && point.x < app::WIDTH_PUB
+                    && point.y < app.content_height
+                {
+                    if wparam.0 as u32 == WM_LBUTTONDOWN {
+                        app.begin_press(point.x, point.y);
+                    } else {
+                        app.end_press(point.x, point.y);
+                    }
+                }
+            }
+            LRESULT(0)
+        }
         WM_TRAY => {
             let event = lparam.0 as u32;
             if event == WM_LBUTTONDBLCLK {
