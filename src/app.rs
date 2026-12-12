@@ -30,7 +30,7 @@ const LIGHT: u32 = 0xFFFFFF;
 const NAVY: u32 = 0x800000;
 const GRAY: u32 = 0x808080;
 
-pub const WIDTH_PUB: i32 = 372;
+pub const WIDTH_PUB: i32 = 460;
 const WIDTH: i32 = WIDTH_PUB;
 const ROW: i32 = 18;
 
@@ -516,23 +516,23 @@ impl App {
             SelectObject(hdc, HGDIOBJ(self.font_bold.0));
             SetTextColor(hdc, COLORREF(BLACK));
             let mut title = crate::to_wide("ovl");
-            let mut rect = RECT { left: 8, top: *y, right: 60, bottom: *y + 16 };
+            let mut rect = RECT { left: 8, top: *y, right: 60, bottom: *y + 20 };
             DrawTextW(hdc, &mut title, &mut rect as *mut _, DT_LEFT | DT_SINGLELINE | DT_VCENTER);
         }
         self.text_at(hdc, 34, *y, &self.hotkey_label, false, GRAY);
-        let close = RECT { left: width - 26, top: *y - 1, right: width - 8, bottom: *y + 15 };
+        let close = RECT { left: width - 26, top: *y - 1, right: width - 8, bottom: *y + 20 };
         self.button(hdc, close, "X", Hit::Close);
-        *y += 18;
+        *y += 22;
         self.divider(hdc, 6, width - 6, *y);
         *y += 4;
     }
 
     fn draw_audio(&mut self, hdc: HDC, width: i32, y: &mut i32) {
         self.text_at(hdc, 8, *y, "오디오", true, BLACK);
-        *y += 16;
+        *y += 25;
 
         for (index, device) in self.devices.clone().iter().enumerate() {
-            let rect = RECT { left: 8, top: *y, right: width - 8, bottom: *y + 16 };
+            let rect = RECT { left: 8, top: *y, right: width - 8, bottom: *y + 20 };
             unsafe {
                 if device.is_default {
                     FillRect(hdc, &rect, self.br_navy);
@@ -546,21 +546,21 @@ impl App {
             if index < self.devices.len() {
                 self.hits.push((rect, Hit::Switch(Flow::Render, device.id.clone())));
             }
-            *y += 17;
+            *y += 21;
         }
 
         *y += 2;
         self.text_at(hdc, 8, *y, "녹음", true, BLACK);
         if !self.hidden.is_empty() {
-            let btn = RECT { left: width - 78, top: *y - 1, right: width - 44, bottom: *y + 15 };
+            let btn = RECT { left: width - 78, top: *y - 1, right: width - 44, bottom: *y + 20 };
             self.button(hdc, btn, "숨김", Hit::ToggleHidden);
         }
-        let edit = RECT { left: width - 40, top: *y - 1, right: width - 8, bottom: *y + 15 };
+        let edit = RECT { left: width - 40, top: *y - 1, right: width - 8, bottom: *y + 20 };
         self.button(hdc, edit, "편집", Hit::ToggleHidden);
-        *y += 16;
+        *y += 25;
 
         for device in self.capture.clone().iter() {
-            let rect = RECT { left: 8, top: *y, right: width - 26, bottom: *y + 16 };
+            let rect = RECT { left: 8, top: *y, right: width - 26, bottom: *y + 20 };
             unsafe {
                 if device.is_default {
                     FillRect(hdc, &rect, self.br_navy);
@@ -570,10 +570,10 @@ impl App {
             self.text_at(hdc, 12, *y, &truncate(&device.name, 32), false, color);
             if device.name != "숨겨진 장치" {
                 self.hits.push((rect, Hit::Switch(Flow::Capture, device.id.clone())));
-                let hide = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 15 };
+                let hide = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 20 };
                 self.button(hdc, hide, "-", Hit::Hidden(device.id.clone()));
             }
-            *y += 17;
+            *y += 21;
         }
 
         if self.show_hidden {
@@ -584,25 +584,25 @@ impl App {
             for device in self.hidden_render.clone() {
                 count += 1;
                 self.text_at(hdc, 12, *y, &format!("재생 {}", truncate(&device.name, 26)), false, GRAY);
-                let restore = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 15 };
+                let restore = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 20 };
                 self.button(hdc, restore, "+", Hit::Unhide(device.id.clone()));
-                *y += 16;
+                *y += 25;
             }
             for device in self.hidden.clone() {
                 count += 1;
                 self.text_at(hdc, 12, *y, &format!("녹음 {}", truncate(&device.name, 26)), false, GRAY);
-                let restore = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 15 };
+                let restore = RECT { left: width - 24, top: *y, right: width - 8, bottom: *y + 20 };
                 self.button(hdc, restore, "+", Hit::Unhide(device.id.clone()));
-                *y += 16;
+                *y += 25;
             }
             if count > 1 {
-                let all = RECT { left: 8, top: *y, right: 90, bottom: *y + 16 };
+                let all = RECT { left: 8, top: *y, right: 90, bottom: *y + 20 };
                 self.button(hdc, all, "모두 복원", Hit::UnhideAll);
-                *y += 18;
+                *y += 22;
             }
             if count == 0 {
                 self.text_at(hdc, 12, *y, "없음", false, GRAY);
-                *y += 16;
+                *y += 25;
             }
         }
         *y += 3;
@@ -618,7 +618,7 @@ impl App {
 
     fn volume_row(&mut self, hdc: HDC, width: i32, y: &mut i32, label: &str, flow: Flow, value: f32, muted: bool) {
         self.text_at(hdc, 8, *y, label, false, BLACK);
-        let bar = RECT { left: 46, top: *y + 2, right: width - 92, bottom: *y + 15 };
+        let bar = RECT { left: 46, top: *y + 2, right: width - 92, bottom: *y + 20 };
         unsafe {
             FillRect(hdc, &bar, self.br_track);
             let sunken = RECT { left: bar.left, top: bar.top, right: bar.right, bottom: bar.top + 1 };
@@ -638,7 +638,7 @@ impl App {
             FillRect(hdc, &filled, self.br_navy);
         }
         self.text_at(hdc, width - 84, *y, &format!("{:>3}%", (value * 100.0).round() as i32), false, BLACK);
-        let mute = RECT { left: width - 44, top: *y, right: width - 8, bottom: *y + 16 };
+        let mute = RECT { left: width - 44, top: *y, right: width - 8, bottom: *y + 20 };
         self.button(hdc, mute, if muted { "M해제" } else { "M" }, Hit::Mute(flow));
         self.hits.push((bar, Hit::Volume(flow)));
         if flow == Flow::Render {
@@ -646,44 +646,44 @@ impl App {
         } else {
             self.vol_capture_rect = Some(bar);
         }
-        *y += 17;
+        *y += 21;
     }
 
     fn draw_presets(&mut self, hdc: HDC, width: i32, y: &mut i32) {
         self.text_at(hdc, 8, *y, "프리셋", true, BLACK);
-        let edit = RECT { left: width - 44, top: *y - 1, right: width - 8, bottom: *y + 15 };
+        let edit = RECT { left: width - 44, top: *y - 1, right: width - 8, bottom: *y + 20 };
         self.button(hdc, edit, "편집", Hit::EditPresets);
-        *y += 16;
+        *y += 25;
 
         let mut x = 8;
         for (index, preset) in self.config.presets.clone().iter().enumerate() {
-            let w = 78;
+            let w = 104;
             if x + w > width - 8 {
                 x = 8;
-                *y += 18;
+                *y += 22;
             }
-            let rect = RECT { left: x, top: *y, right: x + w, bottom: *y + 17 };
+            let rect = RECT { left: x, top: *y, right: x + w, bottom: *y + 22 };
             self.button(hdc, rect, &truncate(&preset.name, 8), Hit::ApplyPreset(index));
             x += w + 4;
         }
         if x + 40 > width - 8 {
             x = 8;
-            *y += 18;
+            *y += 22;
         }
-        let add = RECT { left: x, top: *y, right: x + 32, bottom: *y + 17 };
+        let add = RECT { left: x, top: *y, right: x + 32, bottom: *y + 22 };
         self.button(hdc, add, "+", Hit::AddPreset);
-        *y += 20;
+        *y += 25;
         self.divider(hdc, 6, width - 6, *y);
         *y += 4;
     }
 
     fn draw_metrics(&mut self, hdc: HDC, width: i32, y: &mut i32) {
         self.text_at(hdc, 8, *y, "점유율", true, BLACK);
-        *y += 16;
+        *y += 25;
         self.metric_row(hdc, width, *y, "CPU", self.cpu_pct);
-        *y += 16;
+        *y += 25;
         self.metric_row(hdc, width, *y, "GPU", self.gpu_pct.unwrap_or(0.0));
-        *y += 16;
+        *y += 25;
         let ram = self
             .ram
             .map(|m| format!("{:.1} / {:.0} GB", m.used_gb, m.total_gb))
@@ -702,7 +702,7 @@ impl App {
             };
             FillRect(hdc, &filled, self.br_navy);
         }
-        *y += 17;
+        *y += 21;
         self.divider(hdc, 6, width - 6, *y);
         *y += 4;
     }
@@ -725,9 +725,9 @@ impl App {
 
     fn draw_launcher(&mut self, hdc: HDC, width: i32, y: &mut i32) {
         self.text_at(hdc, 8, *y, "런처", true, BLACK);
-        let edit = RECT { left: width - 44, top: *y - 1, right: width - 8, bottom: *y + 15 };
+        let edit = RECT { left: width - 44, top: *y - 1, right: width - 8, bottom: *y + 20 };
         self.button(hdc, edit, "편집", Hit::EditEntries);
-        *y += 16;
+        *y += 25;
 
         for (index, entry) in self.config.entries.clone().iter().enumerate() {
             let rect = RECT { left: 8, top: *y, right: width - 8, bottom: *y + 18 };
@@ -741,12 +741,12 @@ impl App {
             }
             self.text_at(hdc, 30, *y, &truncate(&entry.label, 30), false, BLACK);
             self.hits.push((rect, Hit::Launch(index)));
-            *y += 19;
+            *y += 24;
         }
 
-        let add = RECT { left: 8, top: *y, right: 96, bottom: *y + 17 };
+        let add = RECT { left: 8, top: *y, right: 96, bottom: *y + 22 };
         self.button(hdc, add, "+ 위젯 추가", Hit::AddEntry);
-        *y += 20;
+        *y += 25;
     }
 }
 
