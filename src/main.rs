@@ -110,12 +110,15 @@ fn main() {
             let delay = if app::VISIBLE.load(Ordering::Relaxed) { 25 } else { 150 };
             std::thread::sleep(std::time::Duration::from_millis(delay));
             unsafe {
-                let _ = PostMessageW(
+                let ok = PostMessageW(
                     Some(HWND(tick_hwnd as *mut core::ffi::c_void)),
                     WM_TICK,
                     WPARAM(0),
                     LPARAM(0),
                 );
+                if !ok.as_bool() {
+                    log_line("post tick failed");
+                }
             }
         });
 
@@ -182,6 +185,11 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_ERASEBKGND => LRESULT(1),
         WM_TIMER | WM_TICK => {
+            static mut TICKS: u32 = 0;
+            if TICKS < 3 {
+                TICKS += 1;
+                log_line("wndproc tick");
+            }
             if let Some(app) = app {
                 app.poll();
                 if hook::PRESSED.swap(false, Ordering::SeqCst) {
