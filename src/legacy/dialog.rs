@@ -5,16 +5,17 @@ use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Gdi::{GetSysColorBrush, COLOR_BTNFACE, HFONT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
+use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus, VK_ESCAPE};
 use windows::Win32::UI::WindowsAndMessaging::{
     BringWindowToTop, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetDlgItem,
     GetMessageW, GetWindowRect, GetWindowTextW, IsDialogMessageW, IsWindow, MessageBoxW,
     PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetWindowPos,
     SetWindowTextW, ShowWindow, TranslateMessage, BM_GETCHECK, BS_AUTOCHECKBOX, BS_DEFPUSHBUTTON,
     CBS_DROPDOWNLIST, CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CS_HREDRAW, CS_VREDRAW,
-    ES_AUTOHSCROLL, HICON, MB_ICONWARNING, MSG, SWP_NOACTIVATE, SWP_NOZORDER, SW_SHOW, WM_COMMAND,
-    WM_CREATE, WM_DESTROY, WM_SETFONT, WNDCLASSW, WS_CAPTION, WS_CHILD, WS_EX_DLGMODALFRAME,
-    WS_POPUP, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
+    ES_AUTOHSCROLL, HICON, MB_ICONWARNING, MSG, SWP_NOACTIVATE, SWP_NOZORDER, SW_SHOW, WM_CLOSE,
+    WM_COMMAND, WM_CREATE, WM_DESTROY, WM_ERASEBKGND, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP,
+    WM_PAINT, WM_SETFONT, WNDCLASSW, WS_CAPTION, WS_CHILD, WS_EX_DLGMODALFRAME, WS_POPUP,
+    WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
 };
 use windows::Win32::UI::WindowsAndMessaging::{HCURSOR, HMENU, WINDOW_EX_STYLE, WINDOW_STYLE};
 
@@ -30,6 +31,8 @@ struct Form {
     app: *mut App,
     kind: Kind,
     saved: bool,
+    scale: f32,
+    font: HFONT,
 }
 
 enum Kind {
@@ -79,6 +82,8 @@ pub fn entry_dialog(
             app: app as *mut App,
             kind: Kind::Entry { index, id },
             saved: false,
+            scale,
+            font,
         });
         run_form(owner, w!("위젯"), scale, font, &entry_layout(&entry), None)
     }
@@ -134,6 +139,8 @@ pub fn preset_dialog(
                 current_capture: preset.capture.clone(),
             },
             saved: false,
+            scale,
+            font,
         });
         run_form(
             owner,
@@ -206,8 +213,9 @@ fn entry_layout(entry: &Entry) -> (Vec<Control>, f32) {
         label("이름", 13.0),
         edit(&entry.label, 8.0, 220.0, 101),
         label("아이콘", 41.0),
-        edit(&entry.icon, 36.0, 148.0, 102),
-        button("파일…", 212.0, 36.0, 68.0, 21.0, 1001, 0),
+        edit(&entry.icon, 36.0, 100.0, 102),
+        button("목록…", 164.0, 36.0, 56.0, 21.0, 1001, 0),
+        button("파일…", 224.0, 36.0, 56.0, 21.0, 1003, 0),
         label("대상", 69.0),
         edit(&entry.target, 64.0, 148.0, 103),
         button("찾아보기", 212.0, 64.0, 68.0, 21.0, 1002, 0),
@@ -243,8 +251,9 @@ fn preset_layout(preset: &Preset) -> (Vec<Control>, f32) {
         label("이름", 13.0),
         edit(&preset.name, 8.0, 220.0, 201),
         label("아이콘", 41.0),
-        edit(&preset.icon, 36.0, 148.0, 202),
-        button("파일…", 212.0, 36.0, 68.0, 21.0, 2001, 0),
+        edit(&preset.icon, 36.0, 100.0, 202),
+        button("목록…", 164.0, 36.0, 56.0, 21.0, 2001, 0),
+        button("파일…", 224.0, 36.0, 56.0, 21.0, 2003, 0),
         label("재생", 69.0),
         Control {
             class: w!("COMBOBOX"),
@@ -279,6 +288,326 @@ fn preset_layout(preset: &Preset) -> (Vec<Control>, f32) {
         button("취소", 208.0, 128.0, 72.0, 22.0, ID_CANCEL as i32, 0),
     ];
     (controls, 162.0)
+}
+
+/// 20종 픽셀/플루언트 아이콘을 골라주는 모달 창. 파일에서 고를 수도 있다.
+pub fn pick_icon(owner: HWND, scale: f32, font: HFONT) -> Option<String> {
+    unsafe {
+        PICKER = Some(Picker {
+            scale,
+            font,
+            result: None,
+            cells: Vec::new(),
+            pressed: None,
+        });
+        if !run_picker(owner) {
+            return None;
+        }
+        PICKER.take().and_then(|picker| picker.result)
+    }
+}
+
+struct Picker {
+    scale: f32,
+    font: HFONT,
+    result: Option<String>,
+    cells: Vec<(RECT, usize)>,
+    pressed: Option<usize>,
+}
+
+static mut PICKER: Option<Picker> = None;
+
+const PICKER_ICONS: &[(&str, &str)] = &[
+    ("play", "실행"),
+    ("game", "게임"),
+    ("games", "게임2"),
+    ("chat", "채팅"),
+    ("music", "음악"),
+    ("video", "영상"),
+    ("camera", "카메라"),
+    ("mail", "메일"),
+    ("globe", "웹"),
+    ("code", "코드"),
+    ("folder", "폴더"),
+    ("star", "별"),
+    ("heart", "하트"),
+    ("bookmark", "북마크"),
+    ("cloud", "클라우드"),
+    ("link", "링크"),
+    ("phone", "전화"),
+    ("tv", "TV"),
+    ("rocket", "로켓"),
+    ("briefcase", "업무"),
+];
+
+const PICKER_CLASS: PCWSTR = w!("ovl.picker");
+
+unsafe fn run_picker(owner: HWND) -> bool {
+    let instance = match GetModuleHandleW(None) {
+        Ok(instance) => instance,
+        Err(_) => return false,
+    };
+    let class = WNDCLASSW {
+        style: CS_HREDRAW | CS_VREDRAW,
+        lpfnWndProc: Some(picker_proc),
+        cbClsExtra: 0,
+        cbWndExtra: 0,
+        hInstance: instance.into(),
+        hIcon: HICON(std::ptr::null_mut()),
+        hCursor: HCURSOR(std::ptr::null_mut()),
+        hbrBackground: GetSysColorBrush(COLOR_BTNFACE),
+        lpszMenuName: PCWSTR::null(),
+        lpszClassName: PICKER_CLASS,
+    };
+    let _ = RegisterClassW(&class);
+
+    let scale = PICKER.as_ref().map(|p| p.scale).unwrap_or(1.0);
+    let width = (320.0 * scale).round() as i32;
+    let height = (300.0 * scale).round() as i32;
+    let hwnd = match CreateWindowExW(
+        WS_EX_DLGMODALFRAME,
+        PICKER_CLASS,
+        w!("아이콘 선택"),
+        WS_POPUP | WS_CAPTION | WS_SYSMENU,
+        0,
+        0,
+        width,
+        height,
+        Some(owner),
+        None,
+        Some(instance.into()),
+        None,
+    ) {
+        Ok(hwnd) => hwnd,
+        Err(_) => return false,
+    };
+
+    center_on(owner, hwnd, width, height + (26.0 * scale) as i32);
+    let _ = EnableWindow(owner, false);
+    let _ = ShowWindow(hwnd, SW_SHOW);
+    let _ = SetForegroundWindow(hwnd);
+
+    let mut msg = MSG::default();
+    while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
+        let _ = TranslateMessage(&msg);
+        DispatchMessageW(&msg);
+    }
+    let _ = EnableWindow(owner, true);
+    let _ = SetFocus(Some(owner));
+    PICKER.as_ref().map(|p| p.result.is_some()).unwrap_or(false)
+}
+
+fn picker_rects(scale: f32) -> Vec<(RECT, usize)> {
+    let mut cells = Vec::new();
+    let cell_w = 72.0;
+    let cell_h = 52.0;
+    for index in 0..PICKER_ICONS.len() {
+        let col = (index % 4) as f32;
+        let row = (index / 4) as f32;
+        let x = 8.0 + col * cell_w;
+        let y = 8.0 + row * cell_h;
+        cells.push((
+            theme::rect(
+                (x * scale).round() as i32,
+                (y * scale).round() as i32,
+                ((x + cell_w - 4.0) * scale).round() as i32,
+                ((y + cell_h - 4.0) * scale).round() as i32,
+            ),
+            index,
+        ));
+    }
+    cells
+}
+
+unsafe extern "system" fn picker_proc(
+    hwnd: HWND,
+    msg: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+) -> LRESULT {
+    match msg {
+        WM_PAINT => {
+            picker_paint(hwnd);
+            LRESULT(0)
+        }
+        WM_ERASEBKGND => LRESULT(1),
+        WM_LBUTTONDOWN => {
+            let (x, y) = mouse_xy(lparam);
+            if let Some(picker) = PICKER.as_mut() {
+                let hit = picker
+                    .cells
+                    .iter()
+                    .find(|(rect, _)| point_in(*rect, x, y))
+                    .map(|(_, index)| *index);
+                picker.pressed = hit;
+                let _ = windows::Win32::Graphics::Gdi::InvalidateRect(Some(hwnd), None, false);
+            }
+            LRESULT(0)
+        }
+        WM_LBUTTONUP => {
+            let (x, y) = mouse_xy(lparam);
+            let mut chosen: Option<String> = None;
+            if let Some(picker) = PICKER.as_mut() {
+                if let Some(index) = picker.pressed.take() {
+                    if picker
+                        .cells
+                        .iter()
+                        .any(|(rect, i)| *i == index && point_in(*rect, x, y))
+                    {
+                        chosen = Some(PICKER_ICONS[index].0.to_string());
+                    }
+                }
+            }
+            if let Some(key) = chosen {
+                if let Some(picker) = PICKER.as_mut() {
+                    picker.result = Some(key);
+                }
+                let _ = DestroyWindow(hwnd);
+            } else {
+                let _ = windows::Win32::Graphics::Gdi::InvalidateRect(Some(hwnd), None, false);
+            }
+            LRESULT(0)
+        }
+        WM_KEYDOWN if wparam.0 as u16 == VK_ESCAPE.0 => {
+            let _ = DestroyWindow(hwnd);
+            LRESULT(0)
+        }
+        WM_LBUTTONDBLCLK => LRESULT(0),
+        WM_CLOSE => {
+            let _ = DestroyWindow(hwnd);
+            LRESULT(0)
+        }
+        WM_DESTROY => {
+            PostQuitMessage(0);
+            LRESULT(0)
+        }
+        _ => DefWindowProcW(hwnd, msg, wparam, lparam),
+    }
+}
+
+unsafe fn picker_paint(hwnd: HWND) {
+    let mut ps = windows::Win32::Graphics::Gdi::PAINTSTRUCT::default();
+    let hdc = windows::Win32::Graphics::Gdi::BeginPaint(hwnd, &mut ps);
+    let mut client = RECT::default();
+    let _ = windows::Win32::UI::WindowsAndMessaging::GetClientRect(hwnd, &mut client);
+    let w = client.right;
+    let h = client.bottom;
+
+    let mem = windows::Win32::Graphics::Gdi::CreateCompatibleDC(Some(hdc));
+    let bmp = windows::Win32::Graphics::Gdi::CreateCompatibleBitmap(hdc, w, h);
+    let old = windows::Win32::Graphics::Gdi::SelectObject(
+        mem,
+        windows::Win32::Graphics::Gdi::HGDIOBJ(bmp.0),
+    );
+
+    theme::fill(mem, client, theme::FACE);
+
+    if let Some(picker) = PICKER.as_mut() {
+        let scale = picker.scale;
+        let icon_font = theme::icon_font((18.0 * scale).round() as i32);
+        picker.cells = picker_rects(scale);
+        let cells = picker.cells.clone();
+        for (rect, index) in cells.iter() {
+            let down = picker.pressed == Some(*index);
+            theme::fill(mem, *rect, theme::FACE);
+            if down {
+                theme::pressed(mem, *rect, (scale).round() as i32);
+            } else {
+                theme::raised(mem, *rect, (scale).round() as i32);
+            }
+            let (key, label) = PICKER_ICONS[*index];
+            let glyph = icon_glyph(key);
+            let icon_area = theme::rect(
+                rect.left,
+                rect.top + (4.0 * scale) as i32,
+                rect.right,
+                rect.top + (30.0 * scale) as i32,
+            );
+            theme::text(
+                mem,
+                icon_area,
+                glyph,
+                icon_font,
+                theme::TEXT,
+                theme::TEXT_CENTER,
+            );
+            let label_area = theme::rect(
+                rect.left,
+                rect.bottom - (18.0 * scale) as i32,
+                rect.right,
+                rect.bottom,
+            );
+            theme::text(
+                mem,
+                label_area,
+                label,
+                picker.font,
+                theme::TEXT,
+                theme::TEXT_CENTER,
+            );
+        }
+        unsafe {
+            let _ = windows::Win32::Graphics::Gdi::DeleteObject(icon_font.into());
+        }
+    }
+
+    let _ = windows::Win32::Graphics::Gdi::BitBlt(
+        hdc,
+        0,
+        0,
+        w,
+        h,
+        Some(mem),
+        0,
+        0,
+        windows::Win32::Graphics::Gdi::SRCCOPY,
+    );
+    windows::Win32::Graphics::Gdi::SelectObject(mem, windows::Win32::Graphics::Gdi::HGDIOBJ(old.0));
+    let _ = windows::Win32::Graphics::Gdi::DeleteObject(bmp.into());
+    let _ = windows::Win32::Graphics::Gdi::DeleteDC(mem);
+    let _ = windows::Win32::Graphics::Gdi::EndPaint(hwnd, &ps);
+}
+
+fn icon_glyph(key: &str) -> &'static str {
+    const TABLE: &[(&str, &str)] = &[
+        ("play", "\u{F606}"),
+        ("game", "\u{EEB9}"),
+        ("games", "\u{F451}"),
+        ("chat", "\u{F287}"),
+        ("music", "\u{E855}"),
+        ("video", "\u{F84D}"),
+        ("camera", "\u{F255}"),
+        ("mail", "\u{F507}"),
+        ("globe", "\u{F45B}"),
+        ("code", "\u{F2F0}"),
+        ("folder", "\u{F419}"),
+        ("star", "\u{F710}"),
+        ("heart", "\u{F47A}"),
+        ("bookmark", "\u{F1F6}"),
+        ("cloud", "\u{F2E5}"),
+        ("link", "\u{F4E5}"),
+        ("phone", "\u{F5E1}"),
+        ("tv", "\u{EDC3}"),
+        ("rocket", "\u{F678}"),
+        ("briefcase", "\u{F1FD}"),
+    ];
+    TABLE
+        .iter()
+        .find(|(name, _)| *name == key)
+        .map(|(_, glyph)| *glyph)
+        .unwrap_or("\u{F606}")
+}
+
+fn point_in(rect: RECT, x: i32, y: i32) -> bool {
+    x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom
+}
+
+fn mouse_xy(lparam: LPARAM) -> (i32, i32) {
+    let raw = lparam.0 as u32;
+    (
+        (raw & 0xFFFF) as u16 as i16 as i32,
+        ((raw >> 16) & 0xFFFF) as u16 as i16 as i32,
+    )
 }
 
 unsafe fn run_form(
@@ -454,8 +783,21 @@ unsafe extern "system" fn form_proc(
                     LRESULT(0)
                 }
                 1001 | 2001 => {
-                    if let Some(path) = launcher::pick_icon() {
+                    let (scale, font) = match FORM.as_ref() {
+                        Some(form) => (form.scale, form.font),
+                        None => return LRESULT(0),
+                    };
+                    if let Some(icon) = pick_icon(hwnd, scale, font) {
                         let target = if id == 1001 { 102 } else { 202 };
+                        if let Ok(edit) = GetDlgItem(Some(hwnd), target) {
+                            let _ = SetWindowTextW(edit, &HSTRING::from(icon.as_str()));
+                        }
+                    }
+                    LRESULT(0)
+                }
+                1003 | 2003 => {
+                    if let Some(path) = launcher::pick_icon() {
+                        let target = if id == 1003 { 102 } else { 202 };
                         if let Ok(edit) = GetDlgItem(Some(hwnd), target) {
                             let _ = SetWindowTextW(edit, &HSTRING::from(path.as_str()));
                         }
