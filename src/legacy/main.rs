@@ -345,6 +345,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             }
             LRESULT(0)
         }
+         if SHELL.with(|s| s.try_borrow_mut().is_err()) { return LRESULT(0); }
         WM_MOUSEMOVE => {
             let (x, _y) = mouse_point(lparam);
             let mut level = None;
@@ -366,6 +367,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_LBUTTONDOWN => {
+        if SHELL.with(|s| s.try_borrow_mut().is_err()) { return LRESULT(0); }
             let (x, y) = mouse_point(lparam);
             let mut hit: Option<(RECT, state::Act)> = None;
             let mut drag: Option<audio::Flow> = None;
@@ -419,6 +421,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_RBUTTONUP => {
+        if SHELL.with(|s| s.try_borrow_mut().is_err()) { return LRESULT(0); }
             let (x, y) = mouse_point(lparam);
             let tile = SHELL.with(|slot| {
                 slot.borrow().as_ref().and_then(|shell| {
@@ -437,6 +440,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_LBUTTONUP => {
+        if SHELL.with(|s| s.try_borrow_mut().is_err()) { return LRESULT(0); }
             let (x, y) = mouse_point(lparam);
             let act = SHELL.with(|slot| {
                 if let Some(shell) = slot.borrow_mut().as_mut() {
@@ -466,6 +470,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_MOUSEWHEEL => {
+        if SHELL.with(|s| s.try_borrow_mut().is_err()) { return LRESULT(0); }
             let delta = ((wparam.0 >> 16) & 0xFFFF) as u16 as i16 as i32;
             let mut point = POINT {
                 x: (lparam.0 as i32 & 0xFFFF) as i16 as i32,
