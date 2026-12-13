@@ -301,7 +301,11 @@ unsafe fn run_form(
         lpszMenuName: PCWSTR::null(),
         lpszClassName: CLASS_NAME,
     };
-    let _ = RegisterClassW(&class);
+    if RegisterClassW(&class) == 0 {
+        crate::log_line(&format!("form class register failed: {:?}", unsafe {
+            windows::Win32::Foundation::GetLastError()
+        }));
+    }
 
     let width = (300.0 * scale).round() as i32;
     let height = (layout.1 * scale).round() as i32 + (26.0 * scale).round() as i32;
@@ -319,8 +323,12 @@ unsafe fn run_form(
         Some(instance.into()),
         None,
     ) {
-        Ok(hwnd) => hwnd,
-        Err(_) => {
+        Ok(hwnd) => {
+            crate::log_line("form window created");
+            hwnd
+        }
+        Err(error) => {
+            crate::log_line(&format!("form create failed: {error}"));
             FORM = None;
             return false;
         }
@@ -369,6 +377,7 @@ unsafe fn run_form(
     let _ = ShowWindow(hwnd, SW_SHOW);
 
     let mut msg = MSG::default();
+    crate::log_line("form loop start");
     while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
         if IsDialogMessageW(hwnd, &msg).as_bool() {
             continue;
