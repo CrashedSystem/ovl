@@ -442,7 +442,7 @@ impl<'a> Painter<'a> {
                 theme::SHADOW,
                 theme::TEXT_ELLIPSIS,
             );
-            return y + 18.0;
+            y += 18.0;
         }
         let items: Vec<(String, String)> = app
             .config

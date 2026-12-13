@@ -303,6 +303,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                 }
                 let _ = InvalidateRect(Some(hwnd), None, false);
             } else if let Some(act) = hit {
+                crate::log_line(&format!("click act at {x},{y}"));
                 if matches!(act, state::Act::Hide) {
                     set_visible(hwnd, false);
                 } else {
@@ -445,8 +446,10 @@ fn open_form(hwnd: HWND, act: &state::Act) -> bool {
         state::Act::EditPreset(index) => (true, Some(*index)),
         _ => return false,
     };
+    log_line(&format!("open form preset={preset} index={index:?}"));
     let changed = SHELL.with(|slot| {
         let Ok(mut guard) = slot.try_borrow_mut() else {
+            log_line("form: shell busy");
             return false;
         };
         let Some(shell) = guard.as_mut() else {
