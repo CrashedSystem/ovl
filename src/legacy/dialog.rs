@@ -2,7 +2,7 @@
 //! 매니페스트에 comctl32 v6를 쓰지 않으므로 컨트롤이 95 클래식으로 그려진다.
 
 use windows::core::{w, HSTRING, PCWSTR};
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{GetSysColorBrush, COLOR_BTNFACE, HFONT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus, VK_ESCAPE};
@@ -22,6 +22,7 @@ use windows::Win32::UI::WindowsAndMessaging::{HCURSOR, HMENU, WINDOW_EX_STYLE, W
 use crate::audio::Device;
 use crate::launcher::{self, Entry, Preset};
 use crate::state::App;
+use crate::theme;
 
 const ID_OK: usize = 1;
 const ID_CANCEL: usize = 2;
