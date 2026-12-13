@@ -344,10 +344,10 @@ const PICKER_ICONS: &[(&str, &str)] = &[
 
 const PICKER_CLASS: PCWSTR = w!("ovl.picker");
 
-unsafe fn run_picker(owner: HWND) -> bool {
-    let instance = match GetModuleHandleW(None) {
+pub fn register_picker() {
+    let instance = match windows::Win32::System::LibraryLoader::GetModuleHandleW(None) {
         Ok(instance) => instance,
-        Err(_) => return false,
+        Err(_) => return,
     };
     let class = WNDCLASSW {
         style: CS_HREDRAW | CS_VREDRAW,
@@ -361,13 +361,16 @@ unsafe fn run_picker(owner: HWND) -> bool {
         lpszMenuName: PCWSTR::null(),
         lpszClassName: PICKER_CLASS,
     };
-    let reg = RegisterClassW(&class);
-    if reg == 0 {
-        crate::log_line(&format!(
-            "picker class reg failed {:?}",
-            windows::Win32::Foundation::GetLastError()
-        ));
-    }
+    let reg = unsafe { RegisterClassW(&class) };
+    crate::log_line(&format!("picker class reg={reg}"));
+}
+
+unsafe fn run_picker(owner: HWND) -> bool {
+    let instance = match GetModuleHandleW(None) {
+        Ok(instance) => instance,
+        Err(_) => return false,
+    };
+    register_picker();
 
     let scale = PICKER.as_ref().map(|p| p.scale).unwrap_or(1.0);
     let width = (320.0 * scale).round() as i32;
