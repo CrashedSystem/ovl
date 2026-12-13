@@ -840,6 +840,9 @@ unsafe extern "system" fn form_proc(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    if crate::picker::is_picker(hwnd) {
+        return crate::picker::picker_proc(hwnd, msg, wparam, lparam);
+    }
     if PICKER_WINDOW == Some(hwnd) {
         return picker_proc(hwnd, msg, wparam, lparam);
     }

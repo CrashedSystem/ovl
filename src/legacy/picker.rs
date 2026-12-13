@@ -260,6 +260,10 @@ unsafe fn fill_list(hwnd: HWND) {
     }
 }
 
+pub fn is_picker(hwnd: HWND) -> bool {
+    unsafe { PICKER_WINDOW == Some(hwnd) }
+}
+
 pub unsafe extern "system" fn picker_proc(
     hwnd: HWND,
     msg: u32,
