@@ -153,7 +153,7 @@ unsafe fn run(owner: HWND) -> bool {
     mk(
         w!("EDIT"),
         "",
-        (WS_CHILD | WS_VISIBLE | WS_TABSTOP | ES_AUTOHSCROLL).0,
+        (WS_CHILD | WS_VISIBLE | WS_TABSTOP | WINDOW_STYLE(ES_AUTOHSCROLL as u32)).0,
         8.0,
         8.0,
         284.0,
@@ -270,12 +270,11 @@ pub unsafe extern "system" fn picker_proc(
         WM_CREATE => LRESULT(0),
         WM_ERASEBKGND => LRESULT(1),
         WM_MEASUREITEM => {
-            let item =
-                &mut *(lparam.0 as *mut windows::Win32::UI::Controls::MEASUREITEMSTRUCT);
+            let item = &mut *(lparam.0 as *mut windows::Win32::UI::Controls::MEASUREITEMSTRUCT);
             if let Some(picker) = PICKER.as_ref() {
                 item.itemHeight = (22.0 * picker.scale).round() as u32;
             }
-            1
+            LRESULT(1)
         }
         WM_DRAWITEM => {
             draw_item(lparam);
