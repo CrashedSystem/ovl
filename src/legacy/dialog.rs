@@ -7,14 +7,14 @@ use windows::Win32::Graphics::Gdi::{GetSysColorBrush, COLOR_BTNFACE, HFONT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetDlgItem, GetMessageW,
-    GetWindowRect, GetWindowTextW, IsDialogMessageW, IsWindow, MessageBoxW, PostQuitMessage,
-    RegisterClassW, SendMessageW, SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage,
-    BM_GETCHECK, BS_AUTOCHECKBOX, BS_DEFPUSHBUTTON, CBS_DROPDOWNLIST, CB_ADDSTRING, CB_GETCURSEL,
-    CB_SETCURSEL, CS_HREDRAW, CS_VREDRAW, ES_AUTOHSCROLL, HICON, MB_ICONWARNING, MSG,
-    SWP_NOACTIVATE, SWP_NOZORDER, SW_SHOW, WM_COMMAND, WM_CREATE, WM_DESTROY, WM_SETFONT,
-    WNDCLASSW, WS_CAPTION, WS_CHILD, WS_EX_DLGMODALFRAME, WS_POPUP, WS_SYSMENU, WS_TABSTOP,
-    WS_VISIBLE, WS_VSCROLL,
+    BringWindowToTop, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetDlgItem,
+    GetMessageW, GetWindowRect, GetWindowTextW, IsDialogMessageW, IsWindow, MessageBoxW,
+    PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetWindowPos,
+    SetWindowTextW, ShowWindow, TranslateMessage, BM_GETCHECK, BS_AUTOCHECKBOX, BS_DEFPUSHBUTTON,
+    CBS_DROPDOWNLIST, CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CS_HREDRAW, CS_VREDRAW,
+    ES_AUTOHSCROLL, HICON, MB_ICONWARNING, MSG, SWP_NOACTIVATE, SWP_NOZORDER, SW_SHOW, WM_COMMAND,
+    WM_CREATE, WM_DESTROY, WM_SETFONT, WNDCLASSW, WS_CAPTION, WS_CHILD, WS_EX_DLGMODALFRAME,
+    WS_POPUP, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
 };
 use windows::Win32::UI::WindowsAndMessaging::{HCURSOR, HMENU, WINDOW_EX_STYLE, WINDOW_STYLE};
 
@@ -383,6 +383,8 @@ unsafe fn run_form(
     center_on(owner, hwnd, width, height);
     let _ = EnableWindow(owner, false);
     let _ = ShowWindow(hwnd, SW_SHOW);
+    let _ = SetForegroundWindow(hwnd);
+    let _ = BringWindowToTop(hwnd);
 
     let mut msg = MSG::default();
     crate::log_line("form loop start");
