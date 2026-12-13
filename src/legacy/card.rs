@@ -19,6 +19,7 @@ pub fn draw_and_record(hdc: HDC, client: RECT, app: &mut App, fonts: &Fonts, sca
         hits: Vec::new(),
         tiles: Vec::new(),
         track: [None; 2],
+        pressed: app.pressed,
         bottom: 0,
     };
     p.window(client, app);
@@ -35,6 +36,7 @@ struct Painter<'a> {
     hits: Vec<Hit>,
     tiles: Vec<(RECT, crate::state::Tile)>,
     track: [Option<RECT>; 2],
+    pressed: Option<RECT>,
     bottom: i32,
 }
 
