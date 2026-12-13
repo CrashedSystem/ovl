@@ -47,6 +47,10 @@ impl<'a> Painter<'a> {
         theme::rect(self.u(left), self.u(top), self.u(right), self.u(bottom))
     }
 
+    fn is_down(&self, rect: RECT) -> bool {
+        self.pressed == Some(rect)
+    }
+
     fn hit(&mut self, rect: RECT, act: Act) {
         self.hits.push(Hit { rect, act });
     }
@@ -82,7 +86,11 @@ impl<'a> Painter<'a> {
             caption.right - self.u(3.0),
             caption.bottom - self.u(3.0),
         );
-        theme::raised(self.hdc, close, self.u(1.0));
+        if self.is_down(close) {
+            theme::pressed(self.hdc, close, self.u(1.0));
+        } else {
+            theme::raised(self.hdc, close, self.u(1.0));
+        }
         self.text(close, "×", self.fonts.bold, theme::TEXT, theme::TEXT_CENTER);
         self.hit(close, Act::Hide);
 
@@ -159,7 +167,11 @@ impl<'a> Painter<'a> {
         if hidden_total > 0 {
             let button = self.r(right - 56.0, y - 16.0, right, y - 2.0);
             theme::fill(self.hdc, button, theme::FACE);
-            theme::raised(self.hdc, button, self.u(1.0));
+            if self.is_down(button) {
+                theme::pressed(self.hdc, button, self.u(1.0));
+            } else {
+                theme::raised(self.hdc, button, self.u(1.0));
+            }
             self.text(
                 button,
                 &format!("숨김 {hidden_total}"),
@@ -217,7 +229,11 @@ impl<'a> Painter<'a> {
             if app.hidden_render.len() + app.hidden.len() > 1 {
                 let button = self.r(left, y + 2.0, left + 80.0, y + 20.0);
                 theme::fill(self.hdc, button, theme::FACE);
-                theme::raised(self.hdc, button, self.u(1.0));
+                if self.is_down(button) {
+                    theme::pressed(self.hdc, button, self.u(1.0));
+                } else {
+                    theme::raised(self.hdc, button, self.u(1.0));
+                }
                 self.text(
                     button,
                     "모두 복원",
@@ -315,7 +331,11 @@ impl<'a> Painter<'a> {
         );
         let button = self.r(right - 52.0, y, right, y + 18.0);
         theme::fill(self.hdc, button, theme::FACE);
-        theme::raised(self.hdc, button, self.u(1.0));
+        if self.is_down(button) {
+            theme::pressed(self.hdc, button, self.u(1.0));
+        } else {
+            theme::raised(self.hdc, button, self.u(1.0));
+        }
         self.text(
             button,
             "복원",
@@ -368,7 +388,11 @@ impl<'a> Painter<'a> {
 
         let button = self.r(right - 46.0, y + 1.0, right, y + 19.0);
         theme::fill(self.hdc, button, theme::FACE);
-        theme::raised(self.hdc, button, self.u(1.0));
+        if self.is_down(button) {
+            theme::pressed(self.hdc, button, self.u(1.0));
+        } else {
+            theme::raised(self.hdc, button, self.u(1.0));
+        }
         self.text(
             button,
             if muted { "음소거" } else { "소리" },
@@ -484,7 +508,11 @@ impl<'a> Painter<'a> {
             let top = y + row * (tile_h + gap);
             let rect = self.r(x, top, x + tile_w, top + tile_h);
             theme::fill(self.hdc, rect, theme::FACE);
-            theme::raised(self.hdc, rect, self.u(2.0));
+            if self.is_down(rect) {
+                theme::pressed(self.hdc, rect, self.u(2.0));
+            } else {
+                theme::raised(self.hdc, rect, self.u(2.0));
+            }
 
             let icon_rect = self.r(
                 x + tile_w / 2.0 - 14.0,

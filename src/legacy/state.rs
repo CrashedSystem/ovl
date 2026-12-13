@@ -66,6 +66,8 @@ pub struct App {
     pub tiles: Vec<(RECT, Tile)>,
     /// [재생, 녹음] 볼륨 홈의 화면 좌표.
     pub track: [Option<RECT>; 2],
+    /// 누르고 있는 버튼 영역. 눌림 비벨과 실제 동작 시점을 맞춘다.
+    pub pressed: Option<RECT>,
     pub needed_h: i32,
     pub card_h: i32,
     cpu: CpuSampler,
@@ -98,6 +100,7 @@ impl App {
             hits: Vec::new(),
             tiles: Vec::new(),
             track: [None; 2],
+            pressed: None,
             needed_h: 0,
             card_h: 0,
             cpu: CpuSampler::new(),

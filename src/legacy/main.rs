@@ -75,6 +75,7 @@ struct Shell {
     fonts: Fonts,
     scale: f32,
     drag: Option<audio::Flow>,
+    pending: Option<state::Act>,
     _hotkeys: GlobalHotKeyManager,
     toggle: HotKey,
     visible: bool,
@@ -211,6 +212,7 @@ fn main() {
                 fonts: Fonts::new((scale * 12.0).round() as i32),
                 scale,
                 drag: None,
+                pending: None,
                 _hotkeys: manager,
                 toggle,
                 visible: true,
@@ -363,7 +365,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         }
         WM_LBUTTONDOWN => {
             let (x, y) = mouse_point(lparam);
-            let mut hit: Option<state::Act> = None;
+            let mut hit: Option<(RECT, state::Act)> = None;
             let mut drag: Option<audio::Flow> = None;
             let mut level: Option<(audio::Flow, f32)> = None;
             SHELL.with(|slot| {
@@ -387,7 +389,7 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                             .iter()
                             .rev()
                             .find(|hit| point_in(hit.rect, x, y))
-                            .map(|hit| hit.act.clone());
+                            .map(|hit| (hit.rect, hit.act.clone()));
                     }
                 }
             });
@@ -403,13 +405,14 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                     SetCapture(hwnd);
                 }
                 let _ = InvalidateRect(Some(hwnd), None, false);
-            } else if let Some(act) = hit {
-                crate::log_line(&format!("click act at {x},{y}"));
-                if matches!(act, state::Act::Hide) {
-                    set_visible(hwnd, false);
-                } else {
-                    apply_act(hwnd, act);
-                }
+            } else if let Some((rect, act)) = hit {
+                SHELL.with(|slot| {
+                    if let Some(shell) = slot.borrow_mut().as_mut() {
+                        shell.pending = Some(act);
+                        shell.app.pressed = Some(rect);
+                    }
+                });
+                let _ = InvalidateRect(Some(hwnd), None, false);
             }
             LRESULT(0)
         }
@@ -432,11 +435,29 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_LBUTTONUP => {
-            SHELL.with(|slot| {
+            let (x, y) = mouse_point(lparam);
+            let act = SHELL.with(|slot| {
                 if let Some(shell) = slot.borrow_mut().as_mut() {
                     shell.drag = None;
+                    let pressed = shell.app.pressed.take();
+                    if pressed.map(|rect| point_in(rect, x, y)).unwrap_or(false) {
+                        shell.pending.take()
+                    } else {
+                        shell.pending = None;
+                        None
+                    }
+                } else {
+                    None
                 }
             });
+            if let Some(act) = act {
+                if matches!(act, state::Act::Hide) {
+                    set_visible(hwnd, false);
+                } else {
+                    apply_act(hwnd, act);
+                }
+            }
+            let _ = InvalidateRect(Some(hwnd), None, false);
             unsafe {
                 let _ = ReleaseCapture();
             }
