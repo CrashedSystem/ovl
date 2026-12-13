@@ -24,9 +24,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetMessageW,
     GetSystemMetrics, LoadCursorW, PostQuitMessage, RegisterClassW, SetWindowPos, ShowWindow,
     TranslateMessage, CS_HREDRAW, CS_VREDRAW, HCURSOR, HICON, HWND_TOPMOST, IDC_ARROW, MSG,
-    SM_CXSCREEN, SWP_NOACTIVATE, SWP_NOSIZE, SWP_NOZORDER, SW_SHOWNOACTIVATE, WM_CLOSE, WM_CREATE,
-    WM_DESTROY, WM_ERASEBKGND, WM_KEYDOWN, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_PAINT, WM_SETCURSOR,
-    WNDCLASSW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    SM_CXSCREEN, SWP_NOACTIVATE, SW_SHOWNOACTIVATE, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_ERASEBKGND,
+    WM_KEYDOWN, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_PAINT, WM_SETCURSOR, WNDCLASSW, WS_EX_TOOLWINDOW,
+    WS_EX_TOPMOST, WS_POPUP,
 };
 
 const CLASS_NAME: PCWSTR = w!("ovl.classic");
@@ -87,16 +87,30 @@ fn main() {
             Err(_) => return,
         };
 
-        let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        let dpi = GetDpiForWindow(hwnd).max(96) as f32;
+        let scale = dpi / 96.0;
+        let width = (BASE_W * scale).round() as i32;
+        let height = (BASE_H * scale).round() as i32;
+        let x = GetSystemMetrics(SM_CXSCREEN) - width - (24.0 * scale).round() as i32;
+        let y = (24.0 * scale).round() as i32;
+        STATE.with(|slot| {
+            *slot.borrow_mut() = Some(State {
+                fonts: Fonts::new((scale * 12.0).round() as i32),
+                scale,
+                close_rect: rect(0, 0, 0, 0),
+                hover_close: false,
+            });
+        });
         let _ = SetWindowPos(
             hwnd,
             Some(HWND_TOPMOST),
-            0,
-            0,
-            0,
-            0,
-            SWP_NOSIZE | SWP_NOACTIVATE,
+            x,
+            y,
+            width,
+            height,
+            SWP_NOACTIVATE,
         );
+        let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
 
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
@@ -108,32 +122,7 @@ fn main() {
 
 unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
     match msg {
-        WM_CREATE => {
-            let dpi = GetDpiForWindow(hwnd).max(96) as f32;
-            let scale = dpi / 96.0;
-            let width = (BASE_W * scale).round() as i32;
-            let height = (BASE_H * scale).round() as i32;
-            let x = GetSystemMetrics(SM_CXSCREEN) - width - (24.0 * scale).round() as i32;
-            let y = (24.0 * scale).round() as i32;
-            let _ = SetWindowPos(
-                hwnd,
-                None,
-                x,
-                y,
-                width,
-                height,
-                SWP_NOZORDER | SWP_NOACTIVATE,
-            );
-            STATE.with(|slot| {
-                *slot.borrow_mut() = Some(State {
-                    fonts: Fonts::new((scale * 12.0).round() as i32),
-                    scale,
-                    close_rect: rect(0, 0, 0, 0),
-                    hover_close: false,
-                });
-            });
-            LRESULT(0)
-        }
+        WM_CREATE => LRESULT(0),
         WM_PAINT => {
             paint(hwnd);
             LRESULT(0)
