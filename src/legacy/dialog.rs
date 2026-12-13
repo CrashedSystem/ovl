@@ -389,7 +389,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
         0,
         width,
         height,
-        Some(owner),
+        None,
         None,
         Some(instance.into()),
         None,
@@ -405,6 +405,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
     center_on(owner, hwnd, width, height + (26.0 * scale) as i32);
     let _ = EnableWindow(owner, false);
     PICKER_WINDOW = Some(hwnd);
+    let _ = EnableWindow(hwnd, true);
     let _ = ShowWindow(hwnd, SW_SHOW);
     let _ = SetForegroundWindow(hwnd);
 
