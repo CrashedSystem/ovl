@@ -345,6 +345,10 @@ const PICKER_ICONS: &[(&str, &str)] = &[
 const PICKER_CLASS: PCWSTR = w!("ovl.picker");
 
 pub fn register_picker() {
+    unsafe { register_picker_inner() }
+}
+
+unsafe fn register_picker_inner() {
     let instance = match windows::Win32::System::LibraryLoader::GetModuleHandleW(None) {
         Ok(instance) => instance,
         Err(_) => return,
