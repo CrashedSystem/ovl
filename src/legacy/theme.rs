@@ -6,9 +6,9 @@ use windows::Win32::Foundation::COLORREF;
 use windows::Win32::Foundation::RECT;
 use windows::Win32::Graphics::Gdi::{
     CreateFontW, CreateSolidBrush, DeleteObject, DrawTextW, FillRect, SelectObject, SetBkMode,
-    SetTextColor, BACKGROUND_MODE, CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH,
-    DRAW_TEXT_FORMAT, DT_CALCRECT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_RIGHT,
-    DT_SINGLELINE, DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, HDC, HFONT, NONANTIALIASED_QUALITY,
+    SetTextColor, CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH, DRAW_TEXT_FORMAT,
+    DT_CALCRECT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_RIGHT, DT_SINGLELINE,
+    DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, HDC, HFONT, NONANTIALIASED_QUALITY,
     OUT_DEFAULT_PRECIS, TRANSPARENT,
 };
 
@@ -141,8 +141,8 @@ impl Fonts {
     /// px는 96 DPI 기준 픽셀 높이. Gulim은 9 pt(12 px)에서 비트맵 글리프가 살아난다.
     pub fn new(px: i32) -> Self {
         Self {
-            body: make_font(px, FW_NORMAL.0),
-            bold: make_font(px, FW_BOLD.0),
+            body: make_font(px, FW_NORMAL.0 as i32),
+            bold: make_font(px, FW_BOLD.0 as i32),
         }
     }
 }
