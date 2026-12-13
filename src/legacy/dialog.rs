@@ -293,6 +293,7 @@ fn preset_layout(preset: &Preset) -> (Vec<Control>, f32) {
 
 /// 20종 픽셀/플루언트 아이콘을 골라주는 모달 창. 파일에서 고를 수도 있다.
 pub fn pick_icon(owner: HWND, scale: f32, font: HFONT) -> Option<String> {
+    crate::log_line("picker open");
     unsafe {
         PICKER = Some(Picker {
             scale,
@@ -380,8 +381,12 @@ unsafe fn run_picker(owner: HWND) -> bool {
         None,
     ) {
         Ok(hwnd) => hwnd,
-        Err(_) => return false,
+        Err(error) => {
+            crate::log_line(&format!("picker create failed: {error}"));
+            return false;
+        }
     };
+    crate::log_line("picker created");
 
     center_on(owner, hwnd, width, height + (26.0 * scale) as i32);
     let _ = EnableWindow(owner, false);
@@ -769,6 +774,9 @@ unsafe extern "system" fn form_proc(
         WM_CREATE => LRESULT(0),
         WM_COMMAND => {
             let id = (wparam.0 & 0xFFFF) as usize;
+            if id >= 1000 {
+                crate::log_line(&format!("form cmd {id}"));
+            }
             match id {
                 ID_OK => {
                     if let Some(form) = FORM.as_mut() {
