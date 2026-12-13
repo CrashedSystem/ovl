@@ -188,6 +188,26 @@ fn point_in(r: RECT, x: i32, y: i32) -> bool {
     x >= r.left && x < r.right && y >= r.top && y < r.bottom
 }
 
+/// 16×16 격자 픽셀 스피커(원본). 캡션과 타일에서 재사용한다.
+fn draw_speaker(hdc: HDC, box_rect: RECT, scale: f32) {
+    let p = |x: f32, y: f32| {
+        (
+            box_rect.left + (x * scale).round() as i32,
+            box_rect.top + (y * scale).round() as i32,
+        )
+    };
+    let block = |x0: f32, y0: f32, x1: f32, y1: f32, color: Rgb| {
+        let (l, t) = p(x0, y0);
+        let (r, b) = p(x1, y1);
+        fill(hdc, rect(l, t, r, b), color);
+    };
+    block(3.0, 6.0, 6.0, 10.0, DARK);
+    block(6.0, 5.0, 8.0, 11.0, DARK);
+    block(8.0, 4.0, 9.0, 12.0, DARK);
+    block(11.0, 6.0, 12.0, 10.0, DARK);
+    block(13.0, 5.0, 14.0, 11.0, DARK);
+}
+
 fn paint(hwnd: HWND) {
     let mut ps = PAINTSTRUCT::default();
     let hdc = unsafe { BeginPaint(hwnd, &mut ps) };
@@ -247,14 +267,13 @@ fn draw_window(hdc: HDC, client: RECT, state: &mut State) {
     let icon_box = rect(
         caption.left + u(3.0),
         caption.top + u(3.0),
-        caption.left + u(17.0),
-        caption.top + u(17.0),
+        caption.left + u(19.0),
+        caption.top + u(19.0),
     );
-    raised(hdc, icon_box, u(1.0));
-    text(hdc, icon_box, "O", state.fonts.bold, CAPTION, TEXT_CENTER);
+    draw_speaker(hdc, icon_box, scale);
 
     let title = rect(
-        icon_box.right + u(4.0),
+        icon_box.right + u(3.0),
         caption.top,
         caption.right - u(22.0),
         caption.bottom,
