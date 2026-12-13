@@ -1,21 +1,23 @@
 //! 표준 컨트롤(EDIT/COMBOBOX/BUTTON)로 만든 모달 폼.
-//! 매니페스트에 comctl32 v6를 쓰지 않으므로 컨트롤이 95 클래식으로 그려진다.
+//! app.manifest의 comctl32 v6 선언으로 컨트롤이 Windows 11 스타일로 그려진다.
 
 use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::{GetSysColorBrush, COLOR_BTNFACE, HFONT};
+use windows::Win32::Graphics::Gdi::{
+    GetStockObject, SetBkMode, SetTextColor, HDC, HFONT, NULL_BRUSH, TRANSPARENT,
+};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus, VK_ESCAPE};
 use windows::Win32::UI::WindowsAndMessaging::{
-    BringWindowToTop, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetDlgItem,
-    GetMessageW, GetWindowRect, GetWindowTextW, IsDialogMessageW, IsWindow, MessageBoxW,
-    PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow, SetWindowPos,
-    SetWindowTextW, ShowWindow, TranslateMessage, BM_GETCHECK, BS_AUTOCHECKBOX, BS_DEFPUSHBUTTON,
-    CBS_DROPDOWNLIST, CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CS_HREDRAW, CS_VREDRAW,
-    ES_AUTOHSCROLL, HICON, MB_ICONWARNING, MSG, SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE, SW_SHOW,
-    WM_CLOSE, WM_COMMAND, WM_CREATE, WM_DESTROY, WM_ERASEBKGND, WM_KEYDOWN, WM_LBUTTONDOWN,
-    WM_LBUTTONUP, WM_PAINT, WM_SETFONT, WNDCLASSW, WS_CAPTION, WS_CHILD, WS_EX_DLGMODALFRAME,
-    WS_POPUP, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
+    BringWindowToTop, CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW,
+    GetClientRect, GetDlgItem, GetMessageW, GetWindowRect, GetWindowTextW, IsDialogMessageW,
+    IsWindow, MessageBoxW, PostQuitMessage, RegisterClassW, SendMessageW, SetForegroundWindow,
+    SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage, BM_GETCHECK, BS_AUTOCHECKBOX,
+    BS_DEFPUSHBUTTON, CBS_DROPDOWNLIST, CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CS_HREDRAW,
+    CS_VREDRAW, ES_AUTOHSCROLL, HICON, MB_ICONWARNING, MSG, SWP_NOACTIVATE, SWP_NOZORDER, SW_HIDE,
+    SW_SHOW, WM_CLOSE, WM_COMMAND, WM_CREATE, WM_CTLCOLORSTATIC, WM_DESTROY, WM_ERASEBKGND,
+    WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_PAINT, WM_SETFONT, WNDCLASSW, WS_CAPTION,
+    WS_CHILD, WS_EX_DLGMODALFRAME, WS_POPUP, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
 };
 use windows::Win32::UI::WindowsAndMessaging::{HCURSOR, HMENU, WINDOW_EX_STYLE, WINDOW_STYLE};
 
@@ -360,7 +362,7 @@ unsafe fn register_picker_inner() {
         hInstance: instance.into(),
         hIcon: HICON(std::ptr::null_mut()),
         hCursor: HCURSOR(std::ptr::null_mut()),
-        hbrBackground: GetSysColorBrush(COLOR_BTNFACE),
+        hbrBackground: windows::Win32::Graphics::Gdi::HBRUSH(std::ptr::null_mut()),
         lpszMenuName: PCWSTR::null(),
         lpszClassName: PICKER_CLASS,
     };
@@ -399,6 +401,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
         }
     };
     crate::log_line("picker created");
+    theme::round_window(hwnd);
 
     center_on(owner, hwnd, width, height + (26.0 * scale) as i32);
     let _ = EnableWindow(owner, false);
@@ -537,7 +540,7 @@ unsafe fn picker_paint(hwnd: HWND) {
         windows::Win32::Graphics::Gdi::HGDIOBJ(bmp.0),
     );
 
-    theme::fill(mem, client, theme::FACE);
+    theme::fill(mem, client, theme::SURFACE);
 
     if let Some(picker) = PICKER.as_mut() {
         let scale = picker.scale;
@@ -546,12 +549,12 @@ unsafe fn picker_paint(hwnd: HWND) {
         let cells = picker.cells.clone();
         for (rect, index) in cells.iter() {
             let down = picker.pressed == Some(*index);
-            theme::fill(mem, *rect, theme::FACE);
-            if down {
-                theme::pressed(mem, *rect, (scale).round() as i32);
+            let bg = if down {
+                theme::CONTROL_PRESSED
             } else {
-                theme::raised(mem, *rect, (scale).round() as i32);
-            }
+                theme::CARD
+            };
+            theme::round_frame(mem, *rect, (6.0 * scale).round() as i32, theme::BORDER, bg);
             let (key, label) = PICKER_ICONS[*index];
             let glyph = icon_glyph(key);
             let icon_area = theme::rect(
@@ -579,7 +582,7 @@ unsafe fn picker_paint(hwnd: HWND) {
                 label_area,
                 label,
                 picker.font,
-                theme::TEXT,
+                theme::TEXT_SECONDARY,
                 theme::TEXT_CENTER,
             );
         }
@@ -671,7 +674,7 @@ unsafe fn run_form(
         hInstance: instance.into(),
         hIcon: HICON(std::ptr::null_mut()),
         hCursor: HCURSOR(std::ptr::null_mut()),
-        hbrBackground: GetSysColorBrush(COLOR_BTNFACE),
+        hbrBackground: windows::Win32::Graphics::Gdi::HBRUSH(std::ptr::null_mut()),
         lpszMenuName: PCWSTR::null(),
         lpszClassName: CLASS_NAME,
     };
@@ -698,6 +701,7 @@ unsafe fn run_form(
         None,
     ) {
         Ok(hwnd) => {
+            theme::round_window(hwnd);
             crate::log_line("form window created");
             hwnd
         }
@@ -837,6 +841,21 @@ unsafe extern "system" fn form_proc(
     }
     match msg {
         WM_CREATE => LRESULT(0),
+        WM_ERASEBKGND => {
+            let hdc = HDC(wparam.0 as *mut core::ffi::c_void);
+            let mut client = RECT::default();
+            let _ = GetClientRect(hwnd, &mut client);
+            theme::fill(hdc, client, theme::SURFACE);
+            LRESULT(1)
+        }
+        WM_CTLCOLORSTATIC => {
+            let hdc = HDC(wparam.0 as *mut core::ffi::c_void);
+            unsafe {
+                SetBkMode(hdc, TRANSPARENT);
+                SetTextColor(hdc, theme::cref(theme::TEXT));
+            }
+            LRESULT(GetStockObject(NULL_BRUSH).0 as isize)
+        }
         WM_COMMAND => {
             let id = (wparam.0 & 0xFFFF) as usize;
             if id >= 1000 {

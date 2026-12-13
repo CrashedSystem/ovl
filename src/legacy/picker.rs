@@ -2,7 +2,7 @@
 
 use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
-use windows::Win32::Graphics::Gdi::{DeleteObject, HFONT};
+use windows::Win32::Graphics::Gdi::{DeleteObject, HDC, HFONT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus, VK_ESCAPE};
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -116,6 +116,7 @@ unsafe fn run(owner: HWND) -> bool {
         }
     };
     PICKER_WINDOW = Some(hwnd);
+    theme::round_window(hwnd);
 
     let mk = |class: PCWSTR, text: &str, style: u32, x: f32, y: f32, w2: f32, h: f32, id: i32| {
         let t = HSTRING::from(text);
@@ -272,7 +273,13 @@ pub unsafe extern "system" fn picker_proc(
 ) -> LRESULT {
     match msg {
         WM_CREATE => LRESULT(0),
-        WM_ERASEBKGND => LRESULT(1),
+        WM_ERASEBKGND => {
+            let hdc = HDC(wparam.0 as *mut core::ffi::c_void);
+            let mut client = RECT::default();
+            let _ = GetClientRect(hwnd, &mut client);
+            theme::fill(hdc, client, theme::SURFACE);
+            LRESULT(1)
+        }
         WM_MEASUREITEM => {
             let item = &mut *(lparam.0 as *mut windows::Win32::UI::Controls::MEASUREITEMSTRUCT);
             if let Some(picker) = PICKER.as_ref() {
@@ -360,15 +367,11 @@ unsafe fn draw_item(lparam: LPARAM) {
         item.rcItem.bottom,
     );
     let bg = if selected {
-        theme::SELECTION
+        theme::ACCENT_SOFT
     } else {
-        theme::FIELD
+        theme::CARD
     };
-    let fg = if selected {
-        theme::SELECTION_TEXT
-    } else {
-        theme::TEXT
-    };
+    let fg = if selected { theme::ACCENT } else { theme::TEXT };
     theme::fill(item.hDC, rect, bg);
     let icon_box = theme::rect(rect.left + 2, rect.top, rect.left + 26, rect.bottom);
     theme::text(

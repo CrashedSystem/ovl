@@ -1,35 +1,40 @@
-//! Windows 95 Classic 토큰과 GDI 프리미티브.
+//! Windows 11 Fluent 토큰과 GDI 프리미티브.
 //! 값은 96 DPI 기준이며 호출부에서 배율을 곱해 쓴다.
 
+use std::cell::RefCell;
+
 use windows::core::w;
-use windows::Win32::Foundation::COLORREF;
-use windows::Win32::Foundation::RECT;
+use windows::Win32::Foundation::{COLORREF, HWND, RECT};
 use windows::Win32::Graphics::Gdi::{
-    CreateCompatibleDC, CreateFontW, CreateSolidBrush, DeleteDC, DeleteObject, DrawTextW, FillRect,
-    SelectObject, SetBkMode, SetTextColor, CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH,
-    DRAW_TEXT_FORMAT, DT_CALCRECT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_RIGHT,
-    DT_SINGLELINE, DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, HDC, HFONT, NONANTIALIASED_QUALITY,
-    OUT_DEFAULT_PRECIS, TRANSPARENT,
+    AlphaBlend, CreateCompatibleDC, CreateDIBSection, CreateFontW, CreateSolidBrush, DeleteDC,
+    DeleteObject, DrawTextW, FillRect, SelectObject, SetBkMode, SetTextColor, AC_SRC_ALPHA,
+    AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION, CLEARTYPE_QUALITY,
+    CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH, DIB_RGB_COLORS, DRAW_TEXT_FORMAT,
+    DT_CALCRECT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_RIGHT, DT_SINGLELINE,
+    DT_VCENTER, FF_DONTCARE, FW_NORMAL, FW_SEMIBOLD, HBITMAP, HDC, HFONT, OUT_DEFAULT_PRECIS,
+    TRANSPARENT,
 };
 
 pub type Rgb = (u8, u8, u8);
 
-// 의미 토큰: 색을 직접 쓰지 않고 여기만 바꾼다.
-pub const FACE: Rgb = (0xC0, 0xC0, 0xC0);
-pub const RAISED_LIGHT: Rgb = (0xDF, 0xDF, 0xDF);
-pub const HIGHLIGHT: Rgb = (0xFF, 0xFF, 0xFF);
-pub const SHADOW: Rgb = (0x80, 0x80, 0x80);
-pub const DARK: Rgb = (0x00, 0x00, 0x00);
-pub const FIELD: Rgb = (0xFF, 0xFF, 0xFF);
-pub const TEXT: Rgb = (0x00, 0x00, 0x00);
-pub const DISABLED: Rgb = (0x56, 0x56, 0x56);
-pub const CAPTION: Rgb = (0x00, 0x00, 0x80);
-pub const CAPTION_TEXT: Rgb = (0xFF, 0xFF, 0xFF);
-pub const INACTIVE_CAPTION: Rgb = (0x80, 0x80, 0x80);
-pub const SELECTION: Rgb = (0x00, 0x00, 0x80);
-pub const SELECTION_TEXT: Rgb = (0xFF, 0xFF, 0xFF);
-pub const FOCUS: Rgb = (0x00, 0x00, 0x00);
-pub const ERROR: Rgb = (0x80, 0x00, 0x00);
+// 의미 토큰: 색을 직접 쓰지 않고 여기만 바꾼다. 값은 Windows 11 라이트 테마 기준.
+pub const SURFACE: Rgb = (0xF3, 0xF3, 0xF3);
+pub const CARD: Rgb = (0xFF, 0xFF, 0xFF);
+pub const CARD_HOVER: Rgb = (0xFA, 0xFA, 0xFA);
+pub const SUBTLE: Rgb = (0xEC, 0xEC, 0xEC);
+pub const SUBTLE_STRONG: Rgb = (0xDD, 0xDD, 0xDD);
+pub const CONTROL: Rgb = (0xFD, 0xFD, 0xFD);
+pub const CONTROL_HOVER: Rgb = (0xF6, 0xF6, 0xF6);
+pub const CONTROL_PRESSED: Rgb = (0xF0, 0xF0, 0xF0);
+pub const BORDER: Rgb = (0xE5, 0xE5, 0xE5);
+pub const BORDER_STRONG: Rgb = (0xD6, 0xD6, 0xD6);
+pub const TEXT: Rgb = (0x1A, 0x1A, 0x1A);
+pub const TEXT_SECONDARY: Rgb = (0x5E, 0x5E, 0x5E);
+pub const TEXT_DISABLED: Rgb = (0x9A, 0x9A, 0x9A);
+pub const ACCENT: Rgb = (0x00, 0x5F, 0xB8);
+pub const ACCENT_SOFT: Rgb = (0xE8, 0xF1, 0xFB);
+pub const ACCENT_TEXT: Rgb = (0xFF, 0xFF, 0xFF);
+pub const ERROR: Rgb = (0xC4, 0x2B, 0x1C);
 
 pub fn cref(c: Rgb) -> COLORREF {
     COLORREF(c.0 as u32 | (c.1 as u32) << 8 | (c.2 as u32) << 16)
@@ -67,69 +72,170 @@ pub fn fill(hdc: HDC, r: RECT, color: Rgb) {
     }
 }
 
-/// 돌출 비벨: 바깥 하이라이트/검정, 안쪽 밝은 회색/그림자.
-pub fn raised(hdc: HDC, r: RECT, t: i32) {
-    let inner = inset(r, t);
-    fill(hdc, rect(r.left, r.top, r.right, r.top + t), HIGHLIGHT);
-    fill(hdc, rect(r.left, r.top, r.left + t, r.bottom), HIGHLIGHT);
-    fill(hdc, rect(r.left, r.bottom - t, r.right, r.bottom), DARK);
-    fill(hdc, rect(r.right - t, r.top, r.right, r.bottom), DARK);
+/// 모서리를 부드럽게 깎은 채움. 안쪽은 직사각형으로, 네 모서리만 알파 마스크로 덮는다.
+pub fn round_fill(hdc: HDC, r: RECT, radius: i32, color: Rgb) {
+    let w = width(r);
+    let h = height(r);
+    if w <= 0 || h <= 0 {
+        return;
+    }
+    let radius = radius.min(w / 2).min(h / 2);
+    if radius <= 0 {
+        fill(hdc, r, color);
+        return;
+    }
+
     fill(
         hdc,
-        rect(inner.left, inner.top, inner.right, inner.top + t),
-        RAISED_LIGHT,
+        rect(r.left + radius, r.top, r.right - radius, r.bottom),
+        color,
     );
     fill(
         hdc,
-        rect(inner.left, inner.top, inner.left + t, inner.bottom),
-        RAISED_LIGHT,
+        rect(r.left, r.top + radius, r.left + radius, r.bottom - radius),
+        color,
     );
     fill(
         hdc,
-        rect(inner.left, inner.bottom - t, inner.right, inner.bottom),
-        SHADOW,
+        rect(r.right - radius, r.top + radius, r.right, r.bottom - radius),
+        color,
     );
-    fill(
-        hdc,
-        rect(inner.right - t, inner.top, inner.right, inner.bottom),
-        SHADOW,
-    );
+
+    for (mirror_x, mirror_y) in [(false, false), (true, false), (false, true), (true, true)] {
+        blend_corner(hdc, r, radius, color, mirror_x, mirror_y);
+    }
 }
 
-/// 눌린 비벨: 광원이 뒤집힌다.
-pub fn pressed(hdc: HDC, r: RECT, t: i32) {
-    fill(hdc, rect(r.left, r.top, r.right, r.top + t), SHADOW);
-    fill(hdc, rect(r.left, r.top, r.left + t, r.bottom), SHADOW);
-    fill(
-        hdc,
-        rect(r.left, r.bottom - t, r.right, r.bottom),
-        HIGHLIGHT,
-    );
-    fill(hdc, rect(r.right - t, r.top, r.right, r.bottom), HIGHLIGHT);
+/// 1px 테두리와 채움을 한 번에. 모서리는 두 번 깎아 링 모양을 만든다.
+pub fn round_frame(hdc: HDC, r: RECT, radius: i32, border: Rgb, body: Rgb) {
+    if width(r) < 3 || height(r) < 3 {
+        fill(hdc, r, border);
+        return;
+    }
+    round_fill(hdc, r, radius, border);
+    round_fill(hdc, inset(r, 1), (radius - 1).max(0), body);
 }
 
-/// 음각 입력창 테두리.
-pub fn sunken(hdc: HDC, r: RECT, t: i32) {
-    fill(hdc, rect(r.left, r.top, r.right, r.top + t), SHADOW);
-    fill(hdc, rect(r.left, r.top, r.left + t, r.bottom), SHADOW);
-    fill(
-        hdc,
-        rect(r.left, r.bottom - t, r.right, r.bottom),
-        HIGHLIGHT,
-    );
-    fill(hdc, rect(r.right - t, r.top, r.right, r.bottom), HIGHLIGHT);
+/// 높이의 절반을 반지름으로 쓰는 알약 모양.
+pub fn pill(hdc: HDC, r: RECT, color: Rgb) {
+    round_fill(hdc, r, height(r) / 2, color);
 }
 
-/// 그룹 박스 테두리(음각 1px, 라벨이 윗변을 끊는다).
-pub fn etched(hdc: HDC, r: RECT, t: i32) {
-    fill(hdc, rect(r.left, r.top, r.right, r.top + t), SHADOW);
-    fill(hdc, rect(r.left, r.top, r.left + t, r.bottom), SHADOW);
-    fill(
-        hdc,
-        rect(r.left, r.bottom - t, r.right, r.bottom),
-        HIGHLIGHT,
+/// 모서리 하나를 4×4 슈퍼샘플 알파 마스크로 덮는다.
+/// 마스크는 (반지름, 색, 방향)으로 재사용한다. 매 프레임 DIB를 만들지 않기 위해서다.
+fn blend_corner(hdc: HDC, r: RECT, radius: i32, color: Rgb, mirror_x: bool, mirror_y: bool) {
+    let size = radius;
+    let key = (
+        size,
+        ((color.0 as u32) << 16) | ((color.1 as u32) << 8) | color.2 as u32,
+        (mirror_x as u8) | ((mirror_y as u8) << 1),
     );
-    fill(hdc, rect(r.right - t, r.top, r.right, r.bottom), HIGHLIGHT);
+
+    CACHE.with(|slot| {
+        let mut cache = slot.borrow_mut();
+        if !cache.iter().any(|(k, _)| *k == key) {
+            match build_mask(size, color, mirror_x, mirror_y) {
+                Some(mask) => cache.push((key, mask)),
+                None => return,
+            }
+        }
+        let Some((_, mask)) = cache.iter().find(|(k, _)| *k == key) else {
+            return;
+        };
+
+        let left = if mirror_x { r.right - size } else { r.left };
+        let top = if mirror_y { r.bottom - size } else { r.top };
+        let blend = BLENDFUNCTION {
+            BlendOp: AC_SRC_OVER as u8,
+            BlendFlags: 0,
+            SourceConstantAlpha: 255,
+            AlphaFormat: AC_SRC_ALPHA as u8,
+        };
+        unsafe {
+            let _ = AlphaBlend(hdc, left, top, size, size, mask.dc, 0, 0, size, size, blend);
+        }
+    });
+}
+
+struct Mask {
+    dc: HDC,
+    bitmap: HBITMAP,
+}
+
+thread_local! {
+    /// (반지름, 색, 방향)별 모서리 마스크. 그리기 스레드에서만 쓴다.
+    static CACHE: RefCell<Vec<((i32, u32, u8), Mask)>> = const { RefCell::new(Vec::new()) };
+}
+
+fn build_mask(size: i32, color: Rgb, mirror_x: bool, mirror_y: bool) -> Option<Mask> {
+    let mut bits = vec![0u8; (size * size * 4) as usize];
+    for y in 0..size {
+        for x in 0..size {
+            let cx = if mirror_x { size - 1 - x } else { x };
+            let cy = if mirror_y { size - 1 - y } else { y };
+            let coverage = corner_coverage(cx, cy, size);
+            if coverage <= 0.0 {
+                continue;
+            }
+            let i = ((y * size + x) * 4) as usize;
+            bits[i] = (color.2 as f32 * coverage) as u8;
+            bits[i + 1] = (color.1 as f32 * coverage) as u8;
+            bits[i + 2] = (color.0 as f32 * coverage) as u8;
+            bits[i + 3] = (255.0 * coverage) as u8;
+        }
+    }
+
+    let info = BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: size,
+            biHeight: -size,
+            biPlanes: 1,
+            biBitCount: 32,
+            biCompression: 0,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+
+    let mut raw: *mut core::ffi::c_void = std::ptr::null_mut();
+    unsafe {
+        let Ok(bitmap) = CreateDIBSection(None, &info, DIB_RGB_COLORS, &mut raw, None, 0) else {
+            return None;
+        };
+        if raw.is_null() {
+            let _ = DeleteObject(bitmap.into());
+            return None;
+        }
+        std::ptr::copy_nonoverlapping(bits.as_ptr(), raw as *mut u8, bits.len());
+
+        let dc = CreateCompatibleDC(None);
+        if dc.is_invalid() {
+            let _ = DeleteObject(bitmap.into());
+            return None;
+        }
+        SelectObject(dc, bitmap.into());
+        Some(Mask { dc, bitmap })
+    }
+}
+
+/// 모서리에서 (0,0)이 바깥 꼭짓점, 원의 중심은 (size, size).
+fn corner_coverage(x: i32, y: i32, size: i32) -> f32 {
+    const STEPS: i32 = 4;
+    let radius = size as f32;
+    let mut hits = 0;
+    for sy in 0..STEPS {
+        for sx in 0..STEPS {
+            let px = x as f32 + (sx as f32 + 0.5) / STEPS as f32;
+            let py = y as f32 + (sy as f32 + 0.5) / STEPS as f32;
+            let dx = radius - px;
+            let dy = radius - py;
+            if dx * dx + dy * dy <= radius * radius {
+                hits += 1;
+            }
+        }
+    }
+    hits as f32 / (STEPS * STEPS) as f32
 }
 
 pub struct Fonts {
@@ -138,11 +244,11 @@ pub struct Fonts {
 }
 
 impl Fonts {
-    /// px는 96 DPI 기준 픽셀 높이. Gulim은 9 pt(12 px)에서 비트맵 글리프가 살아난다.
+    /// px는 96 DPI 기준 픽셀 높이. Segoe UI는 클리어타입으로 그린다.
     pub fn new(px: i32) -> Self {
         Self {
             body: make_font(px, FW_NORMAL.0 as i32),
-            bold: make_font(px, FW_BOLD.0 as i32),
+            bold: make_font(px, FW_SEMIBOLD.0 as i32),
         }
     }
 }
@@ -161,9 +267,9 @@ fn make_font(px: i32, weight: i32) -> HFONT {
             DEFAULT_CHARSET,
             OUT_DEFAULT_PRECIS,
             CLIP_DEFAULT_PRECIS,
-            NONANTIALIASED_QUALITY,
+            CLEARTYPE_QUALITY,
             DEFAULT_PITCH.0 as u32 | FF_DONTCARE.0 as u32,
-            w!("Gulim"),
+            w!("Segoe UI"),
         )
     }
 }
@@ -200,13 +306,6 @@ pub fn text(hdc: HDC, r: RECT, s: &str, font: HFONT, color: Rgb, flags: DRAW_TEX
     }
 }
 
-/// 레거시 '음각' 텍스트: 밝은 그림자 뒤에 회색 글자.
-pub fn etched_text(hdc: HDC, r: RECT, s: &str, font: HFONT) {
-    let shadow = rect(r.left + 1, r.top + 1, r.right + 1, r.bottom + 1);
-    text(hdc, shadow, s, font, HIGHLIGHT, TEXT_LEFT);
-    text(hdc, r, s, font, DISABLED, TEXT_LEFT);
-}
-
 /// 텍스트 폭 측정(DT_CALCRECT) — 배치 계산용.
 pub fn measure(hdc: HDC, s: &str, font: HFONT) -> i32 {
     let mut wide: Vec<u16> = s.encode_utf16().collect();
@@ -217,6 +316,32 @@ pub fn measure(hdc: HDC, s: &str, font: HFONT) -> i32 {
         SelectObject(hdc, old);
     }
     rc.right
+}
+
+/// 창 모서리를 Windows 11 기본 라운드로 깎고 테두리 강조선을 없앤다.
+/// Windows 10 이하에서는 호출이 실패하므로 그대로 둔다.
+pub fn round_window(hwnd: HWND) {
+    use windows::Win32::Graphics::Dwm::{
+        DwmSetWindowAttribute, DWMWA_BORDER_COLOR, DWMWA_COLOR_NONE,
+        DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND, DWM_WINDOW_CORNER_PREFERENCE,
+    };
+
+    unsafe {
+        let preference: DWM_WINDOW_CORNER_PREFERENCE = DWMWCP_ROUND;
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_WINDOW_CORNER_PREFERENCE,
+            &preference as *const _ as *const core::ffi::c_void,
+            std::mem::size_of::<DWM_WINDOW_CORNER_PREFERENCE>() as u32,
+        );
+        let border: u32 = DWMWA_COLOR_NONE;
+        let _ = DwmSetWindowAttribute(
+            hwnd,
+            DWMWA_BORDER_COLOR,
+            &border as *const _ as *const core::ffi::c_void,
+            std::mem::size_of::<u32>() as u32,
+        );
+    }
 }
 
 /// Fluent 아이콘 폰트를 프로세스 전용으로 등록한다. 파일은 실행 시 임시 위치에 푼다.
@@ -255,7 +380,7 @@ pub fn icon_font(px: i32) -> HFONT {
             DEFAULT_CHARSET,
             OUT_DEFAULT_PRECIS,
             CLIP_DEFAULT_PRECIS,
-            NONANTIALIASED_QUALITY,
+            CLEARTYPE_QUALITY,
             DEFAULT_PITCH.0 as u32 | FF_DONTCARE.0 as u32,
             w!("FluentSystemIcons-Regular"),
         )
@@ -264,11 +389,6 @@ pub fn icon_font(px: i32) -> HFONT {
 
 /// 파일 아이콘(ico/exe/png)을 알파 블렌딩으로 그린다.
 pub fn draw_icon_image(hdc: HDC, dest: RECT, path: &str) -> bool {
-    use windows::Win32::Graphics::Gdi::{
-        AlphaBlend, CreateDIBSection, AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER,
-        BLENDFUNCTION, DIB_RGB_COLORS,
-    };
-
     let side = width(dest).max(16) as u32;
     let Some((rgba, w, h)) = crate::launcher::icon_rgba(path, side) else {
         return false;

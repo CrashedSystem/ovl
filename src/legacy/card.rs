@@ -7,9 +7,9 @@ use crate::audio::{Device, Flow};
 use crate::state::{Act, App, Hit, Tile};
 use crate::theme::{self, Fonts, Rgb};
 
-const PAD: f32 = 8.0;
-const ROW_H: f32 = 20.0;
-const CAP_H: f32 = 20.0;
+const PAD: f32 = 10.0;
+const ROW_H: f32 = 22.0;
+const CAP_H: f32 = 30.0;
 
 pub fn draw_and_record(hdc: HDC, client: RECT, app: &mut App, fonts: &Fonts, scale: f32) {
     let mut p = Painter {
@@ -20,6 +20,7 @@ pub fn draw_and_record(hdc: HDC, client: RECT, app: &mut App, fonts: &Fonts, sca
         tiles: Vec::new(),
         track: [None; 2],
         pressed: app.pressed,
+        cursor: app.cursor,
         bottom: 0,
     };
     p.window(client, app);
@@ -37,6 +38,7 @@ struct Painter<'a> {
     tiles: Vec<(RECT, crate::state::Tile)>,
     track: [Option<RECT>; 2],
     pressed: Option<RECT>,
+    cursor: Option<(i32, i32)>,
     bottom: i32,
 }
 
@@ -53,6 +55,12 @@ impl<'a> Painter<'a> {
         self.pressed == Some(rect)
     }
 
+    fn is_hot(&self, rect: RECT) -> bool {
+        self.cursor
+            .map(|(x, y)| x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom)
+            .unwrap_or(false)
+    }
+
     fn hit(&mut self, rect: RECT, act: Act) {
         self.hits.push(Hit { rect, act });
     }
@@ -61,75 +69,108 @@ impl<'a> Painter<'a> {
         theme::text(self.hdc, rect, s, font, color, flags);
     }
 
-    fn window(&mut self, client: RECT, app: &App) {
-        let frame = self.u(2.0);
-        theme::fill(self.hdc, client, theme::FACE);
-        theme::raised(self.hdc, client, frame);
+    /// 플랫 버튼: 테두리 1px, 호버·눌림에서만 바탕이 바뀐다.
+    fn chrome_button(&mut self, rect: RECT, label: &str, color: Rgb, act: Act) {
+        let bg = if self.is_down(rect) {
+            theme::CONTROL_PRESSED
+        } else if self.is_hot(rect) {
+            theme::CONTROL_HOVER
+        } else {
+            theme::CONTROL
+        };
+        theme::round_frame(self.hdc, rect, self.u(4.0), theme::BORDER, bg);
+        self.text(rect, label, self.fonts.body, color, theme::TEXT_CENTER);
+        self.hit(rect, act);
+    }
 
-        let caption = theme::rect(
+    fn window(&mut self, client: RECT, app: &App) {
+        let frame = self.u(1.0);
+        theme::fill(self.hdc, client, theme::SURFACE);
+        theme::round_frame(self.hdc, client, self.u(8.0), theme::BORDER, theme::SURFACE);
+
+        let header = theme::rect(
             client.left + frame,
             client.top + frame,
             client.right - frame,
             client.top + frame + self.u(CAP_H),
         );
-        theme::fill(self.hdc, caption, theme::CAPTION);
 
         let icon_box = theme::rect(
-            caption.left + self.u(3.0),
-            caption.top + self.u(3.0),
-            caption.left + self.u(19.0),
-            caption.top + self.u(19.0),
+            header.left + self.u(11.0),
+            header.top + self.u(8.0),
+            header.left + self.u(27.0),
+            header.top + self.u(24.0),
         );
-        draw_speaker(self.hdc, icon_box, self.scale, theme::CAPTION_TEXT);
+        draw_speaker(self.hdc, icon_box, self.scale, theme::TEXT_SECONDARY);
 
         let close = theme::rect(
-            caption.right - self.u(19.0),
-            caption.top + self.u(3.0),
-            caption.right - self.u(3.0),
-            caption.bottom - self.u(3.0),
+            header.right - self.u(34.0),
+            header.top + self.u(5.0),
+            header.right - self.u(6.0),
+            header.bottom - self.u(5.0),
         );
         if self.is_down(close) {
-            theme::pressed(self.hdc, close, self.u(1.0));
-        } else {
-            theme::raised(self.hdc, close, self.u(1.0));
+            theme::round_fill(self.hdc, close, self.u(4.0), theme::CONTROL_PRESSED);
+        } else if self.is_hot(close) {
+            theme::round_fill(self.hdc, close, self.u(4.0), theme::CONTROL_HOVER);
         }
-        self.text(close, "×", self.fonts.bold, theme::TEXT, theme::TEXT_CENTER);
+        self.text(
+            close,
+            "×",
+            self.fonts.bold,
+            theme::TEXT_SECONDARY,
+            theme::TEXT_CENTER,
+        );
         self.hit(close, Act::Hide);
 
-        let hotkey_w = self.u(52.0);
+        let mut chip_right = close.left - self.u(6.0);
+        if !app.hotkey.is_empty() {
+            let chip_w = theme::measure(self.hdc, &app.hotkey, self.fonts.body) + self.u(14.0);
+            let chip = theme::rect(
+                chip_right - chip_w,
+                header.top + self.u(7.0),
+                chip_right,
+                header.bottom - self.u(7.0),
+            );
+            theme::round_fill(self.hdc, chip, self.u(4.0), theme::SUBTLE);
+            self.text(
+                chip,
+                &app.hotkey,
+                self.fonts.body,
+                theme::TEXT_SECONDARY,
+                theme::TEXT_CENTER,
+            );
+            chip_right = chip.left - self.u(8.0);
+        }
+
         let title = theme::rect(
-            icon_box.right + self.u(3.0),
-            caption.top,
-            caption.right - hotkey_w - self.u(4.0),
-            caption.bottom,
+            icon_box.right + self.u(7.0),
+            header.top,
+            chip_right,
+            header.bottom,
         );
         self.text(
             title,
             "OVL",
             self.fonts.bold,
-            theme::CAPTION_TEXT,
+            theme::TEXT,
             theme::TEXT_ELLIPSIS,
         );
 
-        if !app.hotkey.is_empty() {
-            let label = theme::rect(
-                caption.right - hotkey_w - self.u(2.0),
-                caption.top,
-                caption.right - self.u(21.0),
-                caption.bottom,
-            );
-            self.text(
-                label,
-                &app.hotkey,
-                self.fonts.body,
-                theme::RAISED_LIGHT,
-                theme::TEXT_RIGHT,
-            );
-        }
+        theme::fill(
+            self.hdc,
+            theme::rect(
+                client.left + frame,
+                header.bottom,
+                client.right - frame,
+                header.bottom + self.u(1.0),
+            ),
+            theme::BORDER,
+        );
 
         let left = PAD;
         let right = client.right as f32 / self.scale - PAD;
-        let mut y = (client.top + frame + self.u(CAP_H) + self.u(1.0)) as f32 / self.scale + PAD;
+        let mut y = (header.bottom + self.u(1.0)) as f32 / self.scale + PAD;
 
         if let Some(message) = app.error.as_deref() {
             let rect = self.r(left, y, right, y + 14.0);
@@ -158,8 +199,14 @@ impl<'a> Painter<'a> {
 
     fn section(&mut self, y: &mut f32, left: f32, right: f32, title: &str) {
         let rect = self.r(left, *y, right, *y + 14.0);
-        self.text(rect, title, self.fonts.bold, theme::TEXT, theme::TEXT_LEFT);
-        *y += 17.0;
+        self.text(
+            rect,
+            title,
+            self.fonts.bold,
+            theme::TEXT_SECONDARY,
+            theme::TEXT_LEFT,
+        );
+        *y += 19.0;
     }
 
     fn audio_section(&mut self, app: &App, left: f32, right: f32, mut y: f32) -> f32 {
@@ -167,21 +214,13 @@ impl<'a> Painter<'a> {
         self.section(&mut y, left, right, "재생 장치");
 
         if hidden_total > 0 {
-            let button = self.r(right - 56.0, y - 16.0, right, y - 2.0);
-            theme::fill(self.hdc, button, theme::FACE);
-            if self.is_down(button) {
-                theme::pressed(self.hdc, button, self.u(1.0));
-            } else {
-                theme::raised(self.hdc, button, self.u(1.0));
-            }
-            self.text(
+            let button = self.r(right - 68.0, y - 20.0, right, y - 3.0);
+            self.chrome_button(
                 button,
                 &format!("숨김 {hidden_total}"),
-                self.fonts.body,
                 theme::TEXT,
-                theme::TEXT_CENTER,
+                Act::ToggleHidden,
             );
-            self.hit(button, Act::ToggleHidden);
         }
 
         y = self.device_list(Flow::Render, &app.devices, left, right, y);
@@ -192,10 +231,10 @@ impl<'a> Painter<'a> {
             caption,
             "녹음 장치",
             self.fonts.bold,
-            theme::TEXT,
+            theme::TEXT_SECONDARY,
             theme::TEXT_LEFT,
         );
-        y += 17.0;
+        y += 19.0;
         y = self.device_list(Flow::Capture, &app.capture, left, right, y);
 
         if app.show_hidden {
@@ -205,7 +244,7 @@ impl<'a> Painter<'a> {
                 caption,
                 "숨긴 장치",
                 self.fonts.body,
-                theme::DISABLED,
+                theme::TEXT_DISABLED,
                 theme::TEXT_LEFT,
             );
             y += 16.0;
@@ -215,7 +254,7 @@ impl<'a> Painter<'a> {
                     rect,
                     "없음",
                     self.fonts.body,
-                    theme::SHADOW,
+                    theme::TEXT_DISABLED,
                     theme::TEXT_LEFT,
                 );
                 y += 16.0;
@@ -230,20 +269,7 @@ impl<'a> Painter<'a> {
             }
             if app.hidden_render.len() + app.hidden.len() > 1 {
                 let button = self.r(left, y + 2.0, left + 80.0, y + 20.0);
-                theme::fill(self.hdc, button, theme::FACE);
-                if self.is_down(button) {
-                    theme::pressed(self.hdc, button, self.u(1.0));
-                } else {
-                    theme::raised(self.hdc, button, self.u(1.0));
-                }
-                self.text(
-                    button,
-                    "모두 복원",
-                    self.fonts.body,
-                    theme::TEXT,
-                    theme::TEXT_CENTER,
-                );
-                self.hit(button, Act::UnhideAll);
+                self.chrome_button(button, "모두 복원", theme::TEXT, Act::UnhideAll);
                 y += 24.0;
             }
         }
@@ -261,18 +287,20 @@ impl<'a> Painter<'a> {
         for device in devices {
             let row = self.r(left, y, right, y + ROW_H);
             let placeholder = device.name == "숨겨진 장치";
-            theme::fill(
-                self.hdc,
-                row,
-                if device.is_default {
-                    theme::SELECTION
-                } else {
-                    theme::FIELD
-                },
-            );
+            if device.is_default {
+                theme::round_fill(self.hdc, row, self.u(6.0), theme::ACCENT_SOFT);
+                theme::round_fill(
+                    self.hdc,
+                    self.r(left + 3.0, y + 5.0, left + 6.0, y + ROW_H - 5.0),
+                    self.u(2.0),
+                    theme::ACCENT,
+                );
+            } else if self.is_hot(row) {
+                theme::round_fill(self.hdc, row, self.u(6.0), theme::CONTROL_HOVER);
+            }
 
             let color = if device.is_default {
-                theme::SELECTION_TEXT
+                theme::ACCENT
             } else {
                 theme::TEXT
             };
@@ -281,7 +309,7 @@ impl<'a> Painter<'a> {
             } else {
                 right - 32.0
             };
-            let name = self.r(left + 5.0, y, name_right, y + ROW_H);
+            let name = self.r(left + 10.0, y, name_right, y + ROW_H);
             self.text(
                 name,
                 &device.name,
@@ -291,16 +319,16 @@ impl<'a> Painter<'a> {
             );
 
             if device.is_default {
-                let tag = self.r(right - 40.0, y, right - 5.0, y + ROW_H);
+                let tag = self.r(right - 40.0, y, right - 8.0, y + ROW_H);
                 self.text(tag, "기본", self.fonts.body, color, theme::TEXT_RIGHT);
             } else if !placeholder {
                 let zone = self.r(right - 32.0, y, right, y + ROW_H);
-                let tag = self.r(right - 32.0, y, right - 4.0, y + ROW_H);
+                let tag = self.r(right - 32.0, y, right - 8.0, y + ROW_H);
                 self.text(
                     tag,
                     "숨김",
                     self.fonts.body,
-                    theme::SHADOW,
+                    theme::TEXT_DISABLED,
                     theme::TEXT_RIGHT,
                 );
                 self.hit(zone, Act::HideDevice(flow, device.id.clone()));
@@ -323,30 +351,22 @@ impl<'a> Painter<'a> {
         right: f32,
         y: f32,
     ) -> f32 {
-        let row = self.r(left, y, right - 56.0, y + 18.0);
+        let row = self.r(left, y, right - 62.0, y + 20.0);
         self.text(
             row,
             label,
             self.fonts.body,
-            theme::TEXT,
+            theme::TEXT_SECONDARY,
             theme::TEXT_ELLIPSIS,
         );
-        let button = self.r(right - 52.0, y, right, y + 18.0);
-        theme::fill(self.hdc, button, theme::FACE);
-        if self.is_down(button) {
-            theme::pressed(self.hdc, button, self.u(1.0));
-        } else {
-            theme::raised(self.hdc, button, self.u(1.0));
-        }
-        self.text(
+        let button = self.r(right - 56.0, y + 1.0, right, y + 21.0);
+        self.chrome_button(
             button,
             "복원",
-            self.fonts.body,
             theme::TEXT,
-            theme::TEXT_CENTER,
+            Act::Unhide(flow, device.id.clone()),
         );
-        self.hit(button, Act::Unhide(flow, device.id.clone()));
-        y + 20.0
+        y + 23.0
     }
 
     fn volume_section(&mut self, app: &App, left: f32, right: f32, mut y: f32) -> f32 {
@@ -382,51 +402,55 @@ impl<'a> Painter<'a> {
         muted: bool,
         toggle: Act,
     ) {
-        let glyph = self.r(left, y + 3.0, left + 14.0, y + 19.0);
+        let glyph = self.r(left, y + 4.0, left + 14.0, y + 20.0);
         match flow {
-            Flow::Render => draw_speaker(self.hdc, glyph, self.scale, theme::TEXT),
-            Flow::Capture => draw_mic(self.hdc, glyph, self.scale, theme::TEXT),
+            Flow::Render => draw_speaker(self.hdc, glyph, self.scale, theme::TEXT_SECONDARY),
+            Flow::Capture => draw_mic(self.hdc, glyph, self.scale, theme::TEXT_SECONDARY),
         }
 
-        let button = self.r(right - 46.0, y + 1.0, right, y + 19.0);
-        theme::fill(self.hdc, button, theme::FACE);
-        if self.is_down(button) {
-            theme::pressed(self.hdc, button, self.u(1.0));
-        } else {
-            theme::raised(self.hdc, button, self.u(1.0));
-        }
-        self.text(
+        let button = self.r(right - 52.0, y + 1.0, right, y + 21.0);
+        self.chrome_button(
             button,
             if muted { "음소거" } else { "소리" },
-            self.fonts.body,
             if muted { theme::ERROR } else { theme::TEXT },
-            theme::TEXT_CENTER,
+            toggle,
         );
-        self.hit(button, toggle);
 
-        let percent = self.r(right - 96.0, y, right - 50.0, y + 20.0);
+        let percent = self.r(right - 102.0, y, right - 58.0, y + 22.0);
         self.text(
             percent,
             &format!("{:.0}%", value * 100.0),
             self.fonts.body,
-            theme::TEXT,
+            theme::TEXT_SECONDARY,
             theme::TEXT_RIGHT,
         );
 
-        let groove = self.r(left + 18.0, y + 7.0, right - 100.0, y + 13.0);
-        theme::fill(self.hdc, groove, theme::FIELD);
-        theme::sunken(self.hdc, groove, self.u(1.0));
+        let groove = self.r(left + 20.0, y + 8.0, right - 106.0, y + 14.0);
+        theme::pill(self.hdc, groove, theme::SUBTLE);
 
-        let span = theme::width(groove) - self.u(2.0);
-        let thumb_x = groove.left + self.u(1.0) + (span as f32 * value.clamp(0.0, 1.0)) as i32;
-        let thumb = theme::rect(
-            thumb_x - self.u(5.0),
-            self.u(y + 2.0),
-            thumb_x + self.u(5.0),
-            self.u(y + 18.0),
+        let value = value.clamp(0.0, 1.0);
+        let span = theme::width(groove);
+        let thumb_x = groove.left + (span as f32 * value) as i32;
+        let filled = theme::rect(
+            groove.left,
+            groove.top,
+            (thumb_x + self.u(3.0)).max(groove.left + self.u(6.0)),
+            groove.bottom,
         );
-        theme::fill(self.hdc, thumb, theme::FACE);
-        theme::raised(self.hdc, thumb, self.u(1.0));
+        theme::pill(self.hdc, filled, theme::ACCENT);
+
+        let thumb = theme::rect(
+            thumb_x - self.u(6.0),
+            self.u(y + 5.0),
+            thumb_x + self.u(6.0),
+            self.u(y + 17.0),
+        );
+        theme::pill(self.hdc, thumb, theme::ACCENT);
+        theme::pill(
+            self.hdc,
+            theme::inset(thumb, self.u(3.0)),
+            theme::ACCENT_TEXT,
+        );
 
         self.track[match flow {
             Flow::Render => 0,
@@ -465,7 +489,7 @@ impl<'a> Painter<'a> {
                 hint,
                 "게임이나 Discord 바로가기를 추가하세요",
                 self.fonts.body,
-                theme::SHADOW,
+                theme::TEXT_DISABLED,
                 theme::TEXT_ELLIPSIS,
             );
             y += 18.0;
@@ -509,12 +533,19 @@ impl<'a> Painter<'a> {
             let x = left + col * (tile_w + gap);
             let top = y + row * (tile_h + gap);
             let rect = self.r(x, top, x + tile_w, top + tile_h);
-            theme::fill(self.hdc, rect, theme::FACE);
-            if self.is_down(rect) {
-                theme::pressed(self.hdc, rect, self.u(2.0));
+            let bg = if self.is_down(rect) {
+                theme::CONTROL_PRESSED
+            } else if self.is_hot(rect) {
+                theme::CARD_HOVER
             } else {
-                theme::raised(self.hdc, rect, self.u(2.0));
-            }
+                theme::CARD
+            };
+            let border = if self.is_hot(rect) || self.is_down(rect) {
+                theme::BORDER_STRONG
+            } else {
+                theme::BORDER
+            };
+            theme::round_frame(self.hdc, rect, self.u(8.0), border, bg);
 
             let icon_rect = self.r(
                 x + tile_w / 2.0 - 14.0,
@@ -534,14 +565,14 @@ impl<'a> Painter<'a> {
                     icon_rect,
                     "+",
                     self.fonts.bold,
-                    theme::SHADOW,
+                    theme::TEXT_DISABLED,
                     theme::TEXT_CENTER,
                 );
                 self.text(
                     text_rect,
                     add_label,
                     self.fonts.body,
-                    theme::SHADOW,
+                    theme::TEXT_SECONDARY,
                     theme::TEXT_CENTER_ELLIPSIS,
                 );
                 self.hit(rect, add_act.clone());
@@ -621,7 +652,13 @@ impl<'a> Painter<'a> {
         shown: &str,
     ) -> f32 {
         let head = self.r(left, y, right, y + 14.0);
-        self.text(head, label, self.fonts.body, theme::TEXT, theme::TEXT_LEFT);
+        self.text(
+            head,
+            label,
+            self.fonts.body,
+            theme::TEXT_SECONDARY,
+            theme::TEXT_LEFT,
+        );
         let shown_rect = self.r(right - 90.0, y, right, y + 14.0);
         self.text(
             shown_rect,
@@ -631,22 +668,23 @@ impl<'a> Painter<'a> {
             theme::TEXT_RIGHT,
         );
 
-        let bar = self.r(left, y + 15.0, right, y + 27.0);
-        theme::fill(self.hdc, bar, theme::FIELD);
-        theme::sunken(self.hdc, bar, self.u(1.0));
+        let bar = self.r(left, y + 17.0, right, y + 25.0);
+        theme::pill(self.hdc, bar, theme::SUBTLE);
 
         if let Some(percent) = value {
-            let inner = theme::inset(bar, self.u(2.0));
-            let segments = 24;
-            let gap = self.u(1.0);
-            let seg_w = (theme::width(inner) - gap * segments) / segments;
-            let filled = ((percent / 100.0).clamp(0.0, 1.0) * segments as f32).round() as i32;
-            for i in 0..filled.min(segments) {
-                let x0 = inner.left + (seg_w + gap) * i;
-                theme::fill(
+            let ratio = (percent / 100.0).clamp(0.0, 1.0);
+            if ratio > 0.0 {
+                let filled_w = (theme::width(bar) as f32 * ratio) as i32;
+                let right_edge = (bar.left + filled_w.max(self.u(8.0))).min(bar.right);
+                let color = if ratio > 0.85 {
+                    theme::ERROR
+                } else {
+                    theme::ACCENT
+                };
+                theme::pill(
                     self.hdc,
-                    theme::rect(x0, inner.top, x0 + seg_w, inner.bottom),
-                    theme::CAPTION,
+                    theme::rect(bar.left, bar.top, right_edge, bar.bottom),
+                    color,
                 );
             }
         }

@@ -38,10 +38,10 @@ use windows::Win32::UI::HiDpi::{
 use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, VK_ESCAPE};
 use windows::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow,
-    DispatchMessageW, GetClientRect, GetMessageW, GetSystemMetrics, KillTimer, LoadCursorW,
-    PostQuitMessage, RegisterClassW, SetTimer, SetWindowPos, ShowWindow, TrackPopupMenu,
-    TranslateMessage, CS_HREDRAW, CS_VREDRAW, HCURSOR, HICON, HWND_TOPMOST, IDC_ARROW,
-    MF_SEPARATOR, MF_STRING, MSG, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SW_HIDE,
+    DispatchMessageW, GetClientRect, GetCursorPos, GetMessageW, GetSystemMetrics, KillTimer,
+    LoadCursorW, PostQuitMessage, RegisterClassW, SetTimer, SetWindowPos, ShowWindow,
+    TrackPopupMenu, TranslateMessage, CS_HREDRAW, CS_VREDRAW, HCURSOR, HICON, HWND_TOPMOST,
+    IDC_ARROW, MF_SEPARATOR, MF_STRING, MSG, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SW_HIDE,
     SW_SHOWNOACTIVATE, TPM_LEFTALIGN, TPM_RETURNCMD, TPM_TOPALIGN, WM_CLOSE, WM_CREATE, WM_DESTROY,
     WM_DPICHANGED, WM_ERASEBKGND, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
     WM_MOUSEWHEEL, WM_PAINT, WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
@@ -223,6 +223,7 @@ fn main() {
         });
 
         position_window(hwnd, scale, 60);
+        theme::round_window(hwnd);
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
         SetTimer(Some(hwnd), TIMER_ID, 500, None);
 
@@ -324,6 +325,15 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                         if hook::PRESSED.swap(false, std::sync::atomic::Ordering::SeqCst) {
                             toggle = true;
                         }
+                        let mut point = POINT::default();
+                        if GetCursorPos(&mut point).is_ok() {
+                            let _ = ScreenToClient(hwnd, &mut point);
+                            let cursor = Some((point.x, point.y));
+                            if shell.app.cursor != cursor {
+                                shell.app.cursor = cursor;
+                                repaint = true;
+                            }
+                        }
                         if shell.visible && shell.app.poll() {
                             repaint = true;
                         }
@@ -349,10 +359,15 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             if SHELL.with(|s| s.try_borrow_mut().is_err()) {
                 return LRESULT(0);
             }
-            let (x, _y) = mouse_point(lparam);
+            let (x, y) = mouse_point(lparam);
             let mut level = None;
+            let mut hover = false;
             SHELL.with(|slot| {
                 if let Some(shell) = slot.borrow_mut().as_mut() {
+                    if shell.app.cursor != Some((x, y)) {
+                        shell.app.cursor = Some((x, y));
+                        hover = true;
+                    }
                     if let Some(flow) = shell.drag {
                         level = Some((flow, track_level(&shell.app, flow, x)));
                     }
@@ -364,6 +379,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                         shell.app.set_volume(flow, value);
                     }
                 });
+                let _ = InvalidateRect(Some(hwnd), None, false);
+            } else if hover {
                 let _ = InvalidateRect(Some(hwnd), None, false);
             }
             LRESULT(0)
