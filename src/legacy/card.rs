@@ -4,7 +4,7 @@ use windows::Win32::Foundation::RECT;
 use windows::Win32::Graphics::Gdi::{DRAW_TEXT_FORMAT, HDC, HFONT};
 
 use crate::audio::{Device, Flow};
-use crate::state::{Act, App, Hit};
+use crate::state::{Act, App, Hit, Tile};
 use crate::theme::{self, Fonts, Rgb};
 
 const PAD: f32 = 8.0;
@@ -17,11 +17,13 @@ pub fn draw_and_record(hdc: HDC, client: RECT, app: &mut App, fonts: &Fonts, sca
         fonts,
         scale,
         hits: Vec::new(),
+        tiles: Vec::new(),
         track: [None; 2],
         bottom: 0,
     };
     p.window(client, app);
     app.hits = std::mem::take(&mut p.hits);
+    app.tiles = std::mem::take(&mut p.tiles);
     app.track = p.track;
     app.needed_h = p.bottom;
 }
@@ -31,6 +33,7 @@ struct Painter<'a> {
     fonts: &'a Fonts,
     scale: f32,
     hits: Vec<Hit>,
+    tiles: Vec<(RECT, crate::state::Tile)>,
     track: [Option<RECT>; 2],
     bottom: i32,
 }
@@ -416,7 +419,16 @@ impl<'a> Painter<'a> {
             .iter()
             .map(|preset| (preset.icon.clone(), preset.name.clone()))
             .collect();
-        self.tiles(&items, left, right, y, |index| Act::ApplyPreset(index))
+        self.tiles(
+            &items,
+            left,
+            right,
+            y,
+            |index| Act::ApplyPreset(index),
+            |index| Tile::Preset(index),
+            "프리셋 추가",
+            Act::AddPreset,
+        )
     }
 
     fn launcher_section(&mut self, app: &App, left: f32, right: f32, mut y: f32) -> f32 {
@@ -438,7 +450,16 @@ impl<'a> Painter<'a> {
             .iter()
             .map(|entry| (entry.icon.clone(), entry.label.clone()))
             .collect();
-        self.tiles(&items, left, right, y, |index| Act::Launch(index))
+        self.tiles(
+            &items,
+            left,
+            right,
+            y,
+            |index| Act::Launch(index),
+            |index| Tile::Entry(index),
+            "위젯 추가",
+            Act::AddEntry,
+        )
     }
 
     fn tiles(
@@ -448,11 +469,15 @@ impl<'a> Painter<'a> {
         right: f32,
         y: f32,
         act: fn(usize) -> Act,
+        kind: fn(usize) -> Tile,
+        add_label: &str,
+        add_act: Act,
     ) -> f32 {
         let gap = 6.0;
         let tile_w = ((right - left) - gap * 2.0) / 3.0;
         let tile_h = 76.0;
-        for (index, (icon, label)) in items.iter().enumerate() {
+        let count = items.len() + 1;
+        for index in 0..count {
             let col = (index % 3) as f32;
             let row = (index / 3) as f32;
             let x = left + col * (tile_w + gap);
@@ -467,24 +492,44 @@ impl<'a> Painter<'a> {
                 x + tile_w / 2.0 + 14.0,
                 top + 36.0,
             );
-            self.icon(icon_rect, icon);
-
             let text_rect = self.r(
                 x + 3.0,
                 top + tile_h - 24.0,
                 x + tile_w - 3.0,
                 top + tile_h - 6.0,
             );
-            self.text(
-                text_rect,
-                &short(label, 12),
-                self.fonts.body,
-                theme::TEXT,
-                theme::TEXT_CENTER_ELLIPSIS,
-            );
-            self.hit(rect, act(index));
+
+            if index == items.len() {
+                self.text(
+                    icon_rect,
+                    "+",
+                    self.fonts.bold,
+                    theme::SHADOW,
+                    theme::TEXT_CENTER,
+                );
+                self.text(
+                    text_rect,
+                    add_label,
+                    self.fonts.body,
+                    theme::SHADOW,
+                    theme::TEXT_CENTER_ELLIPSIS,
+                );
+                self.hit(rect, add_act.clone());
+            } else {
+                let (icon, label) = &items[index];
+                self.icon(icon_rect, icon);
+                self.text(
+                    text_rect,
+                    &short(label, 12),
+                    self.fonts.body,
+                    theme::TEXT,
+                    theme::TEXT_CENTER_ELLIPSIS,
+                );
+                self.hit(rect, act(index));
+                self.tiles.push((rect, kind(index)));
+            }
         }
-        let rows = items.len().div_ceil(3) as f32;
+        let rows = count.div_ceil(3) as f32;
         y + rows * tile_h + (rows - 1.0) * gap
     }
 

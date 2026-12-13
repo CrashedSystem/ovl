@@ -13,6 +13,7 @@ mod launcher;
 mod perf;
 
 mod card;
+mod dialog;
 mod state;
 mod theme;
 
@@ -25,8 +26,9 @@ use theme::Fonts;
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
-    BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject,
-    EndPaint, InvalidateRect, ScreenToClient, SelectObject, HBRUSH, PAINTSTRUCT, SRCCOPY,
+    BeginPaint, BitBlt, ClientToScreen, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC,
+    DeleteObject, EndPaint, InvalidateRect, ScreenToClient, SelectObject, HBRUSH, PAINTSTRUCT,
+    SRCCOPY,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi::{
@@ -34,13 +36,15 @@ use windows::Win32::UI::HiDpi::{
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture, VK_ESCAPE};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetMessageW,
-    GetSystemMetrics, KillTimer, LoadCursorW, PostQuitMessage, RegisterClassW, SetTimer,
-    SetWindowPos, ShowWindow, TranslateMessage, CS_HREDRAW, CS_VREDRAW, HCURSOR, HICON,
-    HWND_TOPMOST, IDC_ARROW, MSG, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SW_HIDE,
-    SW_SHOWNOACTIVATE, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_DPICHANGED, WM_ERASEBKGND, WM_KEYDOWN,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_PAINT, WM_TIMER, WNDCLASSW,
-    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DestroyWindow,
+    DispatchMessageW, GetClientRect, GetMessageW, GetSystemMetrics, KillTimer, LoadCursorW,
+    PostQuitMessage, RegisterClassW, SetTimer, SetWindowPos, ShowWindow, TrackPopupMenu,
+    TranslateMessage, CS_HREDRAW, CS_VREDRAW, HCURSOR, HICON, HWND_TOPMOST, IDC_ARROW,
+    MF_SEPARATOR, MF_STRING, MSG, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE, SW_HIDE,
+    SW_SHOWNOACTIVATE, TPM_LEFTALIGN, TPM_RETURNCMD, TPM_TOPALIGN, WM_CLOSE, WM_CREATE, WM_DESTROY,
+    WM_DPICHANGED, WM_ERASEBKGND, WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_MOUSEWHEEL, WM_PAINT, WM_RBUTTONUP, WM_TIMER, WNDCLASSW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST,
+    WS_POPUP,
 };
 
 const CLASS_NAME: PCWSTR = w!("ovl.classic");
@@ -206,17 +210,20 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             let mut repaint = false;
             let mut toggle = false;
             SHELL.with(|slot| {
-                if let Some(shell) = slot.borrow_mut().as_mut() {
-                    while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
-                        if event.id == shell.toggle.id() && event.state == HotKeyState::Pressed {
+                if let Ok(mut guard) = slot.try_borrow_mut() {
+                    if let Some(shell) = guard.as_mut() {
+                        while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
+                            if event.id == shell.toggle.id() && event.state == HotKeyState::Pressed
+                            {
+                                toggle = true;
+                            }
+                        }
+                        if hook::PRESSED.swap(false, std::sync::atomic::Ordering::SeqCst) {
                             toggle = true;
                         }
-                    }
-                    if hook::PRESSED.swap(false, std::sync::atomic::Ordering::SeqCst) {
-                        toggle = true;
-                    }
-                    if shell.visible && shell.app.poll() {
-                        repaint = true;
+                        if shell.visible && shell.app.poll() {
+                            repaint = true;
+                        }
                     }
                 }
             });
@@ -299,13 +306,26 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                 if matches!(act, state::Act::Hide) {
                     set_visible(hwnd, false);
                 } else {
-                    SHELL.with(|slot| {
-                        if let Some(shell) = slot.borrow_mut().as_mut() {
-                            shell.app.apply(act);
-                        }
-                    });
-                    let _ = InvalidateRect(Some(hwnd), None, false);
+                    apply_act(hwnd, act);
                 }
+            }
+            LRESULT(0)
+        }
+        WM_RBUTTONUP => {
+            let (x, y) = mouse_point(lparam);
+            let tile = SHELL.with(|slot| {
+                slot.borrow().as_ref().and_then(|shell| {
+                    shell
+                        .app
+                        .tiles
+                        .iter()
+                        .rev()
+                        .find(|(rect, _)| point_in(*rect, x, y))
+                        .map(|(_, tile)| *tile)
+                })
+            });
+            if let Some(tile) = tile {
+                tile_menu(hwnd, x, y, tile);
             }
             LRESULT(0)
         }
@@ -399,6 +419,103 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
     }
 }
 
+pub fn shell_scale() -> f32 {
+    SHELL.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .map(|shell| shell.scale)
+            .unwrap_or(1.0)
+    })
+}
+
+pub fn shell_font() -> windows::Win32::Graphics::Gdi::HFONT {
+    SHELL.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .map(|shell| shell.fonts.body)
+            .unwrap_or(windows::Win32::Graphics::Gdi::HFONT(std::ptr::null_mut()))
+    })
+}
+
+fn open_form(hwnd: HWND, act: &state::Act) -> bool {
+    let (preset, index) = match act {
+        state::Act::AddEntry => (false, None),
+        state::Act::AddPreset => (true, None),
+        state::Act::EditEntry(index) => (false, Some(*index)),
+        state::Act::EditPreset(index) => (true, Some(*index)),
+        _ => return false,
+    };
+    let changed = SHELL.with(|slot| {
+        let Ok(mut guard) = slot.try_borrow_mut() else {
+            return false;
+        };
+        let Some(shell) = guard.as_mut() else {
+            return false;
+        };
+        if preset {
+            dialog::preset_dialog(hwnd, &mut shell.app, index)
+        } else {
+            dialog::entry_dialog(hwnd, &mut shell.app, index)
+        }
+    });
+    if changed {
+        let _ = unsafe { InvalidateRect(Some(hwnd), None, false) };
+    }
+    true
+}
+
+fn apply_act(hwnd: HWND, act: state::Act) {
+    if open_form(hwnd, &act) {
+        return;
+    }
+    SHELL.with(|slot| {
+        if let Some(shell) = slot.borrow_mut().as_mut() {
+            shell.app.apply(act);
+        }
+    });
+    let _ = unsafe { InvalidateRect(Some(hwnd), None, false) };
+}
+
+fn tile_menu(hwnd: HWND, x: i32, y: i32, tile: state::Tile) {
+    unsafe {
+        let Ok(menu) = CreatePopupMenu() else {
+            return;
+        };
+        let _ = AppendMenuW(menu, MF_STRING, 1, w!("수정…"));
+        let _ = AppendMenuW(menu, MF_STRING, 2, w!("삭제"));
+        let _ = AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null());
+        let _ = AppendMenuW(menu, MF_STRING, 3, w!("위로 이동"));
+        let _ = AppendMenuW(menu, MF_STRING, 4, w!("아래로 이동"));
+
+        let mut point = POINT { x, y };
+        let _ = ClientToScreen(hwnd, &mut point);
+        let command = TrackPopupMenu(
+            menu,
+            TPM_LEFTALIGN | TPM_TOPALIGN | TPM_RETURNCMD,
+            point.x,
+            point.y,
+            None,
+            hwnd,
+            None,
+        )
+        .0 as usize;
+        let _ = DestroyMenu(menu);
+
+        let act = match (tile, command) {
+            (state::Tile::Preset(index), 1) => state::Act::EditPreset(index),
+            (state::Tile::Preset(index), 2) => state::Act::DeletePreset(index),
+            (state::Tile::Preset(index), 3) => state::Act::MovePreset(index, -1),
+            (state::Tile::Preset(index), 4) => state::Act::MovePreset(index, 1),
+            (state::Tile::Entry(index), 1) => state::Act::EditEntry(index),
+            (state::Tile::Entry(index), 2) => state::Act::DeleteEntry(index),
+            (state::Tile::Entry(index), 3) => state::Act::MoveEntry(index, -1),
+            (state::Tile::Entry(index), 4) => state::Act::MoveEntry(index, 1),
+            _ => return,
+        };
+        apply_act(hwnd, act);
+    }
+}
+
 fn set_visible(hwnd: HWND, visible: bool) {
     let (scale, height) = SHELL.with(|slot| {
         slot.borrow()
@@ -469,13 +586,26 @@ fn paint(hwnd: HWND) {
     let old = unsafe { SelectObject(mem, bmp.into()) };
 
     let needed = SHELL.with(|slot| {
-        if let Some(shell) = slot.borrow_mut().as_mut() {
+        let Ok(mut guard) = slot.try_borrow_mut() else {
+            return None;
+        };
+        if let Some(shell) = guard.as_mut() {
             card::draw_and_record(mem, client, &mut shell.app, &shell.fonts, shell.scale);
             Some(shell.app.needed_h)
         } else {
             None
         }
     });
+
+    if needed.is_none() {
+        unsafe {
+            SelectObject(mem, old);
+            let _ = DeleteObject(bmp.into());
+            let _ = DeleteDC(mem);
+            let _ = EndPaint(hwnd, &ps);
+        }
+        return;
+    }
 
     unsafe {
         let _ = BitBlt(hdc, 0, 0, w, h, Some(mem), 0, 0, SRCCOPY);

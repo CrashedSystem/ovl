@@ -23,6 +23,20 @@ pub enum Act {
     ToggleMicMute,
     ApplyPreset(usize),
     Launch(usize),
+    AddEntry,
+    AddPreset,
+    EditEntry(usize),
+    EditPreset(usize),
+    DeleteEntry(usize),
+    DeletePreset(usize),
+    MoveEntry(usize, i32),
+    MovePreset(usize, i32),
+}
+
+#[derive(Clone, Copy)]
+pub enum Tile {
+    Preset(usize),
+    Entry(usize),
 }
 
 #[derive(Clone)]
@@ -48,6 +62,8 @@ pub struct App {
     pub error: Option<String>,
     pub hotkey: String,
     pub hits: Vec<Hit>,
+    /// 타일 영역과 대상. 우클릭 메뉴가 사용한다.
+    pub tiles: Vec<(RECT, Tile)>,
     /// [재생, 녹음] 볼륨 홈의 화면 좌표.
     pub track: [Option<RECT>; 2],
     pub needed_h: i32,
@@ -80,6 +96,7 @@ impl App {
             error: None,
             hotkey,
             hits: Vec::new(),
+            tiles: Vec::new(),
             track: [None; 2],
             needed_h: 0,
             card_h: 0,
@@ -299,6 +316,33 @@ impl App {
                     if let Err(message) = crate::launcher::launch(entry) {
                         self.error = Some(message);
                     }
+                }
+            }
+            Act::AddEntry | Act::AddPreset | Act::EditEntry(_) | Act::EditPreset(_) => {}
+            Act::DeleteEntry(index) => {
+                if index < self.config.entries.len() {
+                    self.config.entries.remove(index);
+                    self.config.save();
+                }
+            }
+            Act::DeletePreset(index) => {
+                if index < self.config.presets.len() {
+                    self.config.presets.remove(index);
+                    self.config.save();
+                }
+            }
+            Act::MoveEntry(index, delta) => {
+                let target = index as isize + delta as isize;
+                if target >= 0 && (target as usize) < self.config.entries.len() {
+                    self.config.entries.swap(index, target as usize);
+                    self.config.save();
+                }
+            }
+            Act::MovePreset(index, delta) => {
+                let target = index as isize + delta as isize;
+                if target >= 0 && (target as usize) < self.config.presets.len() {
+                    self.config.presets.swap(index, target as usize);
+                    self.config.save();
                 }
             }
         }
