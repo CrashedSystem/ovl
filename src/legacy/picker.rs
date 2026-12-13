@@ -271,11 +271,11 @@ pub unsafe extern "system" fn picker_proc(
         WM_ERASEBKGND => LRESULT(1),
         WM_MEASUREITEM => {
             let item =
-                &mut *(lparam.0 as *mut windows::Win32::UI::WindowsAndMessaging::MEASUREITEMSTRUCT);
+                &mut *(lparam.0 as *mut windows::Win32::UI::Controls::MEASUREITEMSTRUCT);
             if let Some(picker) = PICKER.as_ref() {
                 item.itemHeight = (22.0 * picker.scale).round() as u32;
             }
-            windows::core::BOOL(1).0 as isize
+            1
         }
         WM_DRAWITEM => {
             draw_item(lparam);
@@ -340,7 +340,7 @@ unsafe fn accept(hwnd: HWND) {
 }
 
 unsafe fn draw_item(lparam: LPARAM) {
-    let item = &*(lparam.0 as *const windows::Win32::UI::WindowsAndMessaging::DRAWITEMSTRUCT);
+    let item = &*(lparam.0 as *const windows::Win32::UI::Controls::DRAWITEMSTRUCT);
     let Some(picker) = PICKER.as_ref() else {
         return;
     };
