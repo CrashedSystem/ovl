@@ -417,6 +417,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
     );
     let _ = EnableWindow(hwnd, true);
     let _ = ShowWindow(hwnd, SW_SHOW);
+    let _ = ShowWindow(owner, SW_HIDE);
     let _ = SetForegroundWindow(hwnd);
 
     let mut msg = MSG::default();
@@ -425,6 +426,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
         DispatchMessageW(&msg);
     }
     PICKER_WINDOW = None;
+    let _ = ShowWindow(owner, SW_SHOW);
     let _ = EnableWindow(owner, true);
     let _ = SetFocus(Some(owner));
     PICKER.as_ref().map(|p| p.result.is_some()).unwrap_or(false)
