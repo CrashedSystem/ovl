@@ -215,8 +215,16 @@ fn entry_layout(entry: &Entry) -> (Vec<Control>, f32) {
         edit(&entry.label, 8.0, 220.0, 101),
         label("아이콘", 41.0),
         edit(&entry.icon, 36.0, 100.0, 102),
-        button("목록…", 164.0, 36.0, 56.0, 21.0, 1001, 0),
-        button("파일…", 224.0, 36.0, 56.0, 21.0, 1003, 0),
+        Control {
+            class: w!("COMBOBOX"),
+            text: String::new(),
+            x: 164.0,
+            y: 36.0,
+            w: 116.0,
+            h: 120.0,
+            id: 107,
+            style: CBS_DROPDOWNLIST | WS_VSCROLL.0 as i32,
+        },
         label("대상", 69.0),
         edit(&entry.target, 64.0, 148.0, 103),
         button("찾아보기", 212.0, 64.0, 68.0, 21.0, 1002, 0),
@@ -253,8 +261,16 @@ fn preset_layout(preset: &Preset) -> (Vec<Control>, f32) {
         edit(&preset.name, 8.0, 220.0, 201),
         label("아이콘", 41.0),
         edit(&preset.icon, 36.0, 100.0, 202),
-        button("목록…", 164.0, 36.0, 56.0, 21.0, 2001, 0),
-        button("파일…", 224.0, 36.0, 56.0, 21.0, 2003, 0),
+        Control {
+            class: w!("COMBOBOX"),
+            text: String::new(),
+            x: 164.0,
+            y: 36.0,
+            w: 116.0,
+            h: 120.0,
+            id: 207,
+            style: CBS_DROPDOWNLIST | WS_VSCROLL.0 as i32,
+        },
         label("재생", 69.0),
         Control {
             class: w!("COMBOBOX"),
@@ -747,6 +763,27 @@ unsafe fn run_form(
             let _ = SetFocus(Some(first));
         }
     }
+    for (combo_id, edit_id) in [(107, 102), (207, 202)] {
+        if let Ok(combo) = GetDlgItem(Some(hwnd), combo_id) {
+            for (key, label) in PICKER_ICONS.iter() {
+                let text = HSTRING::from(format!("{label} ({key})"));
+                SendMessageW(
+                    combo,
+                    CB_ADDSTRING,
+                    None,
+                    Some(LPARAM(text.as_ptr() as isize)),
+                );
+            }
+            if let Ok(edit) = GetDlgItem(Some(hwnd), edit_id) {
+                let mut buffer = [0u16; 128];
+                let len = GetWindowTextW(edit, &mut buffer);
+                let current = String::from_utf16_lossy(&buffer[..len.max(0) as usize]);
+                if let Some(index) = PICKER_ICONS.iter().position(|(k, _)| *k == current) {
+                    SendMessageW(combo, CB_SETCURSEL, Some(WPARAM(index)), None);
+                }
+            }
+        }
+    }
 
     center_on(owner, hwnd, width, height);
     let _ = EnableWindow(owner, false);
@@ -836,6 +873,19 @@ unsafe extern "system" fn form_proc(
                         let target = if id == 1001 { 102 } else { 202 };
                         if let Ok(edit) = GetDlgItem(Some(hwnd), target) {
                             let _ = SetWindowTextW(edit, &HSTRING::from(icon.as_str()));
+                        }
+                    }
+                    LRESULT(0)
+                }
+                107 | 207 => {
+                    let hi = ((wparam.0 >> 16) & 0xFFFF) as u32;
+                    if hi == 1 {
+                        let sel = combo_sel(hwnd, id as i32);
+                        let edit_id = if id == 107 { 102 } else { 202 };
+                        if let Some((key, _)) = PICKER_ICONS.get(sel) {
+                            if let Ok(edit) = GetDlgItem(Some(hwnd), edit_id) {
+                                let _ = SetWindowTextW(edit, &HSTRING::from(*key));
+                            }
                         }
                     }
                     LRESULT(0)
