@@ -14,6 +14,7 @@ mod perf;
 
 mod card;
 mod dialog;
+mod picker;
 mod state;
 mod theme;
 

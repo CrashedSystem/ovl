@@ -869,7 +869,7 @@ unsafe extern "system" fn form_proc(
                         Some(form) => (form.scale, form.font),
                         None => return LRESULT(0),
                     };
-                    if let Some(icon) = pick_icon(hwnd, scale, font) {
+                    if let Some(icon) = crate::picker::pick_icon(hwnd, scale, font) {
                         let target = if id == 1001 { 102 } else { 202 };
                         if let Ok(edit) = GetDlgItem(Some(hwnd), target) {
                             let _ = SetWindowTextW(edit, &HSTRING::from(icon.as_str()));
