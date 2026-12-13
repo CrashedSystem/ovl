@@ -5,15 +5,16 @@ use windows::core::{w, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Gdi::{GetSysColorBrush, COLOR_BTNFACE, HFONT};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows::Win32::UI::Input::KeyboardAndMouse::{EnableWindow, SetFocus};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, EnableWindow, GetDlgItem,
-    GetMessageW, GetWindowRect, GetWindowTextW, IsDialogMessageW, IsWindow, MessageBoxW,
-    PostQuitMessage, RegisterClassW, SendMessageW, SetFocus, SetWindowPos, SetWindowTextW,
-    ShowWindow, TranslateMessage, BM_GETCHECK, BS_AUTOCHECKBOX, BS_DEFPUSHBUTTON, CBS_DROPDOWNLIST,
-    CB_ADDSTRING, CB_GETCURSEL, CB_SETCURSEL, CS_HREDRAW, CS_VREDRAW, ES_AUTOHSCROLL, HICON,
-    MB_ICONWARNING, MSG, SWP_NOACTIVATE, SWP_NOZORDER, SW_SHOW, WM_COMMAND, WM_CREATE, WM_DESTROY,
-    WM_SETFONT, WNDCLASSW, WS_CAPTION, WS_CHILD, WS_EX_DLGMODALFRAME, WS_POPUP, WS_SYSMENU,
-    WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
+    CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetDlgItem, GetMessageW,
+    GetWindowRect, GetWindowTextW, IsDialogMessageW, IsWindow, MessageBoxW, PostQuitMessage,
+    RegisterClassW, SendMessageW, SetWindowPos, SetWindowTextW, ShowWindow, TranslateMessage,
+    BM_GETCHECK, BS_AUTOCHECKBOX, BS_DEFPUSHBUTTON, CBS_DROPDOWNLIST, CB_ADDSTRING, CB_GETCURSEL,
+    CB_SETCURSEL, CS_HREDRAW, CS_VREDRAW, ES_AUTOHSCROLL, HICON, MB_ICONWARNING, MSG,
+    SWP_NOACTIVATE, SWP_NOZORDER, SW_SHOW, WM_COMMAND, WM_CREATE, WM_DESTROY, WM_SETFONT,
+    WNDCLASSW, WS_CAPTION, WS_CHILD, WS_EX_DLGMODALFRAME, WS_POPUP, WS_SYSMENU, WS_TABSTOP,
+    WS_VISIBLE, WS_VSCROLL,
 };
 use windows::Win32::UI::WindowsAndMessaging::{HCURSOR, HMENU, WINDOW_EX_STYLE, WINDOW_STYLE};
 
@@ -38,7 +39,7 @@ enum Kind {
     },
     Preset {
         index: Option<usize>,
-        id: u32,
+        id: u64,
         render: Vec<Option<String>>,
         capture: Vec<Option<String>>,
         current_render: Option<String>,
@@ -359,7 +360,7 @@ unsafe fn run_form(
 
     for id in [101, 201] {
         if let Ok(first) = GetDlgItem(Some(hwnd), id) {
-            let _ = SetFocus(first);
+            let _ = SetFocus(Some(first));
         }
     }
 
@@ -374,12 +375,12 @@ unsafe fn run_form(
         }
         let _ = TranslateMessage(&msg);
         DispatchMessageW(&msg);
-        if !IsWindow(hwnd).as_bool() {
+        if !IsWindow(Some(hwnd)).as_bool() {
             break;
         }
     }
     let _ = EnableWindow(owner, true);
-    let _ = SetFocus(owner);
+    let _ = SetFocus(Some(owner));
 
     match FORM.take() {
         Some(form) => form.saved,
