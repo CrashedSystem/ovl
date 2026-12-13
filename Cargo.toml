@@ -7,8 +7,6 @@ description = "Unified game overlay: audio device switching, utilisation HUD, la
 license = "MIT"
 
 [dependencies]
-eframe = { version = "0.38", default-features = false, features = ["glow", "default_fonts", "wayland", "x11"] }
-egui = "0.38"
 global-hotkey = "0.11"
 muda = "0.22"
 serde = { version = "1", features = ["derive"] }
@@ -39,7 +37,7 @@ windows = { version = "0.101", features = [
 ] }
 
 [[bin]]
-name = "ovl-win32"
+name = "ovl"
 path = "src/legacy/main.rs"
 
 [profile.release]

@@ -7,11 +7,11 @@ use windows::Win32::System::Memory::{
 };
 use windows::Win32::System::Performance::{
     PdhAddEnglishCounterW, PdhCloseQuery, PdhCollectQueryData, PdhGetFormattedCounterArrayW,
-    PdhOpenQueryW, PDH_FMT_DOUBLE, PDH_FMT_COUNTERVALUE_ITEM_W, PDH_HCOUNTER, PDH_HQUERY,
+    PdhOpenQueryW, PDH_FMT_COUNTERVALUE_ITEM_W, PDH_FMT_DOUBLE, PDH_HCOUNTER, PDH_HQUERY,
     PDH_MORE_DATA,
 };
-use windows::Win32::System::Threading::GetSystemTimes;
 use windows::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
+use windows::Win32::System::Threading::GetSystemTimes;
 
 #[derive(Clone, Copy)]
 pub struct Memory {
@@ -134,8 +134,13 @@ impl GpuSampler {
             }
             let mut size = 0u32;
             let mut count = 0u32;
-            let status =
-                PdhGetFormattedCounterArrayW(self.counter, PDH_FMT_DOUBLE, &mut size, &mut count, None);
+            let status = PdhGetFormattedCounterArrayW(
+                self.counter,
+                PDH_FMT_DOUBLE,
+                &mut size,
+                &mut count,
+                None,
+            );
             if status != PDH_MORE_DATA || size == 0 || count == 0 {
                 return None;
             }
@@ -213,7 +218,8 @@ impl Rtss {
         }
         self.last_try = Some(Instant::now());
         unsafe {
-            let Ok(handle) = OpenFileMappingW(FILE_MAP_READ.0, false, w!("RTSSSharedMemoryV2")) else {
+            let Ok(handle) = OpenFileMappingW(FILE_MAP_READ.0, false, w!("RTSSSharedMemoryV2"))
+            else {
                 return;
             };
             match MapViewOfFile(handle, FILE_MAP_READ, 0, 0, 0) {

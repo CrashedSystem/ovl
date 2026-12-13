@@ -181,7 +181,7 @@ pub fn pick_icon() -> Option<String> {
 
 /// 아이콘 소스(.ico 파일, exe/dll의 내장 아이콘, 이미지)를 RGBA 픽셀로 읽는다.
 pub fn icon_rgba(path: &str, size: u32) -> Option<(Vec<u8>, u32, u32)> {
-    use windows::core::{HSTRING, Interface};
+    use windows::core::{Interface, HSTRING};
     use windows::Win32::Foundation::SIZE;
     use windows::Win32::Graphics::Gdi::{
         DeleteObject, GetDC, GetDIBits, GetObjectW, ReleaseDC, BITMAP, BITMAPINFO,

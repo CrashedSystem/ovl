@@ -78,6 +78,58 @@ struct Shell {
     _hotkeys: GlobalHotKeyManager,
     toggle: HotKey,
     visible: bool,
+    tray: Option<TrayState>,
+}
+
+struct TrayState {
+    _icon: tray_icon::TrayIcon,
+    open: muda::MenuId,
+    exit: muda::MenuId,
+}
+
+fn build_tray() -> Option<TrayState> {
+    use muda::{Menu, MenuItem};
+
+    let menu = Menu::new();
+    let open = MenuItem::with_id("open", "열기", true, None);
+    let exit = MenuItem::with_id("exit", "종료", true, None);
+    let _ = menu.append(&open);
+    let _ = menu.append(&exit);
+
+    let icon = tray_icon::Icon::from_rgba(tray_icon_rgba(32), 32, 32).ok()?;
+    let tray = tray_icon::TrayIconBuilder::new()
+        .with_menu(Box::new(menu))
+        .with_tooltip("ovl — Win+G 대체 오버레이")
+        .with_icon(icon)
+        .build()
+        .ok()?;
+
+    Some(TrayState {
+        _icon: tray,
+        open: open.id().clone(),
+        exit: exit.id().clone(),
+    })
+}
+
+fn tray_icon_rgba(size: u32) -> Vec<u8> {
+    let mut data = Vec::with_capacity((size * size * 4) as usize);
+    let center = (size as f32 - 1.0) / 2.0;
+    let radius = size as f32 * 0.46;
+    for y in 0..size {
+        for x in 0..size {
+            let dx = x as f32 - center;
+            let dy = y as f32 - center;
+            let distance = (dx * dx + dy * dy).sqrt();
+            if distance <= radius {
+                data.extend_from_slice(&[0x00, 0x00, 0x80, 255]);
+            } else if distance <= radius + 1.0 {
+                data.extend_from_slice(&[0x80, 0x80, 0x80, 255]);
+            } else {
+                data.extend_from_slice(&[0, 0, 0, 0]);
+            }
+        }
+    }
+    data
 }
 
 thread_local! {
@@ -85,6 +137,10 @@ thread_local! {
 }
 
 fn main() {
+    if !acquire_single_instance() {
+        log_line("another instance is running");
+        return;
+    }
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let instance = match GetModuleHandleW(None) {
@@ -155,6 +211,7 @@ fn main() {
                 _hotkeys: manager,
                 toggle,
                 visible: true,
+                tray: build_tray(),
             });
         });
 
@@ -172,6 +229,37 @@ fn main() {
 
 fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
     let win_g = HotKey::new(Some(Modifiers::META), Code::KeyG);
+    if manager.register(win_g).is_ok() {
+        return (win_g, "Win+G".to_string());
+    }
+    hook::install();
+    log_line("win+g claimed by hook");
+    (win_g, "Win+G".to_string())
+}
+
+fn acquire_single_instance() -> bool {
+    use windows::core::w;
+    use windows::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS};
+    use windows::Win32::System::Threading::CreateMutexW;
+
+    for _ in 0..15 {
+        unsafe {
+            match CreateMutexW(None, true, w!("Local\\ovl_single_instance")) {
+                Ok(handle) => {
+                    if GetLastError() == ERROR_ALREADY_EXISTS {
+                        let _ = CloseHandle(handle);
+                    } else {
+                        std::mem::forget(handle);
+                        return true;
+                    }
+                }
+                Err(_) => return true,
+            }
+        }
+        std::thread::sleep(std::time::Duration::from_millis(200));
+    }
+    false
+}
     if manager.register(win_g).is_ok() {
         return (win_g, "Win+G".to_string());
     }
@@ -209,9 +297,24 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
         WM_TIMER => {
             let mut repaint = false;
             let mut toggle = false;
+            let mut quit = false;
             SHELL.with(|slot| {
                 if let Ok(mut guard) = slot.try_borrow_mut() {
                     if let Some(shell) = guard.as_mut() {
+                        while let Ok(event) = muda::MenuEvent::receiver().try_recv() {
+                            if let Some(tray) = shell.tray.as_ref() {
+                                if event.id == tray.exit {
+                                    quit = true;
+                                } else if event.id == tray.open {
+                                    toggle = true;
+                                }
+                            }
+                        }
+                        while let Ok(event) = tray_icon::TrayIconEvent::receiver().try_recv() {
+                            if matches!(event, tray_icon::TrayIconEvent::DoubleClick { .. }) {
+                                toggle = true;
+                            }
+                        }
                         while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
                             if event.id == shell.toggle.id() && event.state == HotKeyState::Pressed
                             {
@@ -235,6 +338,8 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
                         .unwrap_or(false)
                 });
                 set_visible(hwnd, visible);
+            } else if quit {
+                let _ = DestroyWindow(hwnd);
             } else if repaint {
                 let _ = InvalidateRect(Some(hwnd), None, false);
             }

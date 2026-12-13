@@ -1,11 +1,11 @@
 use std::sync::Once;
 
-use windows::core::{GUID, Interface, PCWSTR, PWSTR};
+use windows::core::{Interface, GUID, PCWSTR, PWSTR};
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Media::Audio::Endpoints::IAudioEndpointVolume;
 use windows::Win32::Media::Audio::{
-    eCapture, eConsole, eMultimedia, eRender, IMMDevice, IMMDeviceEnumerator, MMDeviceEnumerator,
-    DEVICE_STATE_ACTIVE, EDataFlow,
+    eCapture, eConsole, eMultimedia, eRender, EDataFlow, IMMDevice, IMMDeviceEnumerator,
+    MMDeviceEnumerator, DEVICE_STATE_ACTIVE,
 };
 use windows::Win32::System::Com::StructuredStorage::{PropVariantClear, PropVariantToStringAlloc};
 use windows::Win32::System::Com::{
@@ -127,8 +127,9 @@ pub fn list_devices(flow: Flow) -> Vec<Device> {
 pub fn set_default_device(id: &str) -> Result<(), String> {
     unsafe {
         ensure_com();
-        let object: windows::core::IUnknown = CoCreateInstance(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL)
-            .map_err(|e| format!("정책 개체 생성 실패: {e}"))?;
+        let object: windows::core::IUnknown =
+            CoCreateInstance(&CLSID_POLICY_CONFIG, None, CLSCTX_ALL)
+                .map_err(|e| format!("정책 개체 생성 실패: {e}"))?;
         let raw = object.as_raw();
         let vtable = *(raw as *const *const usize);
 
@@ -171,7 +172,9 @@ pub fn set_default_device(id: &str) -> Result<(), String> {
 
 unsafe fn endpoint_volume(flow: Flow) -> Option<IAudioEndpointVolume> {
     let enumerator = enumerator()?;
-    let device = enumerator.GetDefaultAudioEndpoint(flow.raw(), eMultimedia).ok()?;
+    let device = enumerator
+        .GetDefaultAudioEndpoint(flow.raw(), eMultimedia)
+        .ok()?;
     device.Activate(CLSCTX_ALL, None).ok()
 }
 
