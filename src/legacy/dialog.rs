@@ -466,6 +466,10 @@ unsafe extern "system" fn picker_proc(
         WM_ERASEBKGND => LRESULT(1),
         WM_LBUTTONDOWN => {
             let (x, y) = mouse_xy(lparam);
+            crate::log_line(&format!(
+                "picker down {x},{y} cells={}",
+                PICKER.as_ref().map(|p| p.cells.len()).unwrap_or(0)
+            ));
             if let Some(picker) = PICKER.as_mut() {
                 let hit = picker
                     .cells
