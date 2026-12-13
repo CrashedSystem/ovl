@@ -137,6 +137,9 @@ thread_local! {
 }
 
 fn main() {
+    std::panic::set_hook(Box::new(|info| {
+        log_line(&format!("panic: {info}"));
+    }));
     if !acquire_single_instance() {
         log_line("another instance is running");
         return;
