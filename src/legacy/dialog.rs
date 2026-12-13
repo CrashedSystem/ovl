@@ -50,7 +50,13 @@ enum Kind {
 /// 단일 스레드 모달 폼의 상태. 폼은 한 번에 하나만 열린다.
 static mut FORM: Option<Form> = None;
 
-pub fn entry_dialog(owner: HWND, app: &mut App, index: Option<usize>) -> bool {
+pub fn entry_dialog(
+    owner: HWND,
+    app: &mut App,
+    index: Option<usize>,
+    scale: f32,
+    font: windows::Win32::Graphics::Gdi::HFONT,
+) -> bool {
     let id = match index {
         Some(index) => app
             .config
@@ -68,8 +74,6 @@ pub fn entry_dialog(owner: HWND, app: &mut App, index: Option<usize>) -> bool {
         return false;
     };
 
-    let scale = crate::shell_scale();
-    let font = crate::shell_font();
     unsafe {
         FORM = Some(Form {
             app: app as *mut App,
@@ -80,7 +84,13 @@ pub fn entry_dialog(owner: HWND, app: &mut App, index: Option<usize>) -> bool {
     }
 }
 
-pub fn preset_dialog(owner: HWND, app: &mut App, index: Option<usize>) -> bool {
+pub fn preset_dialog(
+    owner: HWND,
+    app: &mut App,
+    index: Option<usize>,
+    scale: f32,
+    font: HFONT,
+) -> bool {
     let next = app.config.presets.iter().map(|p| p.id).max().unwrap_or(0) + 1;
     let id = match index {
         Some(index) => app
@@ -112,8 +122,6 @@ pub fn preset_dialog(owner: HWND, app: &mut App, index: Option<usize>) -> bool {
     let mut capture: Vec<Option<String>> = vec![None];
     capture.extend(app.capture.iter().map(|device| Some(device.id.clone())));
 
-    let scale = crate::shell_scale();
-    let font = crate::shell_font();
     unsafe {
         FORM = Some(Form {
             app: app as *mut App,

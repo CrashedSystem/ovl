@@ -447,6 +447,15 @@ fn open_form(hwnd: HWND, act: &state::Act) -> bool {
         _ => return false,
     };
     log_line(&format!("open form preset={preset} index={index:?}"));
+    let (scale, font) = SHELL.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .map(|shell| (shell.scale, shell.fonts.body))
+            .unwrap_or((
+                1.0,
+                windows::Win32::Graphics::Gdi::HFONT(std::ptr::null_mut()),
+            ))
+    });
     let changed = SHELL.with(|slot| {
         let Ok(mut guard) = slot.try_borrow_mut() else {
             log_line("form: shell busy");
@@ -456,9 +465,9 @@ fn open_form(hwnd: HWND, act: &state::Act) -> bool {
             return false;
         };
         if preset {
-            dialog::preset_dialog(hwnd, &mut shell.app, index)
+            dialog::preset_dialog(hwnd, &mut shell.app, index, scale, font)
         } else {
-            dialog::entry_dialog(hwnd, &mut shell.app, index)
+            dialog::entry_dialog(hwnd, &mut shell.app, index, scale, font)
         }
     });
     if changed {
