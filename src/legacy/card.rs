@@ -134,7 +134,11 @@ impl<'a> Painter<'a> {
         y += 4.0;
         y = self.volume_section(app, left, right, y);
         y += 8.0;
+        y = self.preset_section(app, left, right, y);
+        y += 6.0;
         y = self.meter_section(app, left, right, y);
+        y += 6.0;
+        y = self.launcher_section(app, left, right, y);
 
         self.bottom = self.u(y + PAD) + frame;
     }
@@ -401,6 +405,114 @@ impl<'a> Painter<'a> {
         }] = Some(groove);
     }
 
+    fn preset_section(&mut self, app: &App, left: f32, right: f32, mut y: f32) -> f32 {
+        if app.config.presets.is_empty() {
+            return y;
+        }
+        self.section(&mut y, left, right, "프리셋");
+        let items: Vec<(String, String)> = app
+            .config
+            .presets
+            .iter()
+            .map(|preset| (preset.icon.clone(), preset.name.clone()))
+            .collect();
+        self.tiles(&items, left, right, y, |index| Act::ApplyPreset(index))
+    }
+
+    fn launcher_section(&mut self, app: &App, left: f32, right: f32, mut y: f32) -> f32 {
+        self.section(&mut y, left, right, "런처");
+        if app.config.entries.is_empty() {
+            let hint = self.r(left, y, right, y + 14.0);
+            self.text(
+                hint,
+                "게임이나 Discord 바로가기를 추가하세요",
+                self.fonts.body,
+                theme::SHADOW,
+                theme::TEXT_ELLIPSIS,
+            );
+            return y + 18.0;
+        }
+        let items: Vec<(String, String)> = app
+            .config
+            .entries
+            .iter()
+            .map(|entry| (entry.icon.clone(), entry.label.clone()))
+            .collect();
+        self.tiles(&items, left, right, y, |index| Act::Launch(index))
+    }
+
+    fn tiles(
+        &mut self,
+        items: &[(String, String)],
+        left: f32,
+        right: f32,
+        y: f32,
+        act: fn(usize) -> Act,
+    ) -> f32 {
+        let gap = 6.0;
+        let tile_w = ((right - left) - gap * 2.0) / 3.0;
+        let tile_h = 76.0;
+        for (index, (icon, label)) in items.iter().enumerate() {
+            let col = (index % 3) as f32;
+            let row = (index / 3) as f32;
+            let x = left + col * (tile_w + gap);
+            let top = y + row * (tile_h + gap);
+            let rect = self.r(x, top, x + tile_w, top + tile_h);
+            theme::fill(self.hdc, rect, theme::FACE);
+            theme::raised(self.hdc, rect, self.u(2.0));
+
+            let icon_rect = self.r(
+                x + tile_w / 2.0 - 14.0,
+                top + 8.0,
+                x + tile_w / 2.0 + 14.0,
+                top + 36.0,
+            );
+            self.icon(icon_rect, icon);
+
+            let text_rect = self.r(
+                x + 3.0,
+                top + tile_h - 24.0,
+                x + tile_w - 3.0,
+                top + tile_h - 6.0,
+            );
+            self.text(
+                text_rect,
+                &short(label, 12),
+                self.fonts.body,
+                theme::TEXT,
+                theme::TEXT_CENTER_ELLIPSIS,
+            );
+            self.hit(rect, act(index));
+        }
+        let rows = items.len().div_ceil(3) as f32;
+        y + rows * tile_h + (rows - 1.0) * gap
+    }
+
+    fn icon(&mut self, rect: RECT, value: &str) {
+        if let Some(path) = icon_source(value) {
+            if theme::draw_icon_image(self.hdc, rect, path) {
+                return;
+            }
+        }
+        if let Some(glyph) = resolve_icon(value) {
+            let px = (theme::height(rect) as f32 * 0.9) as i32;
+            let font = theme::icon_font(px.max(8));
+            self.text(rect, glyph, font, theme::TEXT, theme::TEXT_CENTER);
+            unsafe {
+                let _ = windows::Win32::Graphics::Gdi::DeleteObject(font.into());
+            }
+            return;
+        }
+        let label = short(value, 2);
+        self.text(
+            rect,
+            &label,
+            self.fonts.bold,
+            theme::TEXT,
+            theme::TEXT_CENTER,
+        );
+    }
+
     fn meter_section(&mut self, app: &App, left: f32, right: f32, mut y: f32) -> f32 {
         self.section(&mut y, left, right, "점유율");
         y = self.meter(
@@ -511,4 +623,64 @@ fn pixel_blocks(hdc: HDC, box_rect: RECT, scale: f32, color: Rgb, blocks: &[(f32
         let bottom = box_rect.top + (y1 * scale).round() as i32;
         theme::fill(hdc, theme::rect(left, top, right, bottom), color);
     }
+}
+
+const ICONS: &[(&str, &str)] = &[
+    ("play", "\u{F606}"),
+    ("game", "\u{EEB9}"),
+    ("games", "\u{F451}"),
+    ("chat", "\u{F287}"),
+    ("music", "\u{E855}"),
+    ("video", "\u{F84D}"),
+    ("camera", "\u{F255}"),
+    ("mail", "\u{F507}"),
+    ("globe", "\u{F45B}"),
+    ("code", "\u{F2F0}"),
+    ("folder", "\u{F419}"),
+    ("star", "\u{F710}"),
+    ("heart", "\u{F47A}"),
+    ("bookmark", "\u{F1F6}"),
+    ("cloud", "\u{F2E5}"),
+    ("link", "\u{F4E5}"),
+    ("phone", "\u{F5E1}"),
+    ("tv", "\u{EDC3}"),
+    ("rocket", "\u{F678}"),
+    ("briefcase", "\u{F1FD}"),
+    ("speaker", "\u{F6FB}"),
+];
+
+fn resolve_icon<'a>(value: &'a str) -> Option<&'a str> {
+    if value.chars().count() == 1 {
+        return Some(value);
+    }
+    ICONS
+        .iter()
+        .find(|(name, _)| *name == value)
+        .map(|(_, glyph)| *glyph)
+}
+
+fn icon_source(value: &str) -> Option<&str> {
+    let trimmed = value.trim();
+    if trimmed.len() < 4 {
+        return None;
+    }
+    if !(trimmed.contains('\\') || trimmed.contains('/')) {
+        return None;
+    }
+    let lower = trimmed.to_ascii_lowercase();
+    const EXTS: [&str; 7] = [".ico", ".exe", ".dll", ".png", ".bmp", ".jpg", ".jpeg"];
+    if EXTS.iter().any(|ext| lower.ends_with(ext)) {
+        Some(trimmed)
+    } else {
+        None
+    }
+}
+
+fn short(value: &str, limit: usize) -> String {
+    if value.chars().count() <= limit {
+        return value.to_string();
+    }
+    let mut out: String = value.chars().take(limit.saturating_sub(1)).collect();
+    out.push('…');
+    out
 }

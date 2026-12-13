@@ -130,6 +130,7 @@ fn main() {
 
         let dpi = GetDpiForWindow(hwnd).max(96) as f32;
         let scale = dpi / 96.0;
+        theme::install_icon_font();
 
         let manager = match GlobalHotKeyManager::new() {
             Ok(manager) => manager,

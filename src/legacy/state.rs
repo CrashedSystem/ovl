@@ -21,6 +21,8 @@ pub enum Act {
     SetMicVolume(f32),
     ToggleMute,
     ToggleMicMute,
+    ApplyPreset(usize),
+    Launch(usize),
 }
 
 #[derive(Clone)]
@@ -242,6 +244,62 @@ impl App {
             Act::ToggleMicMute => {
                 self.mic_muted = !self.mic_muted;
                 audio::set_mute(Flow::Capture, self.mic_muted);
+            }
+            Act::ApplyPreset(index) => {
+                let Some(preset) = self.config.presets.get(index).cloned() else {
+                    return true;
+                };
+                let mut problems: Vec<String> = Vec::new();
+
+                if let Some(id) = preset.render.clone() {
+                    let all = audio::list_devices(Flow::Render);
+                    let name = all
+                        .iter()
+                        .find(|device| device.id == id)
+                        .map(|device| device.name.clone())
+                        .unwrap_or_else(|| preset.render_name.clone());
+                    if all.iter().any(|device| device.id == id) {
+                        if let Err(message) = audio::set_default_device(&id) {
+                            problems.push(format!("재생 {name}: {message}"));
+                        }
+                    } else {
+                        problems.push(format!("재생 장치 오프라인 ({name})"));
+                    }
+                }
+
+                if let Some(id) = preset.capture.clone() {
+                    let all = audio::list_devices(Flow::Capture);
+                    let name = all
+                        .iter()
+                        .find(|device| device.id == id)
+                        .map(|device| device.name.clone())
+                        .unwrap_or_else(|| preset.capture_name.clone());
+                    if all.iter().any(|device| device.id == id) {
+                        if let Err(message) = audio::set_default_device(&id) {
+                            problems.push(format!("녹음 {name}: {message}"));
+                        }
+                    } else {
+                        problems.push(format!("녹음 장치 오프라인 ({name})"));
+                    }
+                }
+
+                self.refresh_audio();
+                self.error = if problems.is_empty() {
+                    None
+                } else {
+                    Some(format!(
+                        "프리셋 '{}' — {}",
+                        preset.name,
+                        problems.join(" / ")
+                    ))
+                };
+            }
+            Act::Launch(index) => {
+                if let Some(entry) = self.config.entries.get(index) {
+                    if let Err(message) = crate::launcher::launch(entry) {
+                        self.error = Some(message);
+                    }
+                }
             }
         }
         true

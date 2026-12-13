@@ -5,10 +5,10 @@ use windows::core::w;
 use windows::Win32::Foundation::COLORREF;
 use windows::Win32::Foundation::RECT;
 use windows::Win32::Graphics::Gdi::{
-    CreateFontW, CreateSolidBrush, DeleteObject, DrawTextW, FillRect, SelectObject, SetBkMode,
-    SetTextColor, CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH, DRAW_TEXT_FORMAT,
-    DT_CALCRECT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_RIGHT, DT_SINGLELINE,
-    DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, HDC, HFONT, NONANTIALIASED_QUALITY,
+    CreateCompatibleDC, CreateFontW, CreateSolidBrush, DeleteDC, DeleteObject, DrawTextW, FillRect,
+    SelectObject, SetBkMode, SetTextColor, CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH,
+    DRAW_TEXT_FORMAT, DT_CALCRECT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_RIGHT,
+    DT_SINGLELINE, DT_VCENTER, FF_DONTCARE, FW_BOLD, FW_NORMAL, HDC, HFONT, NONANTIALIASED_QUALITY,
     OUT_DEFAULT_PRECIS, TRANSPARENT,
 };
 
@@ -185,6 +185,9 @@ pub const TEXT_RIGHT: DRAW_TEXT_FORMAT =
 pub const TEXT_CENTER: DRAW_TEXT_FORMAT =
     DRAW_TEXT_FORMAT(TEXT_LEFT.0 | DT_CENTER.0 | DT_SINGLELINE.0 | DT_VCENTER.0);
 
+pub const TEXT_CENTER_ELLIPSIS: DRAW_TEXT_FORMAT =
+    DRAW_TEXT_FORMAT(TEXT_CENTER.0 | DT_END_ELLIPSIS.0);
+
 pub fn text(hdc: HDC, r: RECT, s: &str, font: HFONT, color: Rgb, flags: DRAW_TEXT_FORMAT) {
     let mut wide: Vec<u16> = s.encode_utf16().collect();
     let mut rc = r;
@@ -214,4 +217,113 @@ pub fn measure(hdc: HDC, s: &str, font: HFONT) -> i32 {
         SelectObject(hdc, old);
     }
     rc.right
+}
+
+/// Fluent 아이콘 폰트를 프로세스 전용으로 등록한다. 파일은 실행 시 임시 위치에 푼다.
+pub fn install_icon_font() {
+    use windows::core::HSTRING;
+    use windows::Win32::Graphics::Gdi::{AddFontResourceExW, FR_PRIVATE};
+
+    const BYTES: &[u8] = include_bytes!("../../assets/FluentSystemIcons-Regular.ttf");
+    let base = std::env::var("APPDATA").unwrap_or_else(|_| ".".into());
+    let dir = std::path::PathBuf::from(base).join("ovl");
+    let _ = std::fs::create_dir_all(&dir);
+    let path = dir.join("fluent-icons.ttf");
+    if std::fs::metadata(&path)
+        .map(|meta| meta.len() != BYTES.len() as u64)
+        .unwrap_or(true)
+    {
+        let _ = std::fs::write(&path, BYTES);
+    }
+    let wide = HSTRING::from(path.to_string_lossy().as_ref());
+    unsafe {
+        AddFontResourceExW(&wide, FR_PRIVATE, None);
+    }
+}
+
+pub fn icon_font(px: i32) -> HFONT {
+    unsafe {
+        CreateFontW(
+            -px,
+            0,
+            0,
+            0,
+            FW_NORMAL.0 as i32,
+            0,
+            0,
+            0,
+            DEFAULT_CHARSET,
+            OUT_DEFAULT_PRECIS,
+            CLIP_DEFAULT_PRECIS,
+            NONANTIALIASED_QUALITY,
+            DEFAULT_PITCH.0 as u32 | FF_DONTCARE.0 as u32,
+            w!("FluentSystemIcons-Regular"),
+        )
+    }
+}
+
+/// 파일 아이콘(ico/exe/png)을 알파 블렌딩으로 그린다.
+pub fn draw_icon_image(hdc: HDC, dest: RECT, path: &str) -> bool {
+    use windows::Win32::Graphics::Gdi::{
+        AlphaBlend, CreateDIBSection, AC_SRC_ALPHA, AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER,
+        BLENDFUNCTION, DIB_RGB_COLORS,
+    };
+
+    let side = width(dest).max(16) as u32;
+    let Some((rgba, w, h)) = crate::launcher::icon_rgba(path, side) else {
+        return false;
+    };
+    if w == 0 || h == 0 {
+        return false;
+    }
+
+    let mut bits = vec![0u8; (w * h * 4) as usize];
+    for i in (0..rgba.len()).step_by(4) {
+        let alpha = rgba[i + 3] as u32;
+        bits[i] = ((rgba[i + 2] as u32 * alpha) / 255) as u8;
+        bits[i + 1] = ((rgba[i + 1] as u32 * alpha) / 255) as u8;
+        bits[i + 2] = ((rgba[i] as u32 * alpha) / 255) as u8;
+        bits[i + 3] = alpha as u8;
+    }
+
+    let info = BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: std::mem::size_of::<BITMAPINFOHEADER>() as u32,
+            biWidth: w as i32,
+            biHeight: -(h as i32),
+            biPlanes: 1,
+            biBitCount: 32,
+            biCompression: 0,
+            ..Default::default()
+        },
+        ..Default::default()
+    };
+
+    let mut raw: *mut core::ffi::c_void = std::ptr::null_mut();
+    unsafe {
+        let Ok(bitmap) = CreateDIBSection(None, &info, DIB_RGB_COLORS, &mut raw, None, 0) else {
+            return false;
+        };
+        if raw.is_null() {
+            let _ = DeleteObject(bitmap.into());
+            return false;
+        }
+        std::ptr::copy_nonoverlapping(bits.as_ptr(), raw as *mut u8, bits.len());
+
+        let mem = CreateCompatibleDC(Some(hdc));
+        let old = SelectObject(mem, bitmap.into());
+        let blend = BLENDFUNCTION {
+            BlendOp: AC_SRC_OVER as u8,
+            BlendFlags: 0,
+            SourceConstantAlpha: 255,
+            AlphaFormat: AC_SRC_ALPHA as u8,
+        };
+        let _ = AlphaBlend(
+            hdc, dest.left, dest.top, w as i32, h as i32, mem, 0, 0, w as i32, h as i32, blend,
+        );
+        SelectObject(mem, old);
+        let _ = DeleteDC(mem);
+        let _ = DeleteObject(bitmap.into());
+    }
+    true
 }
