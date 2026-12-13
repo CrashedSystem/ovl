@@ -361,7 +361,13 @@ unsafe fn run_picker(owner: HWND) -> bool {
         lpszMenuName: PCWSTR::null(),
         lpszClassName: PICKER_CLASS,
     };
-    let _ = RegisterClassW(&class);
+    let reg = RegisterClassW(&class);
+    if reg == 0 {
+        crate::log_line(&format!(
+            "picker class reg failed {:?}",
+            windows::Win32::Foundation::GetLastError()
+        ));
+    }
 
     let scale = PICKER.as_ref().map(|p| p.scale).unwrap_or(1.0);
     let width = (320.0 * scale).round() as i32;
