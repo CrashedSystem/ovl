@@ -381,7 +381,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
     let width = (320.0 * scale).round() as i32;
     let height = (300.0 * scale).round() as i32;
     let hwnd = match CreateWindowExW(
-        WS_EX_DLGMODALFRAME,
+        WS_EX_DLGMODALFRAME | windows::Win32::UI::WindowsAndMessaging::WS_EX_TOPMOST,
         CLASS_NAME,
         w!("아이콘 선택"),
         WS_POPUP | WS_CAPTION | WS_SYSMENU,
@@ -405,6 +405,16 @@ unsafe fn run_picker(owner: HWND) -> bool {
     center_on(owner, hwnd, width, height + (26.0 * scale) as i32);
     let _ = EnableWindow(owner, false);
     PICKER_WINDOW = Some(hwnd);
+    let _ = SetWindowPos(
+        hwnd,
+        Some(windows::Win32::UI::WindowsAndMessaging::HWND_TOPMOST),
+        0,
+        0,
+        0,
+        0,
+        windows::Win32::UI::WindowsAndMessaging::SWP_NOMOVE
+            | windows::Win32::UI::WindowsAndMessaging::SWP_NOSIZE,
+    );
     let _ = EnableWindow(hwnd, true);
     let _ = ShowWindow(hwnd, SW_SHOW);
     let _ = SetForegroundWindow(hwnd);
