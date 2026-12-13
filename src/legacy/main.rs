@@ -260,13 +260,6 @@ fn acquire_single_instance() -> bool {
     }
     false
 }
-    if manager.register(win_g).is_ok() {
-        return (win_g, "Win+G".to_string());
-    }
-    hook::install();
-    log_line("win+g claimed by hook");
-    (win_g, "Win+G".to_string())
-}
 
 fn position_window(hwnd: HWND, scale: f32, height: i32) {
     let width = (BASE_W * scale).round() as i32;
