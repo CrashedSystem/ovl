@@ -199,10 +199,9 @@ impl<'a> Painter<'a> {
                 );
                 y += 16.0;
             }
-            for (i, device) in app.hidden_render.iter().enumerate() {
+            for device in app.hidden_render.iter() {
                 let label = format!("재생 · {}", device.name);
                 y = self.hidden_row(&label, Flow::Render, device, left, right, y);
-                let _ = i;
             }
             for device in app.hidden.iter() {
                 let label = format!("녹음 · {}", device.name);
@@ -389,9 +388,9 @@ impl<'a> Painter<'a> {
         let thumb_x = groove.left + self.u(1.0) + (span as f32 * value.clamp(0.0, 1.0)) as i32;
         let thumb = theme::rect(
             thumb_x - self.u(5.0),
-            y + self.u(2.0),
+            self.u(y + 2.0),
             thumb_x + self.u(5.0),
-            y + self.u(18.0),
+            self.u(y + 18.0),
         );
         theme::fill(self.hdc, thumb, theme::FACE);
         theme::raised(self.hdc, thumb, self.u(1.0));
