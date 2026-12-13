@@ -318,6 +318,7 @@ struct Picker {
 }
 
 static mut PICKER: Option<Picker> = None;
+static mut PICKER_WINDOW: Option<HWND> = None;
 
 const PICKER_ICONS: &[(&str, &str)] = &[
     ("play", "실행"),
@@ -381,7 +382,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
     let height = (300.0 * scale).round() as i32;
     let hwnd = match CreateWindowExW(
         WS_EX_DLGMODALFRAME,
-        PICKER_CLASS,
+        CLASS_NAME,
         w!("아이콘 선택"),
         WS_POPUP | WS_CAPTION | WS_SYSMENU,
         0,
@@ -403,6 +404,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
 
     center_on(owner, hwnd, width, height + (26.0 * scale) as i32);
     let _ = EnableWindow(owner, false);
+    PICKER_WINDOW = Some(hwnd);
     let _ = ShowWindow(hwnd, SW_SHOW);
     let _ = SetForegroundWindow(hwnd);
 
@@ -411,6 +413,7 @@ unsafe fn run_picker(owner: HWND) -> bool {
         let _ = TranslateMessage(&msg);
         DispatchMessageW(&msg);
     }
+    PICKER_WINDOW = None;
     let _ = EnableWindow(owner, true);
     let _ = SetFocus(Some(owner));
     PICKER.as_ref().map(|p| p.result.is_some()).unwrap_or(false)
@@ -783,6 +786,9 @@ unsafe extern "system" fn form_proc(
     wparam: WPARAM,
     lparam: LPARAM,
 ) -> LRESULT {
+    if PICKER_WINDOW == Some(hwnd) {
+        return picker_proc(hwnd, msg, wparam, lparam);
+    }
     match msg {
         WM_CREATE => LRESULT(0),
         WM_COMMAND => {
