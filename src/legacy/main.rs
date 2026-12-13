@@ -1,47 +1,83 @@
-//! 1~2단계 스파이크: Win32 단일 창 + GDI 더블버퍼 + Classic 프리미티브.
-//! 기존 egui 앱(main.rs)은 그대로 두고 별도 바이너리로만 빌드한다.
+//! Win32 + GDI 오버레이. egui 없이 단일 창에서 카드를 직접 그린다.
 
 #![windows_subsystem = "windows"]
 #![allow(dead_code)]
 
+#[path = "../audio.rs"]
+mod audio;
+#[path = "../hook.rs"]
+mod hook;
+#[path = "../launcher.rs"]
+mod launcher;
+#[path = "../perf.rs"]
+mod perf;
+
+mod card;
+mod state;
 mod theme;
 
 use std::cell::RefCell;
 
-use theme::*;
+use global_hotkey::hotkey::{Code, HotKey, Modifiers};
+use global_hotkey::{GlobalHotKeyEvent, GlobalHotKeyManager, HotKeyState};
+
+use theme::Fonts;
 use windows::core::{w, PCWSTR};
-use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, RECT, WPARAM};
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
     BeginPaint, BitBlt, CreateCompatibleBitmap, CreateCompatibleDC, DeleteDC, DeleteObject,
-    EndPaint, InvalidateRect, SelectObject, HBRUSH, HDC, PAINTSTRUCT, SRCCOPY,
+    EndPaint, InvalidateRect, SelectObject, HBRUSH, PAINTSTRUCT, SRCCOPY,
 };
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::HiDpi::{
     GetDpiForWindow, SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
 };
-use windows::Win32::UI::Input::KeyboardAndMouse::VK_ESCAPE;
+use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, VK_ESCAPE};
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetClientRect, GetMessageW,
-    GetSystemMetrics, LoadCursorW, PostQuitMessage, RegisterClassW, SetWindowPos, ShowWindow,
-    TranslateMessage, CS_HREDRAW, CS_VREDRAW, HCURSOR, HICON, HWND_TOPMOST, IDC_ARROW, MSG,
-    SM_CXSCREEN, SWP_NOACTIVATE, SW_SHOWNOACTIVATE, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_ERASEBKGND,
-    WM_KEYDOWN, WM_LBUTTONDOWN, WM_MOUSEMOVE, WM_PAINT, WM_SETCURSOR, WNDCLASSW, WS_EX_TOOLWINDOW,
-    WS_EX_TOPMOST, WS_POPUP,
+    GetSystemMetrics, KillTimer, LoadCursorW, PostQuitMessage, RegisterClassW, ScreenToClient,
+    SetCapture, SetTimer, SetWindowPos, ShowWindow, TranslateMessage, CS_HREDRAW, CS_VREDRAW,
+    HCURSOR, HICON, HWND_TOPMOST, IDC_ARROW, MSG, SM_CXSCREEN, SM_CYSCREEN, SWP_NOACTIVATE,
+    SW_HIDE, SW_SHOWNOACTIVATE, WM_CLOSE, WM_CREATE, WM_DESTROY, WM_DPICHANGED, WM_ERASEBKGND,
+    WM_KEYDOWN, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_PAINT, WM_TIMER,
+    WNDCLASSW, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 
 const CLASS_NAME: PCWSTR = w!("ovl.classic");
 const BASE_W: f32 = 340.0;
-const BASE_H: f32 = 420.0;
+const TIMER_ID: usize = 1;
 
-struct State {
+pub fn log_line(message: &str) {
+    use std::io::Write;
+
+    let base = std::env::var("APPDATA").unwrap_or_else(|_| ".".into());
+    let dir = std::path::PathBuf::from(base).join("ovl");
+    let _ = std::fs::create_dir_all(&dir);
+    let seconds = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0);
+    if let Ok(mut file) = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(dir.join("ovl-win32.log"))
+    {
+        let _ = writeln!(file, "[{seconds}] {message}");
+    }
+}
+
+struct Shell {
+    app: state::App,
     fonts: Fonts,
     scale: f32,
-    close_rect: RECT,
-    hover_close: bool,
+    drag: Option<audio::Flow>,
+    _hotkeys: GlobalHotKeyManager,
+    toggle: HotKey,
+    visible: bool,
 }
 
 thread_local! {
-    static STATE: RefCell<Option<State>> = const { RefCell::new(None) };
+    static SHELL: RefCell<Option<Shell>> = const { RefCell::new(None) };
 }
 
 fn main() {
@@ -66,9 +102,11 @@ fn main() {
             lpszClassName: CLASS_NAME,
         };
         if RegisterClassW(&wc) == 0 {
+            log_line("RegisterClassW failed");
             return;
         }
 
+        let width = BASE_W as i32;
         let hwnd = match CreateWindowExW(
             WS_EX_TOOLWINDOW | WS_EX_TOPMOST,
             CLASS_NAME,
@@ -76,31 +114,73 @@ fn main() {
             WS_POPUP,
             0,
             0,
-            1,
-            1,
+            width,
+            60,
             None,
             None,
             Some(instance.into()),
             None,
         ) {
             Ok(hwnd) => hwnd,
-            Err(_) => return,
+            Err(_) => {
+                log_line("CreateWindowExW failed");
+                return;
+            }
         };
 
         let dpi = GetDpiForWindow(hwnd).max(96) as f32;
         let scale = dpi / 96.0;
-        let width = (BASE_W * scale).round() as i32;
-        let height = (BASE_H * scale).round() as i32;
-        let x = GetSystemMetrics(SM_CXSCREEN) - width - (24.0 * scale).round() as i32;
-        let y = (24.0 * scale).round() as i32;
-        STATE.with(|slot| {
-            *slot.borrow_mut() = Some(State {
+
+        let manager = match GlobalHotKeyManager::new() {
+            Ok(manager) => manager,
+            Err(_) => {
+                log_line("hotkey manager failed");
+                return;
+            }
+        };
+        let (toggle, hotkey) = register_toggle(&manager);
+        log_line(&format!("hotkey={hotkey}"));
+
+        SHELL.with(|slot| {
+            *slot.borrow_mut() = Some(Shell {
+                app: state::App::new(hotkey),
                 fonts: Fonts::new((scale * 12.0).round() as i32),
                 scale,
-                close_rect: rect(0, 0, 0, 0),
-                hover_close: false,
+                drag: None,
+                _hotkeys: manager,
+                toggle,
+                visible: true,
             });
         });
+
+        position_window(hwnd, scale, 60);
+        let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+        SetTimer(Some(hwnd), TIMER_ID, 500, None);
+
+        let mut msg = MSG::default();
+        while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
+            let _ = TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+    }
+}
+
+fn register_toggle(manager: &GlobalHotKeyManager) -> (HotKey, String) {
+    let win_g = HotKey::new(Some(Modifiers::META), Code::KeyG);
+    if manager.register(win_g).is_ok() {
+        return (win_g, "Win+G".to_string());
+    }
+    hook::install();
+    log_line("win+g claimed by hook");
+    (win_g, "Win+G".to_string())
+}
+
+fn position_window(hwnd: HWND, scale: f32, height: i32) {
+    let width = (BASE_W * scale).round() as i32;
+    let margin = (24.0 * scale).round() as i32;
+    let x = unsafe { GetSystemMetrics(SM_CXSCREEN) } - width - margin;
+    let y = margin;
+    unsafe {
         let _ = SetWindowPos(
             hwnd,
             Some(HWND_TOPMOST),
@@ -110,13 +190,6 @@ fn main() {
             height,
             SWP_NOACTIVATE,
         );
-        let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
-
-        let mut msg = MSG::default();
-        while GetMessageW(&mut msg, None, 0, 0).0 > 0 {
-            let _ = TranslateMessage(&msg);
-            DispatchMessageW(&msg);
-        }
     }
 }
 
@@ -128,39 +201,185 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_ERASEBKGND => LRESULT(1),
-        WM_MOUSEMOVE => {
-            let (x, y) = mouse_point(lparam);
+        WM_TIMER => {
             let mut repaint = false;
-            STATE.with(|slot| {
-                if let Some(state) = slot.borrow_mut().as_mut() {
-                    let inside = point_in(state.close_rect, x, y);
-                    if inside != state.hover_close {
-                        state.hover_close = inside;
+            let mut toggle = false;
+            SHELL.with(|slot| {
+                if let Some(shell) = slot.borrow_mut().as_mut() {
+                    while let Ok(event) = GlobalHotKeyEvent::receiver().try_recv() {
+                        if event.id == shell.toggle.id() && event.state == HotKeyState::Pressed {
+                            toggle = true;
+                        }
+                    }
+                    if hook::PRESSED.swap(false, std::sync::atomic::Ordering::SeqCst) {
+                        toggle = true;
+                    }
+                    if shell.visible && shell.app.poll() {
                         repaint = true;
                     }
                 }
             });
-            if repaint {
+            if toggle {
+                let visible = SHELL.with(|slot| {
+                    slot.borrow()
+                        .as_ref()
+                        .map(|shell| !shell.visible)
+                        .unwrap_or(false)
+                });
+                set_visible(hwnd, visible);
+            } else if repaint {
                 let _ = InvalidateRect(Some(hwnd), None, false);
             }
             LRESULT(0)
         }
-        WM_SETCURSOR => LRESULT(0),
+        WM_MOUSEMOVE => {
+            let (x, _y) = mouse_point(lparam);
+            let mut level = None;
+            SHELL.with(|slot| {
+                if let Some(shell) = slot.borrow_mut().as_mut() {
+                    if let Some(flow) = shell.drag {
+                        level = Some((flow, track_level(&shell.app, flow, x)));
+                    }
+                }
+            });
+            if let Some((flow, value)) = level {
+                SHELL.with(|slot| {
+                    if let Some(shell) = slot.borrow_mut().as_mut() {
+                        shell.app.set_volume(flow, value);
+                    }
+                });
+                let _ = InvalidateRect(Some(hwnd), None, false);
+            }
+            LRESULT(0)
+        }
         WM_LBUTTONDOWN => {
             let (x, y) = mouse_point(lparam);
-            let close = STATE.with(|slot| {
-                slot.borrow()
-                    .as_ref()
-                    .map(|state| point_in(state.close_rect, x, y))
-                    .unwrap_or(false)
+            let mut hit: Option<state::Act> = None;
+            let mut drag: Option<audio::Flow> = None;
+            let mut level: Option<(audio::Flow, f32)> = None;
+            SHELL.with(|slot| {
+                if let Some(shell) = slot.borrow_mut().as_mut() {
+                    for flow in [audio::Flow::Render, audio::Flow::Capture] {
+                        let index = match flow {
+                            audio::Flow::Render => 0,
+                            audio::Flow::Capture => 1,
+                        };
+                        if let Some(track) = shell.app.track[index] {
+                            if point_in(track, x, y) {
+                                drag = Some(flow);
+                                level = Some((flow, track_level(&shell.app, flow, x)));
+                            }
+                        }
+                    }
+                    if drag.is_none() {
+                        hit = shell
+                            .app
+                            .hits
+                            .iter()
+                            .rev()
+                            .find(|hit| point_in(hit.rect, x, y))
+                            .map(|hit| hit.act.clone());
+                    }
+                }
             });
-            if close {
-                let _ = DestroyWindow(hwnd);
+
+            if let Some((flow, value)) = level {
+                SHELL.with(|slot| {
+                    if let Some(shell) = slot.borrow_mut().as_mut() {
+                        shell.app.set_volume(flow, value);
+                        shell.drag = Some(flow);
+                    }
+                });
+                unsafe {
+                    SetCapture(hwnd);
+                }
+                let _ = InvalidateRect(Some(hwnd), None, false);
+            } else if let Some(act) = hit {
+                if matches!(act, state::Act::Hide) {
+                    set_visible(hwnd, false);
+                } else {
+                    SHELL.with(|slot| {
+                        if let Some(shell) = slot.borrow_mut().as_mut() {
+                            shell.app.apply(act);
+                        }
+                    });
+                    let _ = InvalidateRect(Some(hwnd), None, false);
+                }
+            }
+            LRESULT(0)
+        }
+        WM_LBUTTONUP => {
+            SHELL.with(|slot| {
+                if let Some(shell) = slot.borrow_mut().as_mut() {
+                    shell.drag = None;
+                }
+            });
+            unsafe {
+                let _ = ReleaseCapture();
+            }
+            LRESULT(0)
+        }
+        WM_MOUSEWHEEL => {
+            let delta = ((wparam.0 >> 16) & 0xFFFF) as u16 as i16 as i32;
+            let mut point = POINT {
+                x: (lparam.0 as i32 & 0xFFFF) as i16 as i32,
+                y: ((lparam.0 as i32 >> 16) & 0xFFFF) as i16 as i32,
+            };
+            unsafe {
+                let _ = ScreenToClient(hwnd, &mut point);
+            }
+            let notches = delta as f32 / 120.0;
+            let mut target: Option<(audio::Flow, f32)> = None;
+            SHELL.with(|slot| {
+                if let Some(shell) = slot.borrow().as_ref() {
+                    for flow in [audio::Flow::Render, audio::Flow::Capture] {
+                        let index = match flow {
+                            audio::Flow::Render => 0,
+                            audio::Flow::Capture => 1,
+                        };
+                        if let Some(track) = shell.app.track[index] {
+                            let row = RECT {
+                                top: track.top - 8,
+                                bottom: track.bottom + 8,
+                                ..track
+                            };
+                            if point_in(row, point.x, point.y) {
+                                let current = match flow {
+                                    audio::Flow::Render => shell.app.volume,
+                                    audio::Flow::Capture => shell.app.mic_volume,
+                                };
+                                target = Some((flow, (current + notches * 0.02).clamp(0.0, 1.0)));
+                            }
+                        }
+                    }
+                }
+            });
+            if let Some((flow, value)) = target {
+                SHELL.with(|slot| {
+                    if let Some(shell) = slot.borrow_mut().as_mut() {
+                        shell.app.set_volume(flow, value);
+                    }
+                });
+                let _ = InvalidateRect(Some(hwnd), None, false);
             }
             LRESULT(0)
         }
         WM_KEYDOWN if wparam.0 as u16 == VK_ESCAPE.0 => {
-            let _ = DestroyWindow(hwnd);
+            set_visible(hwnd, false);
+            LRESULT(0)
+        }
+        WM_DPICHANGED => {
+            let dpi = GetDpiForWindow(hwnd).max(96) as f32;
+            let scale = dpi / 96.0;
+            SHELL.with(|slot| {
+                if let Some(shell) = slot.borrow_mut().as_mut() {
+                    shell.scale = scale;
+                    shell.fonts = Fonts::new((scale * 12.0).round() as i32);
+                    shell.app.card_h = 0;
+                }
+            });
+            position_window(hwnd, scale, 60);
+            let _ = InvalidateRect(Some(hwnd), None, false);
             LRESULT(0)
         }
         WM_CLOSE => {
@@ -168,12 +387,56 @@ unsafe extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: 
             LRESULT(0)
         }
         WM_DESTROY => {
-            STATE.with(|slot| *slot.borrow_mut() = None);
+            unsafe {
+                let _ = KillTimer(Some(hwnd), TIMER_ID);
+            }
+            SHELL.with(|slot| *slot.borrow_mut() = None);
             PostQuitMessage(0);
             LRESULT(0)
         }
         _ => DefWindowProcW(hwnd, msg, wparam, lparam),
     }
+}
+
+fn set_visible(hwnd: HWND, visible: bool) {
+    let (scale, height) = SHELL.with(|slot| {
+        slot.borrow()
+            .as_ref()
+            .map(|shell| (shell.scale, shell.app.needed_h))
+            .unwrap_or((1.0, 0))
+    });
+    SHELL.with(|slot| {
+        if let Some(shell) = slot.borrow_mut().as_mut() {
+            shell.visible = visible;
+            shell.drag = None;
+            shell.app.card_h = 0;
+        }
+    });
+    unsafe {
+        if visible {
+            let height = height.max((60.0 * scale) as i32);
+            position_window(hwnd, scale, height);
+            let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+            let _ = InvalidateRect(Some(hwnd), None, false);
+        } else {
+            let _ = ShowWindow(hwnd, SW_HIDE);
+        }
+    }
+}
+
+fn track_level(app: &state::App, flow: audio::Flow, x: i32) -> f32 {
+    let index = match flow {
+        audio::Flow::Render => 0,
+        audio::Flow::Capture => 1,
+    };
+    let Some(track) = app.track[index] else {
+        return 0.0;
+    };
+    let span = (track.right - track.left) as f32;
+    if span <= 0.0 {
+        return 0.0;
+    }
+    ((x - track.left) as f32 / span).clamp(0.0, 1.0)
 }
 
 fn mouse_point(lparam: LPARAM) -> (i32, i32) {
@@ -186,26 +449,6 @@ fn mouse_point(lparam: LPARAM) -> (i32, i32) {
 
 fn point_in(r: RECT, x: i32, y: i32) -> bool {
     x >= r.left && x < r.right && y >= r.top && y < r.bottom
-}
-
-/// 16×16 격자 픽셀 스피커(원본). 캡션과 타일에서 재사용한다.
-fn draw_speaker(hdc: HDC, box_rect: RECT, scale: f32) {
-    let p = |x: f32, y: f32| {
-        (
-            box_rect.left + (x * scale).round() as i32,
-            box_rect.top + (y * scale).round() as i32,
-        )
-    };
-    let block = |x0: f32, y0: f32, x1: f32, y1: f32, color: Rgb| {
-        let (l, t) = p(x0, y0);
-        let (r, b) = p(x1, y1);
-        fill(hdc, rect(l, t, r, b), color);
-    };
-    block(3.0, 6.0, 6.0, 10.0, DARK);
-    block(6.0, 5.0, 8.0, 11.0, DARK);
-    block(8.0, 4.0, 9.0, 12.0, DARK);
-    block(11.0, 6.0, 12.0, 10.0, DARK);
-    block(13.0, 5.0, 14.0, 11.0, DARK);
 }
 
 fn paint(hwnd: HWND) {
@@ -224,9 +467,12 @@ fn paint(hwnd: HWND) {
     let bmp = unsafe { CreateCompatibleBitmap(hdc, w, h) };
     let old = unsafe { SelectObject(mem, bmp.into()) };
 
-    STATE.with(|slot| {
-        if let Some(state) = slot.borrow_mut().as_mut() {
-            draw_window(mem, client, state);
+    let needed = SHELL.with(|slot| {
+        if let Some(shell) = slot.borrow_mut().as_mut() {
+            card::draw_and_record(mem, client, &mut shell.app, &shell.fonts, shell.scale);
+            Some(shell.app.needed_h)
+        } else {
+            None
         }
     });
 
@@ -237,154 +483,23 @@ fn paint(hwnd: HWND) {
         let _ = DeleteDC(mem);
         let _ = EndPaint(hwnd, &ps);
     }
-}
 
-/// 95 클래식 창 한 장을 그려 프리미티브를 눈으로 검증한다.
-fn draw_window(hdc: HDC, client: RECT, state: &mut State) {
-    let scale = state.scale;
-    let u = |v: f32| (v * scale).round() as i32;
-    let frame = u(2.0);
-
-    fill(hdc, client, FACE);
-    raised(hdc, client, frame);
-
-    let caption = rect(
-        client.left + frame,
-        client.top + frame,
-        client.right - frame,
-        client.top + frame + u(20.0),
-    );
-    fill(hdc, caption, CAPTION);
-
-    let body = rect(
-        caption.left + u(1.0),
-        caption.bottom + u(1.0),
-        caption.right - u(1.0),
-        client.bottom - frame - u(1.0),
-    );
-
-    // 캡션: 아이콘 자리 + 굵은 제목
-    let icon_box = rect(
-        caption.left + u(3.0),
-        caption.top + u(3.0),
-        caption.left + u(19.0),
-        caption.top + u(19.0),
-    );
-    draw_speaker(hdc, icon_box, scale);
-
-    let title = rect(
-        icon_box.right + u(3.0),
-        caption.top,
-        caption.right - u(22.0),
-        caption.bottom,
-    );
-    text(
-        hdc,
-        title,
-        "ovl — 오디오",
-        state.fonts.bold,
-        CAPTION_TEXT,
-        TEXT_ELLIPSIS,
-    );
-
-    // 닫기 버튼
-    let close = rect(
-        caption.right - u(19.0),
-        caption.top + u(3.0),
-        caption.right - u(3.0),
-        caption.bottom - u(3.0),
-    );
-    if state.hover_close {
-        pressed(hdc, close, u(1.0));
-    } else {
-        raised(hdc, close, u(1.0));
-    }
-    text(hdc, close, "×", state.fonts.bold, TEXT, TEXT_CENTER);
-    state.close_rect = close;
-
-    // 본문
-    let left = body.left + u(8.0);
-    let right = body.right - u(8.0);
-    let mut y = body.top + u(8.0);
-
-    text(
-        hdc,
-        rect(left, y, right, y + u(14.0)),
-        "재생 장치",
-        state.fonts.bold,
-        TEXT,
-        TEXT_LEFT,
-    );
-    y += u(18.0);
-
-    // 목록: 흰 음각 + 네이비 선택
-    let list_h = u(23.0) * 3;
-    let list = rect(left, y, right, y + list_h);
-    fill(hdc, list, FIELD);
-    sunken(hdc, list, u(1.0));
-    let rows = ["스피커 (Realtek)", "헤드셋", "HDMI 출력"];
-    for (i, name) in rows.iter().enumerate() {
-        let top = list.top + u(1.0) + u(23.0) * i as i32;
-        let row = rect(list.left + u(1.0), top, list.right - u(1.0), top + u(23.0));
-        if i == 0 {
-            fill(hdc, row, SELECTION);
-        }
-        let color = if i == 0 { SELECTION_TEXT } else { TEXT };
-        text(
-            hdc,
-            rect(row.left + u(5.0), row.top, row.right - u(34.0), row.bottom),
-            name,
-            state.fonts.body,
-            color,
-            TEXT_ELLIPSIS,
-        );
-        if i == 0 {
-            text(
-                hdc,
-                rect(row.right - u(34.0), row.top, row.right - u(5.0), row.bottom),
-                "기본",
-                state.fonts.body,
-                SELECTION_TEXT,
-                TEXT_RIGHT,
-            );
+    if let Some(needed) = needed {
+        let max_h = unsafe { GetSystemMetrics(SM_CYSCREEN) } - 48;
+        let needed = needed.min(max_h);
+        let (current, visible, scale) = SHELL.with(|slot| {
+            slot.borrow()
+                .as_ref()
+                .map(|shell| (shell.app.card_h, shell.visible, shell.scale))
+                .unwrap_or((0, false, 1.0))
+        });
+        if visible && (needed - current).abs() > 2 {
+            SHELL.with(|slot| {
+                if let Some(shell) = slot.borrow_mut().as_mut() {
+                    shell.app.card_h = needed;
+                }
+            });
+            position_window(hwnd, scale, needed);
         }
     }
-    y += list_h + u(10.0);
-
-    // 볼륨: 음각 홈 + 돌출 썸
-    let vol = rect(left, y, right, y + u(20.0));
-    let groove = rect(vol.left, vol.top + u(7.0), vol.right, vol.top + u(13.0));
-    fill(hdc, groove, FIELD);
-    sunken(hdc, groove, u(1.0));
-    let thumb_x = vol.left + (vol.right - vol.left) * 62 / 100;
-    let thumb = rect(
-        thumb_x - u(5.0),
-        vol.top + u(2.0),
-        thumb_x + u(5.0),
-        vol.top + u(18.0),
-    );
-    fill(hdc, thumb, FACE);
-    raised(hdc, thumb, u(1.0));
-    y += u(26.0);
-
-    // 미터: 음각 웰 + 네이비 분절
-    let meter = rect(left, y, right, y + u(12.0));
-    fill(hdc, meter, FIELD);
-    sunken(hdc, meter, u(1.0));
-    let inner = inset(meter, u(2.0));
-    let segments = 20;
-    let seg_w = (width(inner) - u(1.0) * segments) / segments;
-    for i in 0..segments {
-        if i < 13 {
-            let x0 = inner.left + (seg_w + u(1.0)) * i;
-            fill(hdc, rect(x0, inner.top, x0 + seg_w, inner.bottom), CAPTION);
-        }
-    }
-    y += u(20.0);
-
-    // 버튼: 돌출 75x23
-    let button = rect(left, y, left + u(75.0), y + u(23.0));
-    fill(hdc, button, FACE);
-    raised(hdc, button, u(1.0));
-    text(hdc, button, "적용", state.fonts.body, TEXT, TEXT_CENTER);
 }
