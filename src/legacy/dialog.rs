@@ -394,9 +394,6 @@ unsafe fn run_form(
         }
         let _ = TranslateMessage(&msg);
         DispatchMessageW(&msg);
-        if !IsWindow(Some(hwnd)).as_bool() {
-            break;
-        }
     }
     let _ = EnableWindow(owner, true);
     let _ = SetFocus(Some(owner));
