@@ -814,6 +814,13 @@ unsafe fn fill_combo(hwnd: HWND, id: i32, devices: &[Device], current: Option<&s
         return;
     };
     let mut selected = 0;
+    let none_text = HSTRING::from("없음");
+    SendMessageW(
+        combo,
+        CB_ADDSTRING,
+        None,
+        Some(LPARAM(none_text.as_ptr() as isize)),
+    );
     for (index, device) in devices.iter().enumerate() {
         let text = HSTRING::from(device.name.as_str());
         SendMessageW(
