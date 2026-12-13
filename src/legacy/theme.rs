@@ -11,8 +11,8 @@ use windows::Win32::Graphics::Gdi::{
     AC_SRC_OVER, BITMAPINFO, BITMAPINFOHEADER, BLENDFUNCTION, CLEARTYPE_QUALITY,
     CLIP_DEFAULT_PRECIS, DEFAULT_CHARSET, DEFAULT_PITCH, DIB_RGB_COLORS, DRAW_TEXT_FORMAT,
     DT_CALCRECT, DT_CENTER, DT_END_ELLIPSIS, DT_LEFT, DT_NOPREFIX, DT_RIGHT, DT_SINGLELINE,
-    DT_VCENTER, FF_DONTCARE, FW_NORMAL, FW_SEMIBOLD, HBITMAP, HDC, HFONT, OUT_DEFAULT_PRECIS,
-    TRANSPARENT,
+    DT_VCENTER, FF_DONTCARE, FW_NORMAL, FW_SEMIBOLD, HBITMAP, HBRUSH, HDC, HFONT,
+    OUT_DEFAULT_PRECIS, TRANSPARENT,
 };
 
 pub type Rgb = (u8, u8, u8);
@@ -65,11 +65,33 @@ pub fn fill(hdc: HDC, r: RECT, color: Rgb) {
     if width(r) <= 0 || height(r) <= 0 {
         return;
     }
+    let Some(brush) = brush(color) else {
+        return;
+    };
     unsafe {
-        let brush = CreateSolidBrush(cref(color));
         FillRect(hdc, &r, brush);
-        let _ = DeleteObject(brush.into());
     }
+}
+
+/// 색별 브러시 캐시. 프레임마다 CreateSolidBrush/DeleteObject를 반복하지 않는다.
+fn brush(color: Rgb) -> Option<HBRUSH> {
+    let key = color_key(color);
+    BRUSHES.with(|slot| {
+        let mut cache = slot.borrow_mut();
+        if let Some((_, found)) = cache.iter().find(|(k, _)| *k == key) {
+            return Some(*found);
+        }
+        let created = unsafe { CreateSolidBrush(cref(color)) };
+        if created.is_invalid() {
+            return None;
+        }
+        cache.push((key, created));
+        Some(created)
+    })
+}
+
+fn color_key(color: Rgb) -> u32 {
+    ((color.0 as u32) << 16) | ((color.1 as u32) << 8) | color.2 as u32
 }
 
 /// 모서리를 부드럽게 깎은 채움. 안쪽은 직사각형으로, 네 모서리만 알파 마스크로 덮는다.
@@ -102,18 +124,66 @@ pub fn round_fill(hdc: HDC, r: RECT, radius: i32, color: Rgb) {
     );
 
     for (mirror_x, mirror_y) in [(false, false), (true, false), (false, true), (true, true)] {
-        blend_corner(hdc, r, radius, color, mirror_x, mirror_y);
+        corner(hdc, r, radius, color, None, mirror_x, mirror_y);
     }
 }
 
-/// 1px 테두리와 채움을 한 번에. 모서리는 두 번 깎아 링 모양을 만든다.
+/// 1px 테두리와 채움. 모서리는 테두리·본문 두 색을 담은 마스크 하나로 한 번에 칠한다.
 pub fn round_frame(hdc: HDC, r: RECT, radius: i32, border: Rgb, body: Rgb) {
-    if width(r) < 3 || height(r) < 3 {
+    let w = width(r);
+    let h = height(r);
+    if w < 3 || h < 3 {
         fill(hdc, r, border);
         return;
     }
-    round_fill(hdc, r, radius, border);
-    round_fill(hdc, inset(r, 1), (radius - 1).max(0), body);
+    let radius = radius.min(w / 2).min(h / 2);
+    if radius <= 0 {
+        fill(hdc, r, border);
+        fill(hdc, inset(r, 1), body);
+        return;
+    }
+
+    let t = 1;
+    fill(
+        hdc,
+        rect(r.left + radius, r.top, r.right - radius, r.bottom),
+        body,
+    );
+    fill(
+        hdc,
+        rect(r.left, r.top + radius, r.left + radius, r.bottom - radius),
+        body,
+    );
+    fill(
+        hdc,
+        rect(r.right - radius, r.top + radius, r.right, r.bottom - radius),
+        body,
+    );
+
+    fill(
+        hdc,
+        rect(r.left + radius, r.top, r.right - radius, r.top + t),
+        border,
+    );
+    fill(
+        hdc,
+        rect(r.left + radius, r.bottom - t, r.right - radius, r.bottom),
+        border,
+    );
+    fill(
+        hdc,
+        rect(r.left, r.top + radius, r.left + t, r.bottom - radius),
+        border,
+    );
+    fill(
+        hdc,
+        rect(r.right - t, r.top + radius, r.right, r.bottom - radius),
+        border,
+    );
+
+    for (mirror_x, mirror_y) in [(false, false), (true, false), (false, true), (true, true)] {
+        corner(hdc, r, radius, border, Some(body), mirror_x, mirror_y);
+    }
 }
 
 /// 높이의 절반을 반지름으로 쓰는 알약 모양.
@@ -122,19 +192,29 @@ pub fn pill(hdc: HDC, r: RECT, color: Rgb) {
 }
 
 /// 모서리 하나를 4×4 슈퍼샘플 알파 마스크로 덮는다.
-/// 마스크는 (반지름, 색, 방향)으로 재사용한다. 매 프레임 DIB를 만들지 않기 위해서다.
-fn blend_corner(hdc: HDC, r: RECT, radius: i32, color: Rgb, mirror_x: bool, mirror_y: bool) {
+/// inner가 있으면 테두리(outer)와 본문(inner)을 한 마스크로 같이 칠한다.
+/// 마스크는 (반지름, 색 두 개, 방향)으로 재사용한다.
+fn corner(
+    hdc: HDC,
+    r: RECT,
+    radius: i32,
+    outer: Rgb,
+    inner: Option<Rgb>,
+    mirror_x: bool,
+    mirror_y: bool,
+) {
     let size = radius;
     let key = (
         size,
-        ((color.0 as u32) << 16) | ((color.1 as u32) << 8) | color.2 as u32,
+        color_key(outer),
+        inner.map(color_key).unwrap_or(u32::MAX),
         (mirror_x as u8) | ((mirror_y as u8) << 1),
     );
 
     CACHE.with(|slot| {
         let mut cache = slot.borrow_mut();
         if !cache.iter().any(|(k, _)| *k == key) {
-            match build_mask(size, color, mirror_x, mirror_y) {
+            match build_mask(size, outer, inner, mirror_x, mirror_y) {
                 Some(mask) => cache.push((key, mask)),
                 None => return,
             }
@@ -164,23 +244,39 @@ struct Mask {
 
 thread_local! {
     /// (반지름, 색, 방향)별 모서리 마스크. 그리기 스레드에서만 쓴다.
-    static CACHE: RefCell<Vec<((i32, u32, u8), Mask)>> = const { RefCell::new(Vec::new()) };
+    static CACHE: RefCell<Vec<((i32, u32, u32, u8), Mask)>> = const { RefCell::new(Vec::new()) };
+    /// 색별 단색 브러시.
+    static BRUSHES: RefCell<Vec<(u32, HBRUSH)>> = const { RefCell::new(Vec::new()) };
 }
 
-fn build_mask(size: i32, color: Rgb, mirror_x: bool, mirror_y: bool) -> Option<Mask> {
+fn build_mask(
+    size: i32,
+    outer: Rgb,
+    inner: Option<Rgb>,
+    mirror_x: bool,
+    mirror_y: bool,
+) -> Option<Mask> {
     let mut bits = vec![0u8; (size * size * 4) as usize];
     for y in 0..size {
         for x in 0..size {
             let cx = if mirror_x { size - 1 - x } else { x };
             let cy = if mirror_y { size - 1 - y } else { y };
-            let coverage = corner_coverage(cx, cy, size);
+            let (coverage, body) = corner_coverage(cx, cy, size);
             if coverage <= 0.0 {
                 continue;
             }
+            let (r0, g0, b0) = match inner {
+                Some(body_color) => (
+                    outer.0 as f32 * (1.0 - body) + body_color.0 as f32 * body,
+                    outer.1 as f32 * (1.0 - body) + body_color.1 as f32 * body,
+                    outer.2 as f32 * (1.0 - body) + body_color.2 as f32 * body,
+                ),
+                None => (outer.0 as f32, outer.1 as f32, outer.2 as f32),
+            };
             let i = ((y * size + x) * 4) as usize;
-            bits[i] = (color.2 as f32 * coverage) as u8;
-            bits[i + 1] = (color.1 as f32 * coverage) as u8;
-            bits[i + 2] = (color.0 as f32 * coverage) as u8;
+            bits[i] = (b0 * coverage) as u8;
+            bits[i + 1] = (g0 * coverage) as u8;
+            bits[i + 2] = (r0 * coverage) as u8;
             bits[i + 3] = (255.0 * coverage) as u8;
         }
     }
@@ -220,22 +316,30 @@ fn build_mask(size: i32, color: Rgb, mirror_x: bool, mirror_y: bool) -> Option<M
 }
 
 /// 모서리에서 (0,0)이 바깥 꼭짓점, 원의 중심은 (size, size).
-fn corner_coverage(x: i32, y: i32, size: i32) -> f32 {
+/// 반환값은 (도형 안 비율, 테두리를 뺀 본문 비율).
+fn corner_coverage(x: i32, y: i32, size: i32) -> (f32, f32) {
     const STEPS: i32 = 4;
     let radius = size as f32;
+    let inner = (radius - 1.0).max(0.0);
     let mut hits = 0;
+    let mut body = 0;
     for sy in 0..STEPS {
         for sx in 0..STEPS {
             let px = x as f32 + (sx as f32 + 0.5) / STEPS as f32;
             let py = y as f32 + (sy as f32 + 0.5) / STEPS as f32;
             let dx = radius - px;
             let dy = radius - py;
-            if dx * dx + dy * dy <= radius * radius {
+            let d2 = dx * dx + dy * dy;
+            if d2 <= radius * radius {
                 hits += 1;
+            }
+            if d2 <= inner * inner {
+                body += 1;
             }
         }
     }
-    hits as f32 / (STEPS * STEPS) as f32
+    let total = (STEPS * STEPS) as f32;
+    (hits as f32 / total, body as f32 / total)
 }
 
 pub struct Fonts {
